@@ -1,934 +1,909 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Renato Parente | Data Engineering Specialist</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renato Assis Schiavon Parente — Engenheiro de Dados & Plataforma</title>
+<meta name="description" content="Plataformas de dados seguras em GCP e AWS. Frameworks de segurança, serviços de acesso, modelagem analítica e orquestração em escala.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F4F0;
+  --sheet:#FCFCFA;
+  --ink:#15191B;
+  --graphite:#6A716C;
+  --hair:#D4D7CF;
+  --pen-blue:#1F3FA8;
+  --pen-red:#B33A2B;
+  --pen-green:#2C6B4E;
+  --display:'Archivo',system-ui,sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --gut:clamp(20px,4vw,64px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--body);font-size:17px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);
+  background-size:32px 32px;background-position:-1px -1px;
+}
+body::before{content:"";position:fixed;inset:0;background:var(--paper);opacity:.86;pointer-events:none;z-index:0}
+main,header,footer{position:relative;z-index:1}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--pen-blue);outline-offset:3px}
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+/* ---------- rail ---------- */
+.rail{position:sticky;top:0;z-index:50;background:rgba(243,244,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink)}
+.rail-in{max-width:1240px;margin:0 auto;padding:10px var(--gut);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.rail .mark{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.rail nav{display:flex;gap:2px;flex-wrap:wrap}
+.rail nav a{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--graphite);padding:5px 9px;border:1px solid transparent}
+.rail nav a:hover{color:var(--ink);border-color:var(--hair)}
+@media(max-width:720px){.rail nav{display:none}}
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            900: '#1e3a8a',
-                        },
-                    },
-                    animation: {
-                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
-                        'bounce-slow': 'bounce 3s infinite',
-                        'scroll': 'scroll 45s linear infinite',
-                        'blob': 'blob 7s infinite',
-                        'fade-content': 'fadeContent 0.5s ease-out forwards',
-                        'spin-slow': 'spin 20s linear infinite',
-                    },
-                    keyframes: {
-                        fadeInUp: {
-                            '0%': { opacity: '0', transform: 'translateY(20px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        scroll: {
-                            '0%': { transform: 'translateX(0)' },
-                            '100%': { transform: 'translateX(-50%)' },
-                        },
-                        blob: {
-                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
-                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
-                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
-                        },
-                        fadeContent: {
-                            '0%': { opacity: '0', transform: 'translateX(20px)' },
-                            '100%': { opacity: '1', transform: 'translateX(0)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+/* ---------- layout ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--gut)}
+section{padding:clamp(56px,8vw,104px) 0;border-bottom:1px solid var(--hair)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--graphite);display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--hair)}
+.eyebrow b{color:var(--pen-blue);font-weight:700}
+h2.sec{font-size:clamp(28px,4.2vw,44px);max-width:20ch;margin-bottom:10px}
+.lede{color:var(--graphite);max-width:62ch;margin:0 0 40px}
 
-    <style>
-        /* --- GERAL --- */
-        html { scroll-padding-top: 110px; }
-        
-        .glass-nav {
-            background: rgba(15, 23, 42, 0.9);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
-        }
-        
-        .hero-bg {
-            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 40%),
-                              linear-gradient(to bottom, #0f172a, #1e293b), 
-                              url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop'); 
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            background-blend-mode: overlay;
-        }
+/* ---------- title block ---------- */
+.tb{border:1.5px solid var(--ink);background:var(--sheet);display:grid;grid-template-columns:repeat(4,1fr)}
+.tb div{padding:10px 14px;border-right:1px solid var(--hair)}
+.tb div:last-child{border-right:0}
+.tb dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--graphite);margin:0 0 3px}
+.tb dd{margin:0;font-family:var(--display);font-weight:600;font-size:13.5px;letter-spacing:-.01em}
+@media(max-width:760px){.tb{grid-template-columns:repeat(2,1fr)}.tb div{border-bottom:1px solid var(--hair)}}
 
-        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+/* ---------- hero ---------- */
+.hero{padding-top:clamp(48px,7vw,80px)}
+.hero h1{font-size:clamp(34px,6.4vw,70px);max-width:16ch;margin-bottom:22px}
+.hero h1 em{font-style:normal;color:var(--pen-blue)}
+.hero p.sub{font-size:clamp(17px,1.6vw,20px);max-width:56ch;color:var(--graphite);margin:0 0 34px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:44px}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:12px 20px;border:1.5px solid var(--ink);background:var(--ink);color:var(--sheet);transition:background .18s,color .18s}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--sheet)}
 
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+/* ---------- facts ---------- */
+.facts{display:grid;grid-template-columns:repeat(6,1fr);border:1.5px solid var(--ink);background:var(--sheet)}
+.facts div{padding:16px 14px;border-right:1px solid var(--hair)}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(19px,2.1vw,26px);letter-spacing:-.03em}
+.facts span{display:block;font-family:var(--mono);font-size:10px;line-height:1.45;letter-spacing:.04em;text-transform:uppercase;color:var(--graphite);margin-top:5px}
+@media(max-width:980px){.facts{grid-template-columns:repeat(3,1fr)}.facts div{border-bottom:1px solid var(--hair)}}
+@media(max-width:520px){.facts{grid-template-columns:repeat(2,1fr)}}
 
-        .project-slide { display: none; animation: fadeIn 0.8s ease-in-out; }
-        .project-slide.active { display: flex; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* ---------- experiência ---------- */
+.job{display:grid;grid-template-columns:210px 1fr;gap:clamp(16px,3vw,48px);padding:34px 0;border-top:1px solid var(--hair)}
+.job:first-of-type{border-top:1.5px solid var(--ink)}
+@media(max-width:820px){.job{grid-template-columns:1fr;gap:14px}}
+.job .meta{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--graphite);text-transform:uppercase;padding-top:6px}
+.job .meta b{display:block;color:var(--pen-blue);font-weight:700;margin-bottom:4px}
+.job h3{font-size:22px;margin-bottom:2px}
+.job .co{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--graphite);margin:0 0 16px}
+.job ul{margin:0;padding:0;list-style:none}
+.job li{position:relative;padding-left:22px;margin-bottom:11px;max-width:78ch}
+.job li::before{content:"";position:absolute;left:0;top:.72em;width:11px;height:1.5px;background:var(--pen-blue)}
+.job sup{font-family:var(--mono);font-size:9.5px;color:var(--pen-blue);font-weight:700}
+.fn{margin-top:16px;padding-top:12px;border-top:1px dashed var(--hair);font-family:var(--mono);font-size:11px;line-height:1.85;color:var(--graphite)}
+.fn s{text-decoration:none;color:var(--pen-blue);font-weight:700}
 
-        .nav-link.active { color: white; background-color: rgba(255, 255, 255, 0.1); border-radius: 9999px; }
+/* ---------- blueprints ---------- */
+.sheet{border:1.5px solid var(--ink);background:var(--sheet);margin-bottom:clamp(28px,4vw,44px)}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 20px;border-bottom:1px solid var(--ink);flex-wrap:wrap}
+.sheet-head h3{font-size:clamp(19px,2.4vw,26px);max-width:30ch}
+.sheet-head .id{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--graphite);white-space:nowrap}
+.sheet-head .id b{color:var(--pen-blue)}
+.canvas{padding:clamp(14px,2.4vw,26px);border-bottom:1px solid var(--hair);background:
+  linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);
+  background-size:16px 16px;background-color:var(--sheet)}
+.canvas>svg{background:rgba(252,252,250,.72)}
+.notes{display:grid;grid-template-columns:1.25fr 1fr;gap:0}
+@media(max-width:860px){.notes{grid-template-columns:1fr}}
+.notes>div{padding:20px clamp(16px,2.4vw,24px)}
+.notes>div:first-child{border-right:1px solid var(--hair)}
+@media(max-width:860px){.notes>div:first-child{border-right:0;border-bottom:1px solid var(--hair)}}
+.note-h{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--graphite);margin:0 0 8px}
+.note-h.risk{color:var(--pen-red)}
+.notes p{margin:0 0 18px;max-width:64ch}
+.notes p:last-child{margin-bottom:0}
+.dec{margin:0;padding:0;list-style:none;font-size:15.5px}
+.dec li{position:relative;padding-left:20px;margin-bottom:10px}
+.dec li::before{content:"→";position:absolute;left:0;font-family:var(--mono);font-size:12px;color:var(--pen-blue);top:.15em}
+.dec li:last-child{margin-bottom:0}
+.stack-line{padding:12px clamp(16px,2.4vw,24px);border-top:1px solid var(--hair);font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--graphite)}
+.stack-line b{color:var(--ink);font-weight:500}
 
-        /* --- STYLES "DONUTS" --- */
-        .badge-thumb {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            opacity: 0.6;
-            transform: scale(0.9);
-            border: 2px solid transparent;
-        }
-        .badge-thumb:hover { opacity: 1; transform: scale(1); }
-        .badge-thumb.active {
-            opacity: 1;
-            transform: scale(1.15);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            z-index: 10;
-        }
+/* ---------- diagramas ---------- */
+.dg{width:100%;height:auto;display:block}
+.dg text{font-family:var(--mono);fill:var(--ink);font-size:11.5px;font-weight:500}
+.dg .t-sm{font-size:9.5px;fill:var(--graphite);font-weight:400}
+.dg .t-num{font-size:9.5px;fill:var(--pen-blue);font-weight:700;letter-spacing:.1em}
+.dg .t-red{fill:var(--pen-red);font-size:9.5px;font-weight:700;letter-spacing:.12em}
+.dg .t-grn{fill:var(--pen-green);font-size:9.5px;font-weight:700;letter-spacing:.12em}
+.dg .bx{fill:#fff;stroke:var(--ink);stroke-width:1.3}
+.dg .bx-b{fill:rgba(31,63,168,.07);stroke:var(--pen-blue);stroke-width:1.5}
+.dg .bx-g{fill:rgba(44,107,78,.07);stroke:var(--pen-green);stroke-width:1.3}
+.dg .bx-mut{fill:rgba(106,113,108,.09);stroke:var(--graphite);stroke-width:1.1;stroke-dasharray:3 3}
+.dg .zone{fill:rgba(179,58,43,.035);stroke:var(--pen-red);stroke-width:1.2;stroke-dasharray:6 4}
+.dg .ln{stroke:var(--ink);stroke-width:1.2;fill:none;marker-end:url(#ar)}
+.dg .ln-b{stroke:var(--pen-blue);stroke-width:1.5;fill:none;marker-end:url(#arb)}
+.dg .ln-d{stroke:var(--graphite);stroke-width:1.1;fill:none;stroke-dasharray:4 4;marker-end:url(#arg)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--graphite);padding:0 clamp(16px,2.4vw,26px) 16px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:7px;vertical-align:middle;font-style:normal}
+.legend .b{border-color:var(--pen-blue)}.legend .k{border-color:var(--ink)}.legend .r{border-color:var(--pen-red);border-top-style:dashed}
 
-        .curved-bg {
-            position: absolute;
-            top: 0; left: 0; width: 50%; height: 100%;
-            opacity: 0.15; 
-            border-bottom-right-radius: 100% 50%;
-            border-top-right-radius: 50% 100%;
-            transition: background-color 0.5s ease;
-            z-index: 0;
-        }
-        
-        .hero-circle {
-            position: absolute;
-            left: -15%; top: 50%; transform: translateY(-50%);
-            width: 65vh; height: 65vh;
-            background: white;
-            border-radius: 50%;
-            box-shadow: 20px 0 60px rgba(0,0,0,0.05);
-            display: flex; align-items: center; justify-content: center;
-            z-index: 10;
-        }
-    </style>
+/* traço do hero */
+.draw path,.draw rect,.draw line{stroke-dasharray:1400;stroke-dashoffset:1400;animation:plot 1.5s cubic-bezier(.6,0,.2,1) forwards}
+.draw text{opacity:0;animation:ink .5s ease forwards .75s}
+.draw .d2{animation-delay:.2s}.draw .d3{animation-delay:.4s}.draw .d4{animation-delay:.6s}
+@keyframes plot{to{stroke-dashoffset:0}}
+@keyframes ink{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.draw path,.draw rect,.draw line{stroke-dashoffset:0}.draw text{opacity:1}}
+
+/* ---------- stack ---------- */
+.layers{border:1.5px solid var(--ink);background:var(--sheet)}
+.layer{display:grid;grid-template-columns:200px 1fr;border-top:1px solid var(--hair)}
+.layer:first-child{border-top:0}
+@media(max-width:700px){.layer{grid-template-columns:1fr}}
+.layer .lb{padding:16px 20px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pen-blue);font-weight:700;border-right:1px solid var(--hair);background:rgba(31,63,168,.03)}
+@media(max-width:700px){.layer .lb{border-right:0;border-bottom:1px solid var(--hair)}}
+.layer .lv{padding:16px 20px;font-family:var(--mono);font-size:12.5px;line-height:2;color:var(--ink)}
+.layer .lv span{color:var(--graphite)}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0;border:1.5px solid var(--ink);background:var(--sheet)}
+.card{padding:22px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);text-decoration:none;display:flex;flex-direction:column;transition:background .18s}
+.card:hover{background:rgba(31,63,168,.04)}
+.card h4{font-size:17px;margin-bottom:8px}
+.card p{margin:0 0 16px;font-size:15px;color:var(--graphite);flex:1}
+.card .tg{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--pen-blue)}
+
+/* ---------- credenciais ---------- */
+.creds{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--ink);background:var(--sheet)}
+@media(max-width:760px){.creds{grid-template-columns:1fr}}
+.creds>div{padding:24px}
+.creds>div:first-child{border-right:1px solid var(--hair)}
+@media(max-width:760px){.creds>div:first-child{border-right:0;border-bottom:1px solid var(--hair)}}
+.creds ul{margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.creds li{padding:9px 0;border-top:1px dashed var(--hair);display:flex;justify-content:space-between;gap:14px}
+.creds li:first-child{border-top:0}
+.creds li span{color:var(--graphite);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding-top:2px}
+
+/* ---------- footer ---------- */
+footer{padding:clamp(48px,7vw,80px) 0 40px}
+footer h2{font-size:clamp(26px,4vw,40px);max-width:18ch;margin-bottom:24px}
+.contact{display:flex;flex-wrap:wrap;gap:0;border:1.5px solid var(--ink);background:var(--sheet)}
+.contact a{flex:1 1 200px;padding:18px 20px;border-right:1px solid var(--hair);text-decoration:none;font-family:var(--mono);font-size:12.5px;transition:background .18s}
+.contact a:last-child{border-right:0}
+.contact a:hover{background:var(--ink);color:var(--sheet)}
+.contact a b{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--graphite);margin-bottom:5px;font-weight:400}
+.contact a:hover b{color:var(--hair)}
+.colophon{margin-top:32px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--graphite);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden font-sans">
+<body>
 
-    <div class="fixed top-4 left-0 right-0 z-[100] flex flex-col items-center px-4">
-        <nav class="glass-nav rounded-full px-2 py-2 flex items-center justify-between gap-1 w-full max-w-3xl relative z-[100]">
-            <a href="#home" class="px-5 py-2.5 bg-slate-900 rounded-full text-white font-bold tracking-tight hover:bg-brand-600 transition-colors shrink-0 cursor-pointer">
-                R<span class="text-brand-500">.</span>P
-            </a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#15191B" stroke-width="1.4"/></marker>
+<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#1F3FA8" stroke-width="1.6"/></marker>
+<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#6A716C" stroke-width="1.3"/></marker>
+</defs></svg>
 
-            <div class="hidden md:flex items-center justify-center space-x-1">
-                <a href="#about" class="nav-link px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-all cursor-pointer">Sobre</a>
-                <a href="#experience" class="nav-link px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-all cursor-pointer">Experiência</a>
-                <a href="#projects" class="nav-link px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-all cursor-pointer">Cases</a>
-                <a href="#personal-projects" class="nav-link px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-all cursor-pointer">Github</a>
-            </div>
+<header class="rail">
+  <div class="rail-in">
+    <span class="mark">R. Parente — Data &amp; Platform Eng.</span>
+    <nav>
+      <a href="#experiencia">Experiência</a>
+      <a href="#blueprints">Blueprints</a>
+      <a href="#stack">Stack</a>
+      <a href="#lab">Laboratório</a>
+      <a href="#credenciais">Credenciais</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+</header>
 
-            <div class="flex items-center gap-2">
-                <div class="hidden md:flex ml-2 px-3 py-2 items-center border-l border-white/10">
-                    <span class="text-xs font-bold text-white">PT-BR</span>
-                </div>
-                <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-300 hover:text-white focus:outline-none">
-                    <i class="fas fa-bars text-xl"></i>
-                </button>
-            </div>
-        </nav>
+<main>
 
-        <div id="mobile-menu" class="hidden absolute top-full mt-2 w-full max-w-xs glass-nav rounded-2xl p-4 flex-col gap-2 md:hidden transform transition-all duration-300 origin-top scale-95 opacity-0 shadow-2xl">
-            <a href="#about" class="mobile-link block px-4 py-3 text-slate-300 hover:bg-white/10 rounded-xl text-center font-medium cursor-pointer">Sobre</a>
-            <a href="#experience" class="mobile-link block px-4 py-3 text-slate-300 hover:bg-white/10 rounded-xl text-center font-medium cursor-pointer">Experiência</a>
-            <a href="#projects" class="mobile-link block px-4 py-3 text-slate-300 hover:bg-white/10 rounded-xl text-center font-medium cursor-pointer">Cases</a>
-            <a href="#personal-projects" class="mobile-link block px-4 py-3 text-slate-300 hover:bg-white/10 rounded-xl text-center font-medium cursor-pointer">Github</a>
+<!-- ============ HERO ============ -->
+<section class="hero" id="topo">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow"><b>00</b> Índice geral</p>
+        <h1>Plataformas de dados que outros times usam <em>sem precisar pedir acesso</em>.</h1>
+        <p class="sub">5+ anos construindo a camada entre o dado bruto e quem consome ele: frameworks de segurança, serviços de acesso, modelagem analítica e orquestração em escala — em GCP e AWS.</p>
+        <div class="actions">
+          <a class="btn" href="#blueprints">Ver as arquiteturas</a>
+          <a class="btn ghost" href="https://www.linkedin.com/in/renato-assis-schiavon-parente-a323011b3" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn ghost" href="https://github.com/Renato425636" target="_blank" rel="noopener">GitHub</a>
         </div>
+      </div>
+
+      <div>
+        <svg class="dg draw" viewBox="0 0 480 300" role="img" aria-label="Diagrama das camadas em que atuo: ingestão, governança e segurança, modelagem e consumo">
+          <rect class="bx" x="14" y="24" width="452" height="44" rx="1"/>
+          <text x="28" y="43">Fontes</text><text class="t-sm" x="28" y="58">APIs · bancos transacionais · eventos · legado</text>
+
+          <line class="ln-b d2" x1="240" y1="68" x2="240" y2="90"/>
+          <rect class="bx-b d2" x="14" y="90" width="452" height="44" rx="1"/>
+          <text class="d2" x="28" y="109">Ingestão &amp; orquestração</text><text class="t-sm d2" x="28" y="124">contratos de fonte · agendamento · reprocessamento</text>
+
+          <line class="ln-b d3" x1="240" y1="134" x2="240" y2="156"/>
+          <rect class="bx-b d3" x="14" y="156" width="452" height="52" rx="1"/>
+          <text class="d3" x="28" y="176">Governança, segurança &amp; acesso</text><text class="t-sm d3" x="28" y="191">mascaramento de PII · identidade pseudonimizada · RBAC</text>
+          <text class="t-red d3" x="366" y="176">ZONA CONTROLADA</text>
+
+          <line class="ln-b d4" x1="240" y1="208" x2="240" y2="230"/>
+          <rect class="bx d4" x="14" y="230" width="220" height="44" rx="1"/>
+          <text class="d4" x="28" y="249">Modelagem</text><text class="t-sm d4" x="28" y="264">staging → marts, testes</text>
+          <rect class="bx d4" x="246" y="230" width="220" height="44" rx="1"/>
+          <text class="d4" x="260" y="249">Consumo</text><text class="t-sm d4" x="260" y="264">analytics · ciência de dados · BI</text>
+
+          <text class="t-num" x="14" y="16">CAMADAS EM QUE ATUO</text>
+        </svg>
+      </div>
     </div>
 
-    <section id="home" class="relative min-h-screen flex flex-col justify-center items-center hero-bg text-white pt-20">
-        <div class="max-w-5xl mx-auto px-4 text-center z-10">
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-brand-500/30 bg-brand-900/30 backdrop-blur-sm mb-8 animate-fade-in-up">
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span class="text-xs font-mono text-brand-200 tracking-wide uppercase">Data Engineer | Analytics Specialist</span>
-            </div>
+    <dl class="tb">
+      <div><dt>Responsável</dt><dd>Renato Assis Schiavon Parente</dd></div>
+      <div><dt>Função atual</dt><dd>Engenheiro de Dados II · Nio</dd></div>
+      <div><dt>Nuvens</dt><dd>GCP &amp; AWS</dd></div>
+      <div><dt>Base</dt><dd>São Paulo, Brasil</dd></div>
+    </dl>
+  </div>
+</section>
 
-            <h1 class="text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tight mb-6 leading-tight">
-                Data Engineering <br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-emerald-400">Next Level.</span>
-            </h1>
-            
-            <p class="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-slate-300 font-light leading-relaxed">
-                Transformando dados complexos em arquiteturas escaláveis.
-                Especialista em GCP, AWS, Airflow e estratégias Data-Driven.
-            </p>
+<!-- ============ FATOS ============ -->
+<section id="numeros" style="padding-top:0;border-bottom:0">
+  <div class="wrap" style="padding-top:clamp(32px,4vw,48px)">
+    <p class="eyebrow"><b>01</b> Ordem de grandeza</p>
+    <div class="facts">
+      <div><b>20&nbsp;min → 10&nbsp;s</b><span>Concessão de acesso</span></div>
+      <div><b>15+</b><span>Times com troca segura de dados</span></div>
+      <div><b>~300</b><span>DAGs no ambiente do time</span></div>
+      <div><b>1,5&nbsp;bi</b><span>Eventos processados por dia</span></div>
+      <div><b>11&nbsp;TB</b><span>Base única em Iceberg</span></div>
+      <div><b>2&nbsp;h → 10&nbsp;min</b><span>Pipelines modernizados</span></div>
+    </div>
+  </div>
+</section>
 
-            <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-                <a href="#projects" class="px-8 py-4 rounded-full bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-[0_0_20px_rgba(37,99,235,0.5)] hover:shadow-[0_0_30px_rgba(37,99,235,0.6)] transition-all transform hover:-translate-y-1">
-                    Ver Cases Reais
-                </a>
-                <a href="https://www.linkedin.com/in/renato-assis-schiavon-parente-a323011b3" target="_blank" class="px-8 py-4 rounded-full border border-slate-600 hover:bg-white/10 text-white font-semibold transition-all backdrop-blur-sm">
-                    LinkedIn
-                </a>
-            </div>
+<!-- ============ EXPERIÊNCIA ============ -->
+<section id="experiencia">
+  <div class="wrap">
+    <p class="eyebrow"><b>02</b> Histórico</p>
+    <h2 class="sec">O que construí, onde, e com o quê.</h2>
+    <p class="lede">A stack de cada frente aparece em nota de rodapé — o que importa antes é a decisão de engenharia.</p>
+
+    <article class="job">
+      <div class="meta"><b>Out 2025 — atual</b>10 meses</div>
+      <div>
+        <h3>Engenheiro de Dados II</h3>
+        <p class="co">Nio · Google Cloud Platform</p>
+        <ul>
+          <li>Projetei e implementei um framework de segurança de dados ponta a ponta<sup>1</sup> — mascaramento de PII, RBAC granular, políticas de governança e geração de identificador de cliente pseudonimizado que eliminou o uso direto de PII nas consultas analíticas —, estabelecendo do zero uma visibilidade sobre dado sensível que não existia na organização.</li>
+          <li>Desenvolvi um serviço de gestão de acesso<sup>2</sup> exposto por API própria, reduzindo a concessão e a revisão de acesso de ~20&nbsp;min para ~10&nbsp;s por solicitação, com o núcleo de decisão reaproveitado por vários microsserviços internos.</li>
+          <li>Construí um serviço de tunelamento entre sandboxes<sup>3</sup> sobre Analytics Hub com guardrails de governança, também exposto por API, viabilizando compartilhamento seguro de dados para mais de 15 times.</li>
+          <li>Modelei as camadas analíticas em dbt<sup>4</sup> (staging → intermediate → marts), com lineage, testes de qualidade e documentação, elevando a confiabilidade do dado consumido por Analytics e Data Science.</li>
+          <li>Construí pipelines de ingestão com dlt<sup>5</sup> para mais de 10 fontes via API, padronizando a integração de dados externos.</li>
+          <li>Desenvolvo e mantenho DAGs críticos em Airflow<sup>6</sup> — tanto novos pipelines quanto evolução dos existentes — em um ambiente com cerca de 300 DAGs sob gestão do time.</li>
+          <li>Containerizei os serviços que desenvolvi e configurei os pipelines de CI/CD<sup>7</sup>, garantindo deploy automatizado e paridade entre desenvolvimento e produção.</li>
+        </ul>
+        <p class="fn">
+          <s>1</s> Python · GCP IAM · Cloud KMS · hashing e tokenização &nbsp;·&nbsp;
+          <s>2</s> Python · API REST · GCP IAM · arquitetura de microsserviços &nbsp;·&nbsp;
+          <s>3</s> BigQuery Analytics Hub · Python · API REST &nbsp;·&nbsp;
+          <s>4</s> dbt · BigQuery &nbsp;·&nbsp;
+          <s>5</s> dlt · APIs REST &nbsp;·&nbsp;
+          <s>6</s> Apache Airflow · BigQuery · PySpark &nbsp;·&nbsp;
+          <s>7</s> Docker · Git · CI/CD
+        </p>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="meta"><b>Jan 2025 — Set 2025</b>9 meses</div>
+      <div>
+        <h3>Analista de Dados Seguros PL</h3>
+        <p class="co">Itaú Unibanco · Seguros · AWS</p>
+        <ul>
+          <li>Migrei e desenvolvi individualmente 6 dos 14 pipelines legados modernizados pelo time para arquitetura serverless na AWS<sup>8</sup>, reduzindo o tempo médio de processamento de ~2&nbsp;h para ~10&nbsp;min por pipeline.</li>
+          <li>Implementei controles de custo e de qualidade de dados nos pipelines migrados, sustentando a conformidade regulatória em um ambiente de dados sensíveis.</li>
+          <li>Colaborei na definição dos padrões de modernização do time, garantindo integração consistente entre o legado e a nova arquitetura durante a transição.</li>
+        </ul>
+        <p class="fn"><s>8</s> AWS Glue · Amazon Athena · Amazon S3 · Python · SQL · Git · Parquet · validação de schema</p>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="meta"><b>Fev 2024 — Jan 2025</b>1 ano</div>
+      <div>
+        <h3>Analytics Engineer</h3>
+        <p class="co">Itaú Unibanco · Superapp · AWS</p>
+        <ul>
+          <li>Construí o pipeline de jornada do cliente do maior app bancário da América Latina, processando cerca de 1,5 bilhão de eventos por dia vindos de app, URA e WhatsApp<sup>9</sup> em uma visão unificada por cliente.</li>
+          <li>Consolidei 15 fontes heterogêneas em uma base única sobre Apache Iceberg (13 tabelas, ~11&nbsp;TB), reduzindo em cerca de 80% o tempo de resposta das consultas analíticas.</li>
+          <li>Otimizei o processamento distribuído em PySpark — particionamento, broadcast joins, formato colunar e dimensionamento de clusters EMR —, cortando tempo e custo de execução.</li>
+          <li>Automatizei rotinas analíticas manuais em Python e construí os painéis de acompanhamento de KPIs operacionais usados pelo time.</li>
+        </ul>
+        <p class="fn"><s>9</s> PySpark · Amazon EMR · AWS Glue · Amazon S3 · Redshift · Apache Iceberg · Athena · Python · SQL</p>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="meta"><b>Ago 2022 — Fev 2024</b>1 ano 7 meses</div>
+      <div>
+        <h3>Analista de Dados Jr</h3>
+        <p class="co">Itaú Unibanco · AWS</p>
+        <ul>
+          <li>Migrei processos críticos de um ambiente legado Sybase/SAS para arquitetura Data Mesh na AWS<sup>10</sup>, reescrevendo as regras de negócio em PySpark com paridade total de dados e redução do custo de licenciamento.</li>
+          <li>Implementei orquestração serverless orientada a eventos com Step Functions, com validação automática de qualidade e atualização atômica (MERGE INTO) no data lake.</li>
+          <li>Desenvolvi as métricas e os painéis adotados pela área como fonte única de verdade operacional.</li>
+          <li>Ministrei treinamentos internos de PySpark, Lakehouse e Data Mesh, padronizando o desenvolvimento e acelerando o onboarding de novos engenheiros.</li>
+        </ul>
+        <p class="fn"><s>10</s> AWS Step Functions · Glue · S3 · Athena (Presto) · SageMaker · PySpark · Python · SQL · Tableau · QuickSight</p>
+      </div>
+    </article>
+
+    <article class="job">
+      <div class="meta"><b>Abr 2021 — Ago 2022</b>1 ano 5 meses</div>
+      <div>
+        <h3>Estágio em Dados</h3>
+        <p class="co">Itaú Unibanco</p>
+        <ul>
+          <li>Primeiro contato com engenharia de dados em produção: automação de rotinas em Python e SQL, e apoio à construção dos fluxos de dados da área na AWS.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ BLUEPRINTS ============ -->
+<section id="blueprints">
+  <div class="wrap">
+    <p class="eyebrow"><b>03</b> Blueprints</p>
+    <h2 class="sec">Cinco sistemas, desenhados.</h2>
+    <p class="lede">Cada folha traz o desenho da arquitetura, o problema que ela resolve, as decisões que a sustentam e o que ficou de fora. Sem trade-off declarado, arquitetura é só desenho bonito.</p>
+
+    <!-- FOLHA 01 -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Framework de segurança de dados</h3>
+        <span class="id"><b>FOLHA 01</b> · Nio · GCP · 2025—2026</span>
+      </div>
+      <div class="canvas">
+        <svg class="dg" viewBox="0 0 900 380" role="img" aria-label="Arquitetura do framework de segurança: ingestão passa por mascaramento de PII e geração de ID pseudonimizado antes de chegar às zonas do BigQuery, com políticas de acesso aplicadas na borda de consumo">
+          <text class="t-num" x="10" y="16">FLUXO DO DADO SENSÍVEL — DA ORIGEM AO CONSUMO</text>
+
+          <rect class="bx" x="10" y="34" width="150" height="86" rx="1"/>
+          <text x="24" y="58">Fontes</text>
+          <text class="t-sm" x="24" y="76">APIs de parceiros</text>
+          <text class="t-sm" x="24" y="92">sistemas internos</text>
+          <text class="t-sm" x="24" y="108">arquivos batch</text>
+
+          <path class="ln-b" d="M160 77 H206"/>
+
+          <rect class="zone" x="212" y="26" width="366" height="330" rx="2"/>
+          <text class="t-red" x="224" y="46">ZONA CONTROLADA — FRAMEWORK</text>
+
+          <rect class="bx-b" x="232" y="58" width="150" height="62" rx="1"/>
+          <text x="246" y="82">Classificação</text>
+          <text class="t-sm" x="246" y="100">catálogo de campos PII</text>
+
+          <path class="ln-b" d="M382 89 H408"/>
+          <rect class="bx-b" x="408" y="58" width="150" height="62" rx="1"/>
+          <text x="422" y="82">Mascaramento</text>
+          <text class="t-sm" x="422" y="100">política por coluna</text>
+
+          <path class="ln-b" d="M307 120 V150"/>
+          <path class="ln-b" d="M483 120 V150"/>
+
+          <rect class="bx-b" x="232" y="150" width="326" height="64" rx="1"/>
+          <text x="246" y="176">ID de cliente pseudonimizado</text>
+          <text class="t-sm" x="246" y="196">chave estável para join analítico — sem trafegar CPF, e-mail ou telefone</text>
+
+          <path class="ln-b" d="M395 214 V244"/>
+          <rect class="bx-b" x="232" y="244" width="326" height="64" rx="1"/>
+          <text x="246" y="270">Políticas de acesso (RBAC)</text>
+          <text class="t-sm" x="246" y="290">papel × domínio × sensibilidade, aplicadas na borda de leitura</text>
+
+          <path class="ln-d" d="M395 308 V336"/>
+          <text class="t-sm" x="248" y="348">trilha de auditoria: quem leu, o quê, quando</text>
+
+          <path class="ln-b" d="M578 190 H628"/>
+
+          <rect class="bx" x="632" y="58" width="258" height="72" rx="1"/>
+          <text x="646" y="82">Zona bruta</text>
+          <text class="t-sm" x="646" y="100">acesso restrito à engenharia,</text>
+          <text class="t-sm" x="646" y="116">retenção curta</text>
+
+          <rect class="bx-g" x="632" y="150" width="258" height="72" rx="1"/>
+          <text x="646" y="174">Zona confiável</text>
+          <text class="t-sm" x="646" y="192">dado mascarado + ID pseudonimizado,</text>
+          <text class="t-sm" x="646" y="208">pronto para modelagem</text>
+          <text class="t-grn" x="800" y="174">PADRÃO</text>
+
+          <rect class="bx" x="632" y="242" width="258" height="72" rx="1"/>
+          <text x="646" y="266">Consumo</text>
+          <text class="t-sm" x="646" y="284">Analytics, Data Science, BI —</text>
+          <text class="t-sm" x="646" y="300">sem exceção manual de acesso</text>
+
+          <path class="ln-b" d="M761 130 V146"/>
+          <path class="ln-b" d="M761 222 V238"/>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="b"></i>caminho do dado</span><span><i class="r"></i>fronteira de controle</span><span><i class="k"></i>armazenamento</span></div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Problema</p>
+          <p>A empresa não tinha resposta para três perguntas básicas: onde está o dado sensível, quem consegue lê-lo e o que já foi lido. Não havia catálogo de PII, controle de acesso padronizado nem trilha de auditoria — e cada análise nova exigia que alguém tocasse em dado pessoal para fazer um join simples.</p>
+          <p class="note-h">Solução</p>
+          <p>Um framework único, que projetei e implementei, atuando em três pontos do fluxo: classificação dos campos sensíveis na entrada, mascaramento por política de coluna antes da zona confiável, e uma identidade pseudonimizada de cliente que substitui o dado pessoal como chave de junção. O acesso passou a ser concedido por papel e domínio na borda de leitura, com trilha de auditoria por consulta.</p>
         </div>
-        
-        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce-slow opacity-50">
-            <i class="fas fa-chevron-down text-2xl text-slate-400"></i>
+        <div>
+          <p class="note-h">Decisões</p>
+          <ul class="dec">
+            <li>Pseudonimizar na origem, não no consumo: o dado pessoal deixa de circular em vez de circular protegido.</li>
+            <li>Política de mascaramento declarada por coluna, versionada em Git — mudança de regra vira pull request, não chamado.</li>
+            <li>A zona confiável é o padrão de acesso; a zona bruta é exceção justificada.</li>
+          </ul>
+          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
+          <ul class="dec">
+            <li>O ID pseudonimizado impede alguns cruzamentos diretos com sistemas externos; esses casos passam por um fluxo de reidentificação controlado.</li>
+            <li>Classificar campo a campo tem custo de manutenção contínuo — mitigado por padrões de nomenclatura e validação no CI.</li>
+          </ul>
         </div>
-    </section>
+      </div>
+      <p class="stack-line"><b>Stack:</b> Python · GCP IAM · Cloud KMS · BigQuery · hashing e tokenização · Git</p>
+    </article>
 
-    <section id="about" class="py-24 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                <div>
-                    <div class="relative mb-12 group">
-                        <div class="absolute -top-4 -left-4 w-32 h-32 bg-brand-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob"></div>
-                        <div class="absolute -bottom-4 -right-4 w-32 h-32 bg-emerald-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-2000"></div>
-                        <img src="https://media.licdn.com/dms/image/v2/D4D03AQFYzSGppUzqRA/profile-displayphoto-crop_800_800/B4DZpuXHN5JEAI-/0/1762788144826?e=1770249600&v=beta&t=Xxb8pgtxOAN1L1WP5S6YXjx_Mf_8nq7mcR6yvgQt5aQ" alt="Renato Parente" class="relative rounded-2xl shadow-2xl w-full max-w-md mx-auto border-[6px] border-white object-cover aspect-square transform transition duration-500 group-hover:scale-[1.02]">
-                    </div>
-                    
-                    <h4 class="font-bold text-slate-900 mb-6 text-sm uppercase tracking-wider">Tech Stack Principal</h4>
-                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4" id="stack-container"></div>
-                </div>
+    <!-- FOLHA 02 -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Serviço de gestão de acesso</h3>
+        <span class="id"><b>FOLHA 02</b> · Nio · API interna</span>
+      </div>
+      <div class="canvas">
+        <svg class="dg" viewBox="0 0 900 330" role="img" aria-label="Comparação entre o fluxo manual de concessão de acesso, de cerca de vinte minutos, e o fluxo automatizado por API, de cerca de dez segundos">
+          <text class="t-num" x="10" y="16">ANTES — CONCESSÃO MANUAL · ~20 MIN</text>
+          <rect class="bx-mut" x="10" y="28" width="150" height="46" rx="1"/><text class="t-sm" x="24" y="56">pedido por chamado</text>
+          <path class="ln-d" d="M160 51 H196"/>
+          <rect class="bx-mut" x="200" y="28" width="150" height="46" rx="1"/><text class="t-sm" x="214" y="56">triagem humana</text>
+          <path class="ln-d" d="M350 51 H386"/>
+          <rect class="bx-mut" x="390" y="28" width="150" height="46" rx="1"/><text class="t-sm" x="404" y="56">edição manual de IAM</text>
+          <path class="ln-d" d="M540 51 H576"/>
+          <rect class="bx-mut" x="580" y="28" width="150" height="46" rx="1"/><text class="t-sm" x="594" y="56">registro em planilha</text>
+          <text class="t-sm" x="748" y="56">regra na cabeça de quem executa</text>
 
-                <div>
-                    <h2 class="text-brand-600 font-bold tracking-wide uppercase text-sm mb-2">Sobre Mim</h2>
-                    <h3 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">Engenharia robusta para problemas complexos.</h3>
-                    <div class="prose prose-lg text-slate-600 mb-12 leading-relaxed">
-                        <p class="mb-4">Sou um <strong>Engenheiro de Dados</strong> apaixonado por transformar grandes volumes de dados brutos em insights acionáveis. Com sólida experiência no setor financeiro (Itaú Unibanco) e em ambientes de tecnologia ágeis (Nio), combino expertise técnica profunda com visão estratégica.</p>
-                        <p>Atualmente, foco em arquiteturas modernas de nuvem (GCP e AWS), orquestração eficiente de pipelines e democratização de dados através de conceitos como Data Mesh.</p>
-                    </div>
-                </div>
-            </div>
+          <line x1="10" y1="98" x2="890" y2="98" stroke="#D4D7CF" stroke-width="1" stroke-dasharray="4 4"/>
+
+          <text class="t-num" x="10" y="126">DEPOIS — SERVIÇO DE ACESSO · ~10 S</text>
+
+          <rect class="bx" x="10" y="146" width="140" height="120" rx="1"/>
+          <text x="24" y="172">Consumidores</text>
+          <text class="t-sm" x="24" y="192">portal interno</text>
+          <text class="t-sm" x="24" y="210">pipelines</text>
+          <text class="t-sm" x="24" y="228">outros microsserviços</text>
+          <text class="t-sm" x="24" y="252">CLI do time</text>
+
+          <path class="ln-b" d="M150 206 H196"/>
+          <text class="t-sm" x="152" y="198">HTTP</text>
+
+          <rect class="bx-b" x="200" y="146" width="170" height="120" rx="1"/>
+          <text x="214" y="172">API de acesso</text>
+          <text class="t-sm" x="214" y="192">contrato único</text>
+          <text class="t-sm" x="214" y="210">autenticação</text>
+          <text class="t-sm" x="214" y="228">idempotência</text>
+          <text class="t-sm" x="214" y="252">limites de escopo</text>
+
+          <path class="ln-b" d="M370 206 H416"/>
+
+          <rect class="bx-b" x="420" y="146" width="200" height="120" rx="1"/>
+          <text x="434" y="172">Núcleo de decisão</text>
+          <text class="t-sm" x="434" y="192">papel × recurso × sensibilidade</text>
+          <text class="t-sm" x="434" y="210">prazo de validade</text>
+          <text class="t-sm" x="434" y="228">regra versionada em código</text>
+          <text class="t-grn" x="434" y="252">REAPROVEITADO POR N SERVIÇOS</text>
+
+          <path class="ln-b" d="M620 182 H676"/>
+          <rect class="bx" x="680" y="146" width="210" height="52" rx="1"/>
+          <text x="694" y="170">Aplicação em GCP IAM</text>
+          <text class="t-sm" x="694" y="188">concessão e revogação</text>
+
+          <path class="ln-b" d="M620 232 H676"/>
+          <rect class="bx" x="680" y="210" width="210" height="56" rx="1"/>
+          <text x="694" y="234">Auditoria</text>
+          <text class="t-sm" x="694" y="252">quem pediu, quem aprovou, até quando</text>
+
+          <path class="ln-d" d="M785 266 V294"/>
+          <text class="t-sm" x="620" y="308">revogação automática no fim do prazo</text>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="b"></i>chamada síncrona</span><span><i class="k"></i>efeito na nuvem</span><span><i style="border-color:#6A716C;border-top-style:dashed"></i>fluxo antigo / assíncrono</span></div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Problema</p>
+          <p>Conceder acesso a um conjunto de dados levava cerca de 20 minutos de trabalho humano: abrir chamado, interpretar o pedido, editar permissões à mão e anotar em algum lugar. O gargalo não era o tempo em si — era que a regra de quem pode ver o quê vivia na cabeça de quem executava, e não existia revogação por prazo.</p>
+          <p class="note-h">Solução</p>
+          <p>Um serviço com API própria que recebe o pedido, avalia contra um núcleo de decisão declarado em código e aplica a permissão no IAM, com prazo de validade e auditoria. O mesmo núcleo é consumido por outros microsserviços internos, então a regra de acesso é escrita uma vez e vale para todos os pontos de entrada.</p>
         </div>
-    </section>
-
-    <section id="experience" class="py-24 bg-white relative overflow-hidden border-t border-slate-100">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="text-center mb-16">
-                <h2 class="text-brand-600 font-bold tracking-wide uppercase text-sm mb-2">Carreira</h2>
-                <h3 class="text-3xl md:text-4xl font-bold text-slate-900">Jornada Profissional</h3>
-            </div>
-
-            <div class="relative space-y-12" id="experience-container">
-                <div class="absolute left-[3.2rem] md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-brand-500 via-brand-200 to-transparent md:-ml-0.5 z-0"></div>
-            </div>
+        <div>
+          <p class="note-h">Decisões</p>
+          <ul class="dec">
+            <li>Separar decisão de aplicação: quem decide é uma biblioteca testável; quem aplica é um adaptador fino de IAM.</li>
+            <li>Expor por API antes de expor por interface — o primeiro consumidor foram os pipelines, não as pessoas.</li>
+            <li>Acesso com prazo por padrão, permanente por exceção.</li>
+          </ul>
+          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
+          <ul class="dec">
+            <li>Núcleo compartilhado é ponto único de falha lógica: mudança errada afeta todos os consumidores, o que exigiu cobertura de testes alta e liberação em etapas.</li>
+            <li>Prazo de validade gera renovação recorrente; foi preciso avisar antes de expirar para não quebrar pipeline em produção.</li>
+          </ul>
         </div>
-    </section>
+      </div>
+      <p class="stack-line"><b>Stack:</b> Python · API REST · GCP IAM · Docker · CI/CD · arquitetura de microsserviços</p>
+    </article>
 
-    <section id="mindset" class="py-24 bg-slate-50 border-t border-slate-100">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl font-bold text-slate-900 flex items-center justify-center gap-3">
-                    <i class="fas fa-fingerprint text-brand-500"></i>
-                    <span>Perfil Comportamental & Mindset</span>
-                </h2>
-                <p class="text-slate-500 mt-2">Análise espectral de competências</p>
-            </div>
-            
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                <div class="relative w-full h-[500px] flex justify-center items-center bg-white rounded-3xl p-4 border border-slate-100 shadow-sm">
-                    <canvas id="qualitiesChart"></canvas>
-                </div>
-                <div>
-                    <h3 class="text-xl font-bold text-slate-800 mb-6 px-2 border-l-4 border-brand-500">Top 5 Qualidades em Destaque</h3>
-                    <div class="space-y-4" id="top-qualities-container"></div>
-                </div>
-            </div>
+    <!-- FOLHA 03 -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Tunelamento seguro entre sandboxes</h3>
+        <span class="id"><b>FOLHA 03</b> · Nio · Analytics Hub</span>
+      </div>
+      <div class="canvas">
+        <svg class="dg" viewBox="0 0 900 300" role="img" aria-label="Dois ambientes isolados trocando dados através do Analytics Hub, com uma camada de guardrails entre eles que valida sensibilidade, escopo e prazo">
+          <text class="t-num" x="10" y="16">TROCA DE DADOS ENTRE AMBIENTES ISOLADOS</text>
+
+          <rect class="bx" x="10" y="40" width="210" height="200" rx="1"/>
+          <text x="24" y="66">Sandbox de origem</text>
+          <text class="t-sm" x="24" y="88">projeto do time produtor</text>
+          <rect class="bx-g" x="26" y="106" width="178" height="42" rx="1"/><text class="t-sm" x="40" y="132">conjunto publicável</text>
+          <rect class="bx-mut" x="26" y="160" width="178" height="42" rx="1"/><text class="t-sm" x="40" y="186">dado sensível — não sai</text>
+          <text class="t-sm" x="24" y="226">isolamento de rede e de projeto</text>
+
+          <path class="ln-b" d="M220 127 H286"/>
+
+          <rect class="zone" x="292" y="40" width="316" height="200" rx="2"/>
+          <text class="t-red" x="304" y="62">GUARDRAILS</text>
+          <rect class="bx-b" x="308" y="76" width="284" height="44" rx="1"/>
+          <text class="t-sm" x="322" y="96">1 · o conjunto tem campo sensível?</text>
+          <text class="t-sm" x="322" y="112">bloqueia publicação se não estiver mascarado</text>
+          <rect class="bx-b" x="308" y="130" width="284" height="44" rx="1"/>
+          <text class="t-sm" x="322" y="150">2 · quem consome tem escopo para isso?</text>
+          <text class="t-sm" x="322" y="166">valida contra o serviço de acesso — folha 02</text>
+          <rect class="bx-b" x="308" y="184" width="284" height="44" rx="1"/>
+          <text class="t-sm" x="322" y="204">3 · por quanto tempo?</text>
+          <text class="t-sm" x="322" y="220">assinatura com prazo e revogação central</text>
+
+          <path class="ln-b" d="M608 140 H674"/>
+          <text class="t-sm" x="612" y="132">listing</text>
+
+          <rect class="bx" x="680" y="40" width="210" height="200" rx="1"/>
+          <text x="694" y="66">Sandboxes consumidoras</text>
+          <text class="t-sm" x="694" y="88">15+ times</text>
+          <rect class="bx-g" x="696" y="106" width="178" height="42" rx="1"/><text class="t-sm" x="710" y="132">leitura sem cópia</text>
+          <rect class="bx-g" x="696" y="160" width="178" height="42" rx="1"/><text class="t-sm" x="710" y="186">join com dado próprio</text>
+          <text class="t-sm" x="694" y="226">sem exportar, sem duplicar</text>
+
+          <path class="ln-d" d="M450 240 V272"/>
+          <text class="t-sm" x="300" y="286">todo compartilhamento fica registrado: origem, destino, escopo, prazo</text>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="b"></i>publicação e assinatura</span><span><i class="r"></i>verificação obrigatória</span><span><i style="border-color:#2C6B4E"></i>permitido</span></div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Problema</p>
+          <p>Times isolados em ambientes separados precisavam cruzar dados entre si. Sem um caminho oficial, a saída natural seria exportar arquivo, duplicar tabela e perder o rastro — exatamente o que o isolamento existia para evitar.</p>
+          <p class="note-h">Solução</p>
+          <p>Um serviço de tunelamento sobre Analytics Hub que publica conjuntos de dados como listings e concede assinatura a outro ambiente, com três guardrails obrigatórios no meio: verificação de campo sensível, validação de escopo contra o serviço de acesso e prazo de expiração. O consumidor lê no lugar onde o dado já está, sem cópia.</p>
         </div>
-    </section>
-
-    <section id="projects" class="py-24 bg-[#0B1120] text-white overflow-hidden relative">
-        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
-            <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-brand-600/10 rounded-full blur-3xl"></div>
-            <div class="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-3xl"></div>
+        <div>
+          <p class="note-h">Decisões</p>
+          <ul class="dec">
+            <li>Compartilhar por referência em vez de por cópia: uma versão do dado, um ponto de revogação.</li>
+            <li>Reaproveitar o núcleo de decisão do serviço de acesso em vez de criar uma segunda regra de autorização.</li>
+            <li>O guardrail bloqueia por padrão — publicar dado sensível exige mascaramento aprovado, não uma justificativa.</li>
+          </ul>
+          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
+          <ul class="dec">
+            <li>Leitura entre projetos tem custo e latência diferentes de uma tabela local, o que muda como o consumidor deve escrever a consulta.</li>
+            <li>Depender do Analytics Hub concentra o mecanismo em um recurso do provedor; a portabilidade ficou na camada de API, não no compartilhamento em si.</li>
+          </ul>
         </div>
+      </div>
+      <p class="stack-line"><b>Stack:</b> BigQuery Analytics Hub · Python · API REST · GCP IAM · Terraform (em adoção)</p>
+    </article>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="flex flex-col items-center mb-12 text-center">
-                <h2 class="text-brand-400 font-bold tracking-wide uppercase text-sm mb-2">Cases de Sucesso</h2>
-                <h3 class="text-3xl md:text-4xl font-bold text-white">Projetos & Impacto</h3>
-                <p class="text-slate-400 mt-2 max-w-2xl">Soluções arquitetadas e implementadas em ambientes de alta complexidade.</p>
-            </div>
+    <!-- FOLHA 04 -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Modernização de pipelines legados para serverless</h3>
+        <span class="id"><b>FOLHA 04</b> · Itaú · Seguros · AWS</span>
+      </div>
+      <div class="canvas">
+        <svg class="dg" viewBox="0 0 900 320" role="img" aria-label="Pipeline legado batch de duas horas reescrito para arquitetura serverless na AWS com Glue, S3 particionado em Parquet e Athena, com tempo de dez minutos">
+          <text class="t-num" x="10" y="16">LEGADO · ~2 H POR EXECUÇÃO</text>
+          <rect class="bx-mut" x="10" y="28" width="200" height="52" rx="1"/>
+          <text class="t-sm" x="24" y="52">rotina batch em servidor fixo</text>
+          <text class="t-sm" x="24" y="68">janela noturna, sem reprocesso</text>
+          <path class="ln-d" d="M210 54 H246"/>
+          <rect class="bx-mut" x="250" y="28" width="200" height="52" rx="1"/>
+          <text class="t-sm" x="264" y="52">arquivos intermediários</text>
+          <text class="t-sm" x="264" y="68">formato linha, sem partição</text>
+          <path class="ln-d" d="M450 54 H486"/>
+          <rect class="bx-mut" x="490" y="28" width="200" height="52" rx="1"/>
+          <text class="t-sm" x="504" y="52">carga final</text>
+          <text class="t-sm" x="504" y="68">falha = recomeçar do zero</text>
+          <text class="t-red" x="706" y="58">CUSTO FIXO · SEM OBSERVABILIDADE</text>
 
-            <div class="relative bg-slate-900/50 rounded-3xl border border-slate-800 backdrop-blur-sm min-h-[550px] flex items-center overflow-hidden">
-                <button onclick="prevSlide()" class="absolute left-4 z-20 p-3 rounded-full bg-slate-800/80 text-white hover:bg-brand-600 transition-all border border-slate-700 hover:border-brand-500 focus:outline-none">
-                    <i class="fas fa-chevron-left text-xl"></i>
-                </button>
-                <button onclick="nextSlide()" class="absolute right-4 z-20 p-3 rounded-full bg-slate-800/80 text-white hover:bg-brand-600 transition-all border border-slate-700 hover:border-brand-500 focus:outline-none">
-                    <i class="fas fa-chevron-right text-xl"></i>
-                </button>
+          <line x1="10" y1="104" x2="890" y2="104" stroke="#D4D7CF" stroke-width="1" stroke-dasharray="4 4"/>
 
-                <div id="projects-slider" class="w-full h-full"></div>
+          <text class="t-num" x="10" y="132">SERVERLESS · ~10 MIN POR EXECUÇÃO</text>
 
-                <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-2 z-20" id="carousel-dots"></div>
-            </div>
+          <rect class="bx" x="10" y="150" width="150" height="66" rx="1"/>
+          <text x="24" y="176">Origem</text><text class="t-sm" x="24" y="196">extração incremental</text>
+
+          <path class="ln-b" d="M160 183 H196"/>
+          <rect class="bx-b" x="200" y="150" width="160" height="66" rx="1"/>
+          <text x="214" y="176">Glue Job</text><text class="t-sm" x="214" y="196">PySpark, escala sob demanda</text>
+
+          <path class="ln-b" d="M360 183 H396"/>
+          <rect class="bx-b" x="400" y="150" width="170" height="66" rx="1"/>
+          <text x="414" y="176">S3 · zona curada</text><text class="t-sm" x="414" y="196">Parquet particionado por data</text>
+
+          <path class="ln-b" d="M570 183 H606"/>
+          <rect class="bx" x="610" y="150" width="150" height="66" rx="1"/>
+          <text x="624" y="176">Athena</text><text class="t-sm" x="624" y="196">consulta serverless</text>
+
+          <path class="ln-b" d="M760 183 H796"/>
+          <rect class="bx" x="800" y="150" width="90" height="66" rx="1"/>
+          <text class="t-sm" x="814" y="180">consumo</text><text class="t-sm" x="814" y="198">analítico</text>
+
+          <rect class="bx-g" x="200" y="238" width="370" height="60" rx="1"/>
+          <text class="t-grn" x="214" y="258">CONTROLES EMBUTIDOS</text>
+          <text class="t-sm" x="214" y="278">validação de schema · contagem e nulidade · alerta de desvio</text>
+          <path class="ln-b" d="M280 238 V220"/>
+          <path class="ln-b" d="M480 238 V220"/>
+
+          <rect class="bx" x="610" y="238" width="280" height="60" rx="1"/>
+          <text class="t-sm" x="624" y="258">custo por execução visível e atribuído</text>
+          <text class="t-sm" x="624" y="278">tag por pipeline · orçamento por domínio</text>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="b"></i>fluxo atual</span><span><i style="border-color:#6A716C;border-top-style:dashed"></i>fluxo legado</span><span><i style="border-color:#2C6B4E"></i>qualidade e custo</span></div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Problema</p>
+          <p>Pipelines de seguros rodavam em infraestrutura fixa, em janela noturna, com cerca de 2 horas por execução e sem reprocessamento parcial: qualquer falha significava recomeçar. Custo era fixo independentemente do volume, e não havia sinal de qualidade antes do dado chegar ao consumidor.</p>
+          <p class="note-h">Solução</p>
+          <p>Reescrita para arquitetura serverless: extração incremental, transformação em Glue com PySpark, escrita em Parquet particionado por data no S3 e leitura por Athena. Implementei individualmente 6 dos 14 pipelines modernizados pelo time, com validação de schema, checagens de contagem e nulidade e atribuição de custo por pipeline. Tempo médio caiu para cerca de 10 minutos.</p>
         </div>
-    </section>
-
-    <section class="relative min-h-[700px] bg-white overflow-hidden flex items-center border-t border-slate-100">
-        <div class="curved-bg" id="dynamic-bg"></div>
-        
-        <div class="absolute top-20 left-20 w-16 h-16 opacity-10 animate-spin-slow text-slate-400"><i class="fas fa-certificate text-5xl"></i></div>
-        <div class="absolute bottom-20 right-1/3 w-10 h-10 opacity-10 animate-bounce-slow text-slate-400"><i class="fas fa-star text-3xl"></i></div>
-
-        <div class="w-full max-w-7xl mx-auto px-4 relative z-20">
-            <div class="flex flex-col lg:flex-row items-center justify-between h-full">
-                
-                <div class="hidden lg:block w-1/2 relative h-[600px]">
-                    <div class="hero-circle">
-                        <div id="main-badge-image" class="w-[70%] h-[70%] flex items-center justify-center transition-all duration-500 transform">
-                            </div>
-                    </div>
-                </div>
-
-                <div class="w-full lg:w-1/2 pl-0 lg:pl-16 pt-10 lg:pt-0 text-center lg:text-left">
-                    <div class="hidden lg:flex gap-6 mb-12 text-xs font-bold uppercase tracking-widest text-slate-400">
-                        <span>Certificações</span>
-                        <span>Badges</span>
-                        <span>Skills</span>
-                    </div>
-
-                    <h2 id="main-badge-title" class="font-sans font-extrabold text-5xl md:text-7xl text-slate-900 mb-6 tracking-tight">
-                        </h2>
-
-                    <p id="main-badge-desc" class="text-slate-500 text-lg leading-relaxed mb-12 max-w-md mx-auto lg:mx-0">
-                        </p>
-
-                    <div class="flex flex-wrap justify-center lg:justify-start gap-4 md:gap-6" id="thumbnails-row">
-                        </div>
-                    
-                    </div>
-
-            </div>
+        <div>
+          <p class="note-h">Decisões</p>
+          <ul class="dec">
+            <li>Particionar por data de referência, não por data de carga — reprocessar um dia deixou de significar reprocessar tudo.</li>
+            <li>Formato colunar como padrão: a maior parte do ganho de consulta veio daí, antes de qualquer ajuste de cluster.</li>
+            <li>Checagem de qualidade como etapa que falha o pipeline, não como relatório lido depois.</li>
+          </ul>
+          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
+          <ul class="dec">
+            <li>Serverless troca custo previsível por custo variável: sem tag por pipeline e orçamento por domínio, a economia vira surpresa no fim do mês.</li>
+            <li>Manter legado e novo em paralelo durante a transição custou esforço de conciliação, mas foi o que permitiu provar paridade antes de desligar.</li>
+          </ul>
         </div>
-    </section>
+      </div>
+      <p class="stack-line"><b>Stack:</b> AWS Glue · Amazon S3 · Amazon Athena · PySpark · Python · SQL · Parquet · Git</p>
+    </article>
 
-    <section id="personal-projects" class="py-24 bg-slate-50 relative border-t border-slate-900">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <h2 class="text-brand-600 font-bold tracking-wide uppercase text-sm mb-2">Portfólio Pessoal</h2>
-                <h3 class="text-3xl md:text-4xl font-bold text-slate-900">Laboratório & Open Source</h3>
-                <p class="text-slate-500 mt-2">Projetos de estudo e repositórios públicos no GitHub.</p>
-            </div>
+    <!-- FOLHA 05 -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Jornada do cliente — 1,5 bilhão de eventos por dia</h3>
+        <span class="id"><b>FOLHA 05</b> · Itaú · Superapp · AWS</span>
+      </div>
+      <div class="canvas">
+        <svg class="dg" viewBox="0 0 900 320" role="img" aria-label="Eventos de app, URA e WhatsApp unificados por identidade em tabelas Iceberg de onze terabytes, formando a visão de jornada do cliente">
+          <text class="t-num" x="10" y="16">UNIFICAÇÃO DE CANAIS EM UMA LINHA DO TEMPO POR CLIENTE</text>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="personal-projects-container"></div>
-            
-            <div class="mt-12 text-center">
-                <a href="https://github.com/Renato425636" target="_blank" class="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-slate-900 hover:bg-brand-600 text-white font-bold transition-all shadow-lg hover:shadow-xl hover:-translate-y-1">
-                    <i class="fab fa-github text-xl"></i>
-                    Ver Todos os Repositórios
-                </a>
-            </div>
+          <rect class="bx" x="10" y="34" width="160" height="44" rx="1"/><text class="t-sm" x="24" y="61">app · eventos de tela</text>
+          <rect class="bx" x="10" y="88" width="160" height="44" rx="1"/><text class="t-sm" x="24" y="115">URA · eventos de chamada</text>
+          <rect class="bx" x="10" y="142" width="160" height="44" rx="1"/><text class="t-sm" x="24" y="169">WhatsApp · mensagens</text>
+          <rect class="bx" x="10" y="196" width="160" height="44" rx="1"/><text class="t-sm" x="24" y="223">+12 outras fontes</text>
+
+          <path class="ln-b" d="M170 56 H214 V128"/>
+          <path class="ln-b" d="M170 110 H214"/>
+          <path class="ln-b" d="M170 164 H214 V136"/>
+          <path class="ln-b" d="M170 218 H214 V140"/>
+
+          <rect class="bx-b" x="218" y="88" width="180" height="98" rx="1"/>
+          <text x="232" y="114">Ingestão</text>
+          <text class="t-sm" x="232" y="134">contrato por fonte</text>
+          <text class="t-sm" x="232" y="152">esquema versionado</text>
+          <text class="t-sm" x="232" y="170">tolerância a atraso</text>
+
+          <path class="ln-b" d="M398 137 H434"/>
+
+          <rect class="bx-b" x="438" y="60" width="200" height="154" rx="1"/>
+          <text x="452" y="86">Resolução de identidade</text>
+          <text class="t-sm" x="452" y="108">chave única por cliente</text>
+          <text class="t-sm" x="452" y="126">ordenação por tempo de evento</text>
+          <text class="t-sm" x="452" y="144">deduplicação e evento tardio</text>
+          <text class="t-sm" x="452" y="168">PySpark sobre EMR</text>
+          <text class="t-sm" x="452" y="186">broadcast join · particionamento</text>
+
+          <path class="ln-b" d="M638 137 H674"/>
+
+          <rect class="bx-g" x="678" y="60" width="212" height="82" rx="1"/>
+          <text x="692" y="86">Tabelas Iceberg</text>
+          <text class="t-sm" x="692" y="106">13 tabelas · ~11 TB</text>
+          <text class="t-sm" x="692" y="124">MERGE INTO · viagem no tempo</text>
+
+          <rect class="bx" x="678" y="156" width="212" height="58" rx="1"/>
+          <text x="692" y="180">Jornada por cliente</text>
+          <text class="t-sm" x="692" y="200">−80% no tempo de consulta</text>
+
+          <path class="ln-b" d="M784 142 V152"/>
+
+          <rect class="bx-mut" x="218" y="238" width="420" height="58" rx="1"/>
+          <text class="t-sm" x="232" y="260">antes: cada canal com sua própria base, sua própria chave</text>
+          <text class="t-sm" x="232" y="280">e nenhuma forma barata de responder "o que esse cliente fez ontem"</text>
+          <path class="ln-d" d="M428 238 V220"/>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="b"></i>fluxo de eventos</span><span><i style="border-color:#2C6B4E"></i>camada consultável</span><span><i style="border-color:#6A716C;border-top-style:dashed"></i>situação anterior</span></div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Problema</p>
+          <p>Cada canal de atendimento tinha sua própria base e sua própria noção de cliente. Responder "o que essa pessoa fez ontem, em todos os canais" exigia juntar 15 fontes na mão, com chaves incompatíveis, em consultas que levavam minutos e nem sempre concordavam entre si.</p>
+          <p class="note-h">Solução</p>
+          <p>Um pipeline que ingere cerca de 1,5 bilhão de eventos por dia sob contrato por fonte, resolve a identidade do cliente em uma chave única, ordena por tempo de evento e materializa a jornada em tabelas Iceberg — 13 tabelas, cerca de 11 TB. As consultas analíticas ficaram cerca de 80% mais rápidas e passaram a ter uma única resposta.</p>
         </div>
-    </section>
-
-    <section id="feedbacks" class="py-24 bg-white border-t border-slate-100">
-        <div class="max-w-7xl mx-auto px-4 mb-16 text-center">
-            <h2 class="text-brand-600 font-bold tracking-wide uppercase text-sm mb-2">Reconhecimento</h2>
-            <h3 class="text-3xl md:text-4xl font-bold text-slate-900">O que dizem sobre meu trabalho</h3>
+        <div>
+          <p class="note-h">Decisões</p>
+          <ul class="dec">
+            <li>Ordenar por tempo do evento e não pelo tempo de chegada — evento atrasado é regra em canal de atendimento, não exceção.</li>
+            <li>Iceberg pelo MERGE atômico e pela viagem no tempo: correção histórica sem reescrever a tabela inteira.</li>
+            <li>Contrato por fonte na entrada: mudança de esquema quebra na ingestão, e não três camadas adiante.</li>
+          </ul>
+          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
+          <ul class="dec">
+            <li>Janela de tolerância a evento tardio é um ajuste entre completude e frescor; ficou explícita por fonte em vez de global.</li>
+            <li>Tabela de formato aberto exige rotina de compactação e expiração de snapshots — sem isso, o custo de leitura volta a subir.</li>
+          </ul>
         </div>
+      </div>
+      <p class="stack-line"><b>Stack:</b> PySpark · Amazon EMR · AWS Glue · Apache Iceberg · Amazon S3 · Athena · Redshift · Python · SQL</p>
+    </article>
+  </div>
+</section>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4" id="feedbacks-grid"></div>
-    </section>
+<!-- ============ STACK ============ -->
+<section id="stack">
+  <div class="wrap">
+    <p class="eyebrow"><b>04</b> Ferramental</p>
+    <h2 class="sec">Stack por camada, não por logotipo.</h2>
+    <p class="lede">Em <b style="color:var(--ink);font-weight:600">negrito</b>, o que uso em produção hoje.</p>
+    <div class="layers">
+      <div class="layer"><div class="lb">Linguagens</div><div class="lv"><b>Python</b> · <b>SQL</b> · <span>Bash</span> · <span>SAS (legado)</span></div></div>
+      <div class="layer"><div class="lb">Processamento</div><div class="lv"><b>PySpark</b> · <b>BigQuery</b> · <span>Amazon EMR</span> · <span>Databricks</span> · <span>Athena / Presto</span></div></div>
+      <div class="layer"><div class="lb">Orquestração</div><div class="lv"><b>Apache Airflow</b> · <span>AWS Step Functions</span> · <span>AWS Glue Workflows</span></div></div>
+      <div class="layer"><div class="lb">Ingestão &amp; modelagem</div><div class="lv"><b>dbt</b> · <b>dlt</b> · <span>Apache Iceberg</span> · <span>modelagem dimensional</span> · <span>Data Mesh</span></div></div>
+      <div class="layer"><div class="lb">Segurança &amp; governança</div><div class="lv"><b>GCP IAM</b> · <b>Cloud KMS</b> · <b>Analytics Hub</b> · <span>mascaramento de PII</span> · <span>pseudonimização</span> · <span>linhagem e catálogo</span></div></div>
+      <div class="layer"><div class="lb">Plataforma</div><div class="lv"><b>Docker</b> · <b>Git</b> · <b>CI/CD</b> · <span>Cloud Run</span> · <span>APIs REST</span> · <span>Terraform (em formação)</span></div></div>
+      <div class="layer"><div class="lb">Armazenamento</div><div class="lv"><b>BigQuery</b> · <b>Amazon S3</b> · <span>Redshift</span> · <span>Parquet</span></div></div>
+      <div class="layer"><div class="lb">Visualização</div><div class="lv"><span>Power BI</span> · <span>Tableau</span> · <span>QuickSight</span> · <span>Looker Studio</span></div></div>
+    </div>
+  </div>
+</section>
 
-    <footer class="bg-slate-950 py-12 border-t border-slate-800 text-slate-400">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
-            <div class="text-center md:text-left">
-                <p class="font-bold text-white text-xl tracking-tight">RENATO<span class="text-brand-500">PARENTE</span></p>
-                <p class="text-sm mt-1">Engenheiro de Dados Sênior | São Paulo, Brasil</p>
-            </div>
-            
-            <div class="flex gap-4">
-                <a href="https://www.linkedin.com/in/renato-assis-schiavon-parente-a323011b3" target="_blank" class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center hover:bg-brand-600 hover:border-brand-500 hover:text-white transition-all">
-                    <i class="fab fa-linkedin-in text-lg"></i>
-                </a>
-                <a href="mailto:renatoassisparente@gmail.com" class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center hover:bg-brand-600 hover:border-brand-500 hover:text-white transition-all">
-                    <i class="fas fa-envelope text-lg"></i>
-                </a>
-                <a href="https://github.com/Renato425636" target="_blank" class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center hover:bg-brand-600 hover:border-brand-500 hover:text-white transition-all">
-                    <i class="fab fa-github text-lg"></i>
-                </a>
-            </div>
-        </div>
-        <div class="text-center mt-12 text-xs text-slate-600">
-            &copy; 2026 Renato Parente. All rights reserved.
-        </div>
-    </footer>
+<!-- ============ LAB ============ -->
+<section id="lab">
+  <div class="wrap">
+    <p class="eyebrow"><b>05</b> Laboratório</p>
+    <h2 class="sec">Código aberto e provas de conceito.</h2>
+    <p class="lede">Repositórios onde testo padrões antes de levá-los para produção.</p>
+    <div class="cards">
+      <a class="card" href="https://github.com/Renato425636/data_quality_code/tree/main" target="_blank" rel="noopener">
+        <h4>Framework de qualidade de dados</h4>
+        <p>Validações genéricas de integridade para data lakes: contrato de schema, regras por coluna e relatório de desvio, aplicáveis a qualquer tabela.</p>
+        <span class="tg">PySpark · Data Quality</span>
+      </a>
+      <a class="card" href="https://github.com/Renato425636/etl_dados_olist_optmization/tree/main" target="_blank" rel="noopener">
+        <h4>Tuning de pipeline: cache e broadcast</h4>
+        <p>Refatoração de um ETL pesado mostrando o efeito de broadcast join e cache no plano de execução e no custo.</p>
+        <span class="tg">PySpark · Performance</span>
+      </a>
+      <a class="card" href="https://github.com/Renato425636/etl_dados_olist/tree/main" target="_blank" rel="noopener">
+        <h4>Modelagem dimensional</h4>
+        <p>ETL que transforma dados transacionais brutos em um star schema pronto para consumo analítico.</p>
+        <span class="tg">Data Modeling · SQL</span>
+      </a>
+      <a class="card" href="https://github.com/Renato425636/user_sessions" target="_blank" rel="noopener">
+        <h4>Sessões de usuário com window functions</h4>
+        <p>Agrupamento de logs de evento em sessões, com tratamento de intervalo ocioso e evento fora de ordem.</p>
+        <span class="tg">PySpark · Analytics</span>
+      </a>
+      <a class="card" href="https://github.com/Renato425636/etl_pyspark_countries/tree/main" target="_blank" rel="noopener">
+        <h4>Normalização de JSON aninhado</h4>
+        <p>Ingestão de payloads semiestruturados de API e achatamento em tabelas consultáveis, com esquema explícito.</p>
+        <span class="tg">API · Data Wrangling</span>
+      </a>
+      <a class="card" href="https://github.com/Renato425636" target="_blank" rel="noopener">
+        <h4>Todos os repositórios</h4>
+        <p>O restante do laboratório, incluindo experimentos em andamento.</p>
+        <span class="tg">GitHub ↗</span>
+      </a>
+    </div>
+  </div>
+</section>
 
-    <script>
-        let currentLang = 'pt'; 
+<!-- ============ CREDENCIAIS ============ -->
+<section id="credenciais">
+  <div class="wrap">
+    <p class="eyebrow"><b>06</b> Credenciais</p>
+    <h2 class="sec">Formação e certificações.</h2>
+    <div class="creds">
+      <div>
+        <p class="note-h">Formação</p>
+        <ul>
+          <li>Bacharelado em Ciência e Tecnologia — UFABC <span>2019 — 2026</span></li>
+          <li>Universidade Federal do ABC · ênfase em Engenharia <span>Santo André, SP</span></li>
+        </ul>
+        <p class="note-h" style="margin-top:26px">Idiomas</p>
+        <ul>
+          <li>Português <span>nativo</span></li>
+          <li>Inglês <span>técnico / profissional</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="note-h">Certificações</p>
+        <ul>
+          <li>AWS Certified Cloud Practitioner <span>concluída</span></li>
+          <li>Associate — Data Engineering <span>concluída</span></li>
+          <li>Associate — Analytics Engineering <span>concluída</span></li>
+          <li>Associate — Data Modelling <span>concluída</span></li>
+          <li>HashiCorp Terraform Associate <span>em andamento</span></li>
+          <li>AWS Certified Data Engineer <span>meta 2026</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 
-        // --- DATA ---
-        const badgesData = [
-            { 
-                title: "AWS Cloud Practitioner", 
-                desc_pt: "Validação fundamental de conhecimento geral da nuvem AWS, cobrindo segurança, arquitetura e serviços core.",
-                desc_en: "Cloud fundamentals and security.",
-                img: "https://images.credly.com/images/00634f82-b07f-4bbd-a6bb-53de397fc3a6/image.png",
-                color: "bg-orange-400",
-                icon: "fa-brands fa-aws"
-            },
-            { 
-                title: "AWS Data Engineer", 
-                desc_pt: "(Meta 2026) Expertise técnica avançada na construção de pipelines de dados seguros, confiáveis e escaláveis na AWS.",
-                desc_en: "Advanced engineering at scale.",
-                img: "https://images.credly.com/images/e5c85d7f-4e50-431e-b5af-fa9d9b0596e7/image.png",
-                color: "bg-blue-500",
-                icon: "fa-solid fa-server"
-            },
-            { 
-                title: "Terraform Associate", 
-                desc_pt: "(Em Progresso) Habilidade em Infraestrutura como Código (IaC) usando a ferramenta Terraform da HashiCorp.",
-                desc_en: "Infrastructure as Code mastery.",
-                img: "https://images.credly.com/size/680x680/images/0dc62494-dc94-469a-83af-e35309f27356/blob",
-                color: "bg-purple-500",
-                icon: "fa-solid fa-code"
-            },
-            { 
-                title: "Engenharia UFABC", 
-                desc_pt: "Bacharelado em Ciência e Tecnologia com ênfase em engenharia pela Universidade Federal do ABC.",
-                desc_en: "B.Sc. Science & Tech.",
-                icon: "fas fa-graduation-cap",
-                color: "bg-emerald-500"
-            },
-            { 
-                title: "Data Modelling", 
-                desc_pt: "Especialização em modelagem dimensional (Star Schema/Snowflake) para Data Warehouses eficientes.",
-                desc_en: "Dimensional Modeling.",
-                img: "https://images.credly.com/images/dbbbaffb-5117-4da2-9b03-eae604acbf51/image.png",
-                color: "bg-cyan-500",
-                icon: "fa-solid fa-database"
-            },
-            { 
-                title: "Analytics Eng.", 
-                desc_pt: "Certificação focada na ponte entre Engenharia de Dados e Business Intelligence.",
-                desc_en: "Tech and Business bridge.",
-                img: "https://images.credly.com/images/4bb6709a-e50d-47fa-94d5-0327ccd399bf/image.png",
-                color: "bg-rose-500",
-                icon: "fa-solid fa-chart-pie"
-            }
-        ];
+</main>
 
-        const feedbackData = [
-            { text: "Renato é super prestativo e resolutivo. Consegue avançar com vários aspectos de dados e monitorias super importantes para a área. Vem fazendo um bom trabalho.", author: "Colega de Equipe", company: "Itaú Unibanco", color: "bg-orange-500" },
-            { text: "A forma como percebemos que os dados são fundamentais foi devido a ele. Ele é nosso ponto focal de dados e ensina muito bem todos que pedem ajuda.", author: "Stakeholder", company: "Área de Negócios", color: "bg-purple-500" },
-            { text: "Em pouco tempo conseguiu entender a atividade e passou a executar muito bem. Busca aprender coisas novas para contornar situações adversas.", author: "Tech Lead", company: "Engenharia de Dados", color: "bg-blue-500" },
-            { text: "Renato é um analista diferenciado. Sempre disposto a apoiar os companheiros e trazendo as melhores soluções sustentáveis para a área.", author: "Analista Sênior", company: "Itaú Unibanco", color: "bg-orange-500" },
-            { text: "Atuou com protagonismo na frente de dados. Criou painéis gerais da área e puxou a frente da conta consumer. Destacou-se em relação ao grupo.", author: "Gestão", company: "Itaú Unibanco", color: "bg-orange-500" }
-        ];
+<footer id="contato">
+  <div class="wrap">
+    <p class="eyebrow"><b>07</b> Contato</p>
+    <h2>Aberto a conversas sobre engenharia de dados e de plataforma.</h2>
+    <div class="contact">
+      <a href="mailto:renatoassisparente@gmail.com"><b>E-mail</b>renatoassisparente@gmail.com</a>
+      <a href="https://www.linkedin.com/in/renato-assis-schiavon-parente-a323011b3" target="_blank" rel="noopener"><b>LinkedIn</b>/in/renato-assis-schiavon-parente ↗</a>
+      <a href="https://github.com/Renato425636" target="_blank" rel="noopener"><b>GitHub</b>@Renato425636 ↗</a>
+      <a href="tel:+5511999945133"><b>Telefone</b>+55 11 99994-5133</a>
+    </div>
+    <div class="colophon">
+      <span>São Paulo, Brasil</span>
+      <span>Folhas 01—05 · rev. 2026.07</span>
+    </div>
+  </div>
+</footer>
 
-        const techStack = [
-            { name: "Python", icon: "fa-brands fa-python" }, { name: "AWS", icon: "fa-brands fa-aws" },
-            { name: "Google Cloud", icon: "fa-brands fa-google" }, { name: "Docker", icon: "fa-brands fa-docker" },
-            { name: "Git", icon: "fa-brands fa-git-alt" }, { name: "SQL", icon: "fa-solid fa-database" },
-            { name: "Spark", icon: "fa-solid fa-bolt" }, { name: "Airflow", icon: "fa-solid fa-wind" },
-        ];
-
-        const projectsData = [
-            {
-                title: "Migração Prevenção à Fraudes (AWS/Data Mesh)",
-                narrative: "Liderei um projeto crítico de modernização, migrando processos de prevenção à fraude de um ambiente legado Sybase para uma arquitetura moderna em AWS Data Mesh. O desafio envolvia traduzir lógicas de negócio complexas e garantir 100% de paridade de dados, resultando em um sistema escalável e com custos otimizados.",
-                image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2034&auto=format&fit=crop", 
-                themeColor: "#8B5CF6", 
-                details: [
-                    "Desenho de modelagem Data Mesh para redução de custos.",
-                    "Código em <strong>PySpark</strong> com lógica complexa.",
-                    "Orquestração via AWS Glue e Step Functions."
-                ],
-                technologies: ["AWS", "PySpark", "Glue", "Data Mesh"]
-            },
-            {
-                title: "Base Única Contestação de Compras",
-                narrative: "Desenvolvi uma 'Single Source of Truth' consolidando 15 fontes de dados distintas em um Data Lake unificado. Este projeto resolveu problemas de inconsistência de dados e reduziu em 80% o tempo de resposta das queries analíticas, permitindo uma reação muito mais rápida do time de fraudes.",
-                image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop",
-                themeColor: "#10B981",
-                details: [
-                    "13 Tabelas Iceberg e 11 TB de dados.",
-                    "Otimização extrema de queries no Athena.",
-                    "Consolidação de dados heterogêneos."
-                ],
-                technologies: ["Iceberg", "S3", "Athena", "SQL"]
-            },
-            {
-                title: "Base de Jornada do Cliente (SuperApp)",
-                narrative: "Construí um pipeline resiliente capaz de processar 1.5 bilhão de eventos diários, integrando dados do App, URA e WhatsApp. A solução quebrou os silos de dados entre os canais de atendimento, proporcionando uma visão 360° inédita da jornada do cliente para as áreas de negócio.",
-                image: "https://images.unsplash.com/photo-1556742049-0cfed4f7a07d?q=80&w=2070&auto=format&fit=crop",
-                themeColor: "#06B6D4",
-                details: [
-                    "Processamento de 1.5 bi de eventos/dia.",
-                    "Visão 360° unificada do cliente.",
-                    "Pipeline resiliente em AWS Glue."
-                ],
-                technologies: ["Big Data", "Glue", "PySpark"]
-            },
-            {
-                title: "Orquestração com AWS Step Functions",
-                narrative: "Implementei uma arquitetura serverless robusta orientada a eventos. O sistema dispara automaticamente via uploads no S3, executa validações de qualidade de dados (Glue Data Quality) e realiza atualizações atômicas (ACID) no Data Lake, eliminando intervenção manual.",
-                image: "https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?q=80&w=1974&auto=format&fit=crop",
-                themeColor: "#F59E0B",
-                details: [
-                    "Event-driven architecture (S3 Triggers).",
-                    "Validação automática de Data Quality.",
-                    "Updates atômicos com MERGE INTO."
-                ],
-                technologies: ["Step Functions", "Athena", "Glue"]
-            },
-            {
-                title: "Modernização SAS para AWS",
-                narrative: "Atuei na migração estratégica de processos legados em SAS para a nuvem AWS. O foco foi reescrever lógicas pesadas para formatos colunares otimizados e PySpark, o que resultou em uma redução drástica de custos de licenciamento e tempo de processamento.",
-                image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop",
-                themeColor: "#4B5563",
-                details: [
-                    "Migração de legado crítico (SAS).",
-                    "Documentação técnica completa.",
-                    "Otimização para formato colunar (Parquet)."
-                ],
-                technologies: ["Migration", "SAS", "AWS"]
-            },
-            {
-                title: "Mentoria em Analytics Engineering",
-                narrative: "Além das entregas técnicas, desenvolvi e ministrei treinamentos internos sobre Lakehouse, Data Mesh e PySpark. Essas mentorias elevaram o nível técnico do time, padronizando o desenvolvimento e facilitando o onboarding de novos engenheiros.",
-                image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2070&auto=format&fit=crop",
-                themeColor: "#3B82F6",
-                details: [
-                    "Workshops Hands-on de PySpark.",
-                    "Code Review e Pair Programming.",
-                    "Disseminação de cultura Data Mesh."
-                ],
-                technologies: ["Teaching", "Leadership", "Mentoring"]
-            }
-        ];
-
-        const personalProjectsData = [
-            {
-                title: "Framework de Qualidade de Dados",
-                description: "Framework genérico para validar integridade de dados em Data Lakes, garantindo consistência em grandes volumes.",
-                technologies: ["PySpark", "Data Quality", "ETL"],
-                githubLink: "https://github.com/Renato425636/data_quality_code/tree/main",
-                image: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?q=80&w=2070&auto=format&fit=crop",
-                themeColor: "text-emerald-500", 
-                bgIcon: "bg-emerald-50"
-            },
-            {
-                title: "Otimização (Cache & Broadcast)",
-                description: "Refatoração de pipeline complexo. Uso estratégico de broadcast joins e cache para reduzir custos de processamento.",
-                technologies: ["PySpark", "Tuning", "SQL"],
-                githubLink: "https://github.com/Renato425636/etl_dados_olist_optmization/tree/main",
-                image: "https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?q=80&w=1974&auto=format&fit=crop",
-                themeColor: "text-amber-500",
-                bgIcon: "bg-amber-50"
-            },
-            {
-                title: "Modelagem Star Schema",
-                description: "Pipeline ETL transformando dados transacionais brutos em modelos dimensionais otimizados para Analytics.",
-                technologies: ["Data Modeling", "Warehousing"],
-                githubLink: "https://github.com/Renato425636/etl_dados_olist/tree/main",
-                image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop",
-                themeColor: "text-violet-500",
-                bgIcon: "bg-violet-50"
-            },
-            {
-                title: "Análise de Sessões (Window)",
-                description: "Script avançado utilizando Window Functions para agrupar logs de eventos e identificar sessões de usuários.",
-                technologies: ["PySpark", "Analytics", "Window Functions"],
-                githubLink: "https://github.com/Renato425636/user_sessions",
-                image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop",
-                themeColor: "text-cyan-500",
-                bgIcon: "bg-cyan-50"
-            },
-            {
-                title: "Processamento JSON Complexo",
-                description: "Ingestão e normalização de dados semi-estruturados aninhados vindos de APIs, transformando em tabelas.",
-                technologies: ["JSON", "API", "Wrangling"],
-                githubLink: "https://github.com/Renato425636/etl_pyspark_countries/tree/main",
-                image: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?q=80&w=1974&auto=format&fit=crop",
-                themeColor: "text-slate-500",
-                bgIcon: "bg-slate-100"
-            }
-        ];
-
-        const experienceData = [
-            {
-                role: "Analista de Dados Seguros PL",
-                company: "Nio",
-                logo: "https://marcaspelomundo.com.br/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-06-at-14.44.22.jpeg", 
-                period: "OUT 2025 - PRESENTE",
-                summary: "Engenharia de Dados focada em ecossistema GCP e padronização de ingestão.",
-                details: [
-                    "Engenharia no ecossistema Google Cloud (GCP) com orquestração via Airflow.",
-                    "Ingestão de dados via APIs complexas e padronização de frameworks ELT."
-                ],
-                tags: ["GCP", "Airflow", "BigQuery"]
-            },
-            {
-                role: "Analista de Dados PL",
-                company: "Itaú Unibanco",
-                logo: "https://upload.wikimedia.org/wikipedia/commons/1/19/Ita%C3%BA_Unibanco_logo_2023.svg",
-                period: "JAN 2025 - OUT 2025",
-                summary: "Modernização de infraestrutura legada e governança de Data Lake.",
-                details: [
-                    "Modernização de legados para AWS e construção de Data Lake em S3.",
-                    "Catalogação no Glue e consultas serverless no Athena com CI/CD."
-                ],
-                tags: ["AWS Glue", "Athena", "S3"]
-            },
-            {
-                role: "Analytics Engineer",
-                company: "Itaú Unibanco",
-                logo: "https://upload.wikimedia.org/wikipedia/commons/1/19/Ita%C3%BA_Unibanco_logo_2023.svg",
-                period: "FEV 2024 - JAN 2025",
-                summary: "Pipelines de Analytics para o SuperApp e otimização de processamento distribuído.",
-                details: [
-                    "Pipelines de Analytics para o SuperApp e otimização de clusters EMR.",
-                    "Processamento distribuído com PySpark e modelos de Machine Learning."
-                ],
-                tags: ["PySpark", "EMR", "Redshift"]
-            },
-            {
-                role: "Analista de Fraude Jr",
-                company: "Itaú Unibanco",
-                logo: "https://upload.wikimedia.org/wikipedia/commons/1/19/Ita%C3%BA_Unibanco_logo_2023.svg",
-                period: "AGO 2022 - FEV 2024",
-                summary: "Automação de prevenção à fraude utilizando serviços gerenciados AWS.",
-                details: [
-                    "Automação de detecção de fraude usando Step Functions e SageMaker.",
-                    "Redução significativa de perdas operacionais através de dados."
-                ],
-                tags: ["SageMaker", "Python", "Fraud Prevention"]
-            }
-        ];
-
-        const chartLabels = ['Capacidade Analítica', 'Pensamento Conceitual', 'Reflexão', 'Pensamento Criativo', 'Planejamento', 'Comunicação', 'Consideração', 'Influência', 'Sociabilidade', 'Facilitação', 'Flexibilidade', 'Estabilidade', 'Ambição', 'Iniciativa', 'Assertividade', 'Tomada de Riscos'];
-        const chartDataValues = [100, 70, 65, 85, 75, 85, 80, 75, 75, 75, 90, 80, 65, 85, 80, 60];
-
-        const top5Qualities = [
-            { title: "Pensamento Criativo", percentage: 91.43, description: "Capacidade de criar coisas novas e inovar, fugir do lugar comum. Benefício: Soluções inovadoras para problemas complexos.", icon: "fa-lightbulb", color: "text-cyan-500" },
-            { title: "Capacidade Analítica", percentage: 84.62, description: "Habilidade para analisar informações e dados, processando-os de maneira lógica. Benefício: Análise de causa-raiz precisa.", icon: "fa-chart-line", color: "text-blue-500" },
-            { title: "Planejamento e Organização", percentage: 82.34, description: "Capacidade de manter a ordem e estruturar processos. Benefício: Excelência no fluxo de trabalho.", icon: "fa-tasks", color: "text-indigo-500" },
-            { title: "Comunicação", percentage: 85.00, description: "Clareza na transmissão de ideias técnicas para stakeholders. Benefício: Alinhamento entre Tech e Business.", icon: "fa-comments", color: "text-emerald-500" },
-            { title: "Flexibilidade", percentage: 90.00, description: "Adaptação rápida a mudanças de cenário e tecnologias. Benefício: Resiliência em ambientes ágeis.", icon: "fa-sync-alt", color: "text-amber-500" }
-        ];
-
-        // --- RENDER ---
-        function renderTechStack() {
-            document.getElementById('stack-container').innerHTML = techStack.map(tech => `
-                <div class="flex flex-col items-center justify-center p-4 bg-white border border-slate-100 rounded-xl hover:shadow-lg transition-all duration-300 group cursor-default">
-                    <i class="${tech.icon} text-3xl text-slate-400 group-hover:text-brand-500 mb-2 transition-colors"></i>
-                    <span class="text-xs font-bold text-slate-600">${tech.name}</span>
-                </div>
-            `).join('');
-        }
-
-        function renderExperience() {
-            document.getElementById('experience-container').innerHTML = experienceData.map((job, index) => `
-                <div class="relative pl-0 md:pl-8 py-2 group">
-                    <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
-                        <div class="flex-shrink-0 z-10 self-start mt-1">
-                            <div class="w-14 h-14 rounded-xl bg-white p-1 shadow-md border border-slate-100 flex items-center justify-center relative">
-                                <img src="${job.logo}" alt="${job.company}" class="w-full h-full object-contain rounded-lg">
-                            </div>
-                        </div>
-                        <div class="flex-grow w-full md:w-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-lg transition-all duration-300 relative card-hover">
-                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 pb-4 border-b border-slate-50">
-                                <div>
-                                    <h3 class="font-bold text-slate-900 text-xl">${job.role}</h3>
-                                    <p class="text-brand-600 font-bold text-sm">${job.company}</p>
-                                </div>
-                                <span class="mt-2 md:mt-0 px-4 py-1.5 bg-brand-50 text-brand-700 text-xs font-bold uppercase rounded-full tracking-wider border border-brand-100 whitespace-nowrap">${job.period}</span>
-                            </div>
-                            <p class="text-slate-600 text-sm mb-6 leading-relaxed border-l-2 border-brand-200 pl-4 italic">"${job.summary}"</p>
-                            <ul class="space-y-3 mb-6">
-                                ${job.details.map(d => `
-                                    <li class="flex items-start gap-3 text-sm text-slate-700">
-                                        <div class="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                                            <i class="fas fa-check text-xs text-emerald-600"></i>
-                                        </div>
-                                        <span>${d}</span>
-                                    </li>
-                                `).join('')}
-                            </ul>
-                            <div class="flex flex-wrap gap-2">
-                                ${job.tags.map(t => `<span class="text-[10px] font-bold uppercase text-slate-500 bg-slate-100 px-3 py-1.5 rounded border border-slate-200">${t}</span>`).join('')}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        let currentSlide = 0;
-        function renderProjectSlides() {
-            const container = document.getElementById('projects-slider');
-            const dotsContainer = document.getElementById('carousel-dots');
-            
-            container.innerHTML = projectsData.map((proj, index) => `
-                <div class="project-slide w-full h-full flex-col md:flex-row items-stretch p-0 overflow-hidden ${index === 0 ? 'active' : ''}" data-index="${index}">
-                    <div class="w-full md:w-5/12 relative h-64 md:h-auto overflow-hidden group">
-                        <img src="${proj.image}" alt="${proj.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100">
-                        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#0B1120] md:bg-gradient-to-l md:from-[#0B1120] md:to-transparent"></div>
-                    </div>
-                    <div class="w-full md:w-7/12 p-8 md:p-12 flex flex-col justify-center text-left">
-                        <div class="flex items-center gap-3 mb-4">
-                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 border border-slate-700 text-brand-300 uppercase tracking-wider">Case Study</span>
-                        </div>
-                        <h3 class="text-2xl md:text-3xl font-bold text-white mb-4 leading-tight">${proj.title}</h3>
-                        <p class="text-slate-300 text-sm md:text-base mb-6 leading-relaxed border-l-4 border-brand-500 pl-4 bg-slate-800/30 p-2 rounded-r-lg">${proj.narrative}</p>
-                        <div class="space-y-2 mb-6">
-                             <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Destaques Técnicos:</p>
-                             ${proj.details.map(d => `<div class="flex items-start gap-3"><div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-brand-500 shadow-[0_0_8px_rgba(59,130,246,1)] flex-shrink-0"></div><p class="text-sm text-slate-400">${d}</p></div>`).join('')}
-                        </div>
-                        <div class="flex flex-wrap gap-2 mt-auto">
-                             ${proj.technologies.map(t => `<span class="px-3 py-1.5 rounded border border-slate-700 bg-slate-800/50 text-xs font-bold text-slate-300 uppercase tracking-wide">${t}</span>`).join('')}
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-
-            dotsContainer.innerHTML = projectsData.map((_, index) => `
-                <button onclick="goToSlide(${index})" class="w-3 h-3 rounded-full transition-all duration-300 ${index === 0 ? 'bg-brand-500 w-8' : 'bg-slate-700 hover:bg-slate-600'}"></button>
-            `).join('');
-        }
-
-        function updateCarousel() {
-            const slides = document.querySelectorAll('.project-slide');
-            const dots = document.getElementById('carousel-dots').children;
-            slides.forEach((slide, index) => {
-                slide.classList.toggle('active', index === currentSlide);
-            });
-            Array.from(dots).forEach((dot, index) => {
-                if(index === currentSlide) {
-                    dot.classList.remove('bg-slate-700', 'w-3');
-                    dot.classList.add('bg-brand-500', 'w-8');
-                } else {
-                    dot.classList.add('bg-slate-700', 'w-3');
-                    dot.classList.remove('bg-brand-500', 'w-8');
-                }
-            });
-        }
-        function nextSlide() { currentSlide = (currentSlide + 1) % projectsData.length; updateCarousel(); }
-        function prevSlide() { currentSlide = (currentSlide - 1 + projectsData.length) % projectsData.length; updateCarousel(); }
-        function goToSlide(index) { currentSlide = index; updateCarousel(); }
-
-        function renderPersonalProjects() {
-            document.getElementById('personal-projects-container').innerHTML = personalProjectsData.map(proj => `
-                <div class="group flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 h-full">
-                    <div class="h-48 overflow-hidden relative">
-                        <div class="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/0 transition-all z-10"></div>
-                        <img src="${proj.image}" alt="${proj.title}" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110">
-                        <div class="absolute top-4 left-4 flex flex-wrap gap-2 z-20">
-                             ${proj.technologies.map(t => `<span class="px-2 py-1 bg-slate-900/80 backdrop-blur-sm text-white text-[10px] font-bold uppercase rounded tracking-wide border border-white/10">${t}</span>`).join('')}
-                        </div>
-                    </div>
-                    <div class="p-6 flex flex-col flex-grow relative">
-                        <div class="absolute -top-8 right-6 w-14 h-14 rounded-xl ${proj.bgIcon} border-4 border-white shadow-lg flex items-center justify-center z-20 group-hover:rotate-6 transition-transform duration-300">
-                            <i class="fas fa-code ${proj.themeColor} text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-bold text-slate-900 mb-3 pr-12 leading-tight group-hover:text-brand-600 transition-colors">${proj.title}</h3>
-                        <p class="text-slate-600 text-sm mb-6 leading-relaxed flex-grow">${proj.description}</p>
-                        <a href="${proj.githubLink}" target="_blank" class="mt-auto w-full py-3 rounded-xl bg-slate-50 text-slate-700 font-bold text-sm border border-slate-200 flex items-center justify-center gap-2 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-all duration-300">
-                            <span>Ver Código</span>
-                            <i class="fab fa-github text-lg"></i>
-                        </a>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderTopQualities() {
-            document.getElementById('top-qualities-container').innerHTML = top5Qualities.map(q => `
-                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex items-start gap-4">
-                    <div class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center flex-shrink-0 ${q.color}">
-                        <i class="fas ${q.icon} text-lg"></i>
-                    </div>
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <h4 class="font-bold text-slate-800">${q.title}</h4>
-                            <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${q.percentage}%</span>
-                        </div>
-                        <p class="text-xs text-slate-500 leading-relaxed">${q.description}</p>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderFeedbacks() {
-            document.getElementById('feedbacks-grid').innerHTML = feedbackData.map(feed => `
-                <div class="bg-white border border-slate-100 p-6 rounded-2xl relative hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                    <i class="fas fa-quote-left absolute top-6 left-6 text-4xl text-slate-100"></i>
-                    <p class="text-slate-600 text-sm italic mb-6 leading-relaxed relative z-10 pt-8">"${feed.text}"</p>
-                    <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
-                        <div class="h-10 w-10 rounded-full ${feed.color} flex items-center justify-center text-white font-bold text-xs shadow-md">
-                            ${feed.author.substring(0,2).toUpperCase()}
-                        </div>
-                        <div>
-                            <p class="font-bold text-slate-900 text-sm">${feed.author}</p>
-                            <p class="text-xs text-slate-500">${feed.company}</p>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        let activeBadgeIndex = 0;
-
-        function renderDonutStyleBadges() {
-            const mainImageContainer = document.getElementById('main-badge-image');
-            const mainTitle = document.getElementById('main-badge-title');
-            const mainDesc = document.getElementById('main-badge-desc');
-            const thumbsRow = document.getElementById('thumbnails-row');
-            const bgCurved = document.getElementById('dynamic-bg');
-
-            thumbsRow.innerHTML = badgesData.map((badge, index) => `
-                <button onclick="selectBadge(${index})" class="badge-thumb w-16 h-16 md:w-20 md:h-20 rounded-full bg-white shadow-md flex items-center justify-center overflow-hidden cursor-pointer ${index === activeBadgeIndex ? 'active' : ''}">
-                    ${badge.img 
-                      ? `<img src="${badge.img}" class="w-[80%] h-[80%] object-contain pointer-events-none">` 
-                      : `<i class="${badge.icon} text-3xl ${badge.color.replace('bg-', 'text-')} pointer-events-none"></i>`
-                    }
-                </button>
-            `).join('');
-
-            const badge = badgesData[activeBadgeIndex];
-
-            mainImageContainer.innerHTML = `
-                <div class="animate-fade-content w-full h-full flex items-center justify-center">
-                     ${badge.img 
-                      ? `<img src="${badge.img}" class="w-full h-full object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-500">` 
-                      : `<div class="w-[80%] h-[80%] rounded-full ${badge.color} flex items-center justify-center text-white text-9xl shadow-inner animate-pulse"><i class="${badge.icon}"></i></div>`
-                    }
-                </div>
-            `;
-            
-            mainTitle.innerHTML = badge.title;
-            mainDesc.innerHTML = currentLang === 'pt' ? badge.desc_pt : badge.desc_en;
-            bgCurved.className = `curved-bg ${badge.color}`;
-        }
-
-        function selectBadge(index) {
-            activeBadgeIndex = index;
-            renderDonutStyleBadges();
-        }
-
-        function initRadarChart() {
-            const ctx = document.getElementById('qualitiesChart').getContext('2d');
-            const gradient = ctx.createLinearGradient(0, 0, 400, 400);
-            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)'); gradient.addColorStop(0.5, 'rgba(168, 85, 247, 0.4)'); gradient.addColorStop(1, 'rgba(236, 72, 153, 0.4)'); 
-            const borderGradient = ctx.createLinearGradient(0, 0, 400, 400);
-            borderGradient.addColorStop(0, '#3b82f6'); borderGradient.addColorStop(0.5, '#a855f7'); borderGradient.addColorStop(1, '#ec4899');
-
-            new Chart(ctx, {
-                type: 'radar',
-                data: {
-                    labels: chartLabels,
-                    datasets: [{
-                        label: 'Mindset Profile',
-                        data: chartDataValues,
-                        fill: true,
-                        backgroundColor: gradient,
-                        borderColor: borderGradient,
-                        borderWidth: 2,
-                        pointBackgroundColor: '#fff',
-                        pointBorderColor: '#6366f1',
-                        pointHoverBackgroundColor: '#6366f1',
-                        pointHoverBorderColor: '#fff',
-                        pointRadius: 3,
-                        pointHoverRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        r: {
-                            min: 0, max: 100, ticks: { display: false, stepSize: 20 },
-                            angleLines: { color: '#e2e8f0' }, grid: { color: '#e2e8f0' },
-                            pointLabels: { font: { size: 11, family: "'Plus Jakarta Sans', sans-serif", weight: '600' }, color: '#64748b' }
-                        }
-                    },
-                    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', titleFont: { size: 13 }, bodyFont: { size: 12 }, padding: 10, displayColors: false, callbacks: { label: function(context) { return context.raw + '%'; } } } }
-                }
-            });
-        }
-        
-        document.addEventListener('DOMContentLoaded', () => {
-            const btn = document.getElementById('mobile-menu-btn');
-            const menu = document.getElementById('mobile-menu');
-            const links = document.querySelectorAll('.mobile-link');
-
-            function toggleMenu() {
-                if (menu.classList.contains('hidden')) {
-                    menu.classList.remove('hidden');
-                    setTimeout(() => { menu.classList.remove('scale-95', 'opacity-0'); }, 10);
-                } else {
-                    menu.classList.add('scale-95', 'opacity-0');
-                    setTimeout(() => { menu.classList.add('hidden'); }, 300);
-                }
-            }
-
-            btn.addEventListener('click', toggleMenu);
-            links.forEach(link => { link.addEventListener('click', toggleMenu); });
-
-            const sections = document.querySelectorAll("section");
-            const navLinks = document.querySelectorAll(".nav-link");
-
-            window.addEventListener("scroll", () => {
-                let current = "";
-                sections.forEach((section) => {
-                    const sectionTop = section.offsetTop;
-                    if (window.scrollY >= (sectionTop - 200)) {
-                        current = section.getAttribute("id");
-                    }
-                });
-                navLinks.forEach((link) => {
-                    link.classList.remove("active");
-                    if (current && link.getAttribute("href").includes(current)) {
-                        link.classList.add("active");
-                    }
-                });
-            });
-
-            renderTechStack();
-            renderExperience();
-            renderDonutStyleBadges();
-            renderProjectSlides(); 
-            renderPersonalProjects();
-            renderFeedbacks();
-            renderTopQualities();
-            initRadarChart();
-
-            setInterval(nextSlide, 10000);
-        });
-    </script>
 </body>
 </html>
