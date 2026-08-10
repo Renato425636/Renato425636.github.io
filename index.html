@@ -147,6 +147,21 @@ h2.sec{font-size:clamp(28px,4.2vw,44px);max-width:20ch;margin-bottom:10px}
 .legend i{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:7px;vertical-align:middle;font-style:normal}
 .legend .b{border-color:var(--pen-blue)}.legend .k{border-color:var(--ink)}.legend .r{border-color:var(--pen-red);border-top-style:dashed}
 
+/* ---------- badge de estudo ---------- */
+.badge-study{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--pen-green);border:1px solid rgba(44,107,78,.35);padding:2px 8px;margin-bottom:10px}
+
+/* ---------- links de projeto ---------- */
+.proj-links{padding:12px clamp(16px,2.4vw,24px);border-top:1px solid var(--hair);font-family:var(--mono);font-size:11px;letter-spacing:.04em;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.proj-links a{color:var(--pen-blue);text-decoration:none;border-bottom:1px solid rgba(31,63,168,.3);transition:border-color .18s}
+.proj-links a:hover{border-color:var(--pen-blue)}
+.proj-links a.doc{color:var(--pen-green);border-color:rgba(44,107,78,.3)}
+.proj-links a.doc:hover{border-color:var(--pen-green)}
+
+/* ---------- links internos de card ---------- */
+.card-links{margin-top:auto;padding-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px}
+.card-links a{color:var(--pen-blue);text-decoration:none;border-bottom:1px solid rgba(31,63,168,.3)}
+.card-links a.doc{color:var(--pen-green);border-color:rgba(44,107,78,.3)}
+
 /* traço do hero */
 .draw path,.draw rect,.draw line{stroke-dasharray:1400;stroke-dashoffset:1400;animation:plot 1.5s cubic-bezier(.6,0,.2,1) forwards}
 .draw text{opacity:0;animation:ink .5s ease forwards .75s}
@@ -211,7 +226,8 @@ footer h2{font-size:clamp(26px,4vw,40px);max-width:18ch;margin-bottom:24px}
       <a href="#experiencia">Experiência</a>
       <a href="#blueprints">Blueprints</a>
       <a href="#stack">Stack</a>
-      <a href="#lab">Laboratório</a>
+      <a href="#projetos-pro">Proj. Profissionais</a>
+      <a href="#projetos-pessoais">Estudos</a>
       <a href="#credenciais">Credenciais</a>
       <a href="#contato">Contato</a>
     </nav>
@@ -812,38 +828,302 @@ footer h2{font-size:clamp(26px,4vw,40px);max-width:18ch;margin-bottom:24px}
   </div>
 </section>
 
-<!-- ============ LAB ============ -->
-<section id="lab">
+<!-- ============ PROJETOS PROFISSIONAIS ============ -->
+<section id="projetos-pro">
   <div class="wrap">
-    <p class="eyebrow"><b>05</b> Laboratório</p>
-    <h2 class="sec">Código aberto e provas de conceito.</h2>
-    <p class="lede">Repositórios onde testo padrões antes de levá-los para produção.</p>
+    <p class="eyebrow"><b>05</b> Projetos Profissionais</p>
+    <h2 class="sec">Sistemas desenvolvidos fora do ambiente de trabalho.</h2>
+    <p class="lede">Frameworks e ferramentas construídos com os mesmos princípios das Folhas 01–05: contrato explícito, estado versionado em código e operação repetível. Alguns influenciaram decisões adotadas em produção.</p>
+
+    <!-- FOLHA 06 -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Framework de qualidade de dados — cross-source</h3>
+        <span class="id"><b>FOLHA 06</b> · data-quality-checks · GCP · Composer</span>
+      </div>
+      <div class="canvas">
+        <svg class="dg" viewBox="0 0 900 310" role="img" aria-label="Fluxo de validação: três fontes de dados (Oracle, Salesforce, BigQuery) convergem em contratos de config YAML, passam por três engines de validação e o resultado é persistido no BigQuery">
+          <text class="t-num" x="10" y="16">FLUXO DE VALIDAÇÃO — FONTE → ENGINE → RESULTADO</text>
+
+          <rect class="bx" x="10" y="26" width="180" height="44" rx="1"/>
+          <text x="24" y="47">Oracle</text><text class="t-sm" x="24" y="62">banco de origem</text>
+
+          <rect class="bx" x="200" y="26" width="180" height="44" rx="1"/>
+          <text x="214" y="47">Salesforce</text><text class="t-sm" x="214" y="62">eventos de CRM</text>
+
+          <rect class="bx" x="390" y="26" width="185" height="44" rx="1"/>
+          <text x="404" y="47">BigQuery / GCS</text><text class="t-sm" x="404" y="62">tabelas e arquivos</text>
+
+          <rect class="bx-mut" x="590" y="26" width="300" height="44" rx="1"/>
+          <text x="604" y="43">DAG Factory · Composer</text><text class="t-sm" x="604" y="60">agendamento · retry · alertas</text>
+
+          <path class="ln-b" d="M100 70 V90"/>
+          <path class="ln-b" d="M290 70 V90"/>
+          <path class="ln-b" d="M482 70 V90"/>
+          <path class="ln-d" d="M740 70 V90"/>
+
+          <rect class="bx-b" x="10" y="90" width="878" height="52" rx="1"/>
+          <text x="24" y="113">Contratos de fonte · config YAML</text>
+          <text class="t-sm" x="24" y="131">schema declarado · engine por source · threshold de falha · campo de referência</text>
+
+          <path class="ln-b" d="M149 142 V162"/>
+          <path class="ln-b" d="M437 142 V162"/>
+          <path class="ln-b" d="M738 142 V162"/>
+
+          <rect class="bx-b" x="10" y="162" width="278" height="66" rx="1"/>
+          <text x="24" y="186">Engine Nativa BQ</text>
+          <text class="t-sm" x="24" y="204">SQL checks nativos BigQuery</text>
+          <text class="t-sm" x="24" y="220">sem overhead externo</text>
+
+          <rect class="bx-b" x="298" y="162" width="278" height="66" rx="1"/>
+          <text x="312" y="186">Soda Core</text>
+          <text class="t-sm" x="312" y="204">rules declarativas</text>
+          <text class="t-sm" x="312" y="220">multi-source</text>
+
+          <rect class="bx-b" x="586" y="162" width="302" height="66" rx="1"/>
+          <text x="600" y="186">Flashback Oracle</text>
+          <text class="t-sm" x="600" y="204">integridade temporal</text>
+          <text class="t-sm" x="600" y="220">SCN como ponto de referência</text>
+
+          <path class="ln-b" d="M149 228 V254"/>
+          <path class="ln-b" d="M437 228 V254"/>
+          <path class="ln-b" d="M737 228 V254"/>
+
+          <rect class="bx-g" x="80" y="254" width="730" height="46" rx="1"/>
+          <text x="94" y="276">Resultado → BigQuery</text>
+          <text class="t-sm" x="94" y="291">um registro por execução · falha também é gravada com motivo</text>
+          <text class="t-grn" x="650" y="270">AUDITORIA PERSISTIDA</text>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="b"></i>fluxo de dados</span><span><i class="k"></i>fonte / resultado</span><span><i style="border-color:#6A716C;border-top-style:dashed"></i>orquestração</span></div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Problema</p>
+          <p>Sem framework genérico de qualidade cross-source: cada origem — Oracle, Salesforce e BigQuery — demandava regras de validação isoladas, escritas de formas diferentes e sem rastreabilidade centralizada. Um desvio de dados em Oracle não tinha o mesmo tratamento que um desvio no BigQuery.</p>
+          <p class="note-h">Solução</p>
+          <p>Interface única para três engines de validação, escolhidas por source e por tipo de check: checks nativos BQ para performance sem overhead externo, Soda Core para regras declarativas multi-source e Flashback Oracle para integridade temporal com referência de SCN. Resultado gravado no BigQuery independentemente de sucesso ou falha — a falha documenta o motivo.</p>
+        </div>
+        <div>
+          <p class="note-h">Decisões</p>
+          <ul class="dec">
+            <li>Config YAML como contrato de validação, não código Python — mudança de threshold vira diff legível, não PR de lógica.</li>
+            <li>Flashback Oracle como referência temporal: o check compara o estado atual com um ponto no tempo via SCN, sem depender de log externo.</li>
+            <li>Engine escolhida por source: o framework não impõe uma única ferramenta, mapeia a melhor opção para cada origem.</li>
+            <li>Resultado persiste mesmo em falha: a auditoria é o dado primário, não o log descartável.</li>
+          </ul>
+          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
+          <ul class="dec">
+            <li>Flashback não é portável fora de Oracle — o mesmo padrão de integridade temporal em outras bases exige adaptação.</li>
+            <li>Soda Core tem ciclo de release externo: mudança na API da ferramenta pode quebrar regras declaradas.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="proj-links">
+        <a href="https://github.com/Renato425636/data-quality-checks" target="_blank" rel="noopener">Repositório ↗</a>
+        <a class="doc" href="https://renato425636.github.io/data-quality-checks/" target="_blank" rel="noopener">Documentação ↗</a>
+      </div>
+      <p class="stack-line"><b>Stack:</b> Python · PySpark · BigQuery · Oracle · Salesforce · Soda Core · pytest · Airflow / Composer</p>
+    </article>
+
+    <!-- FOLHA 07 -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Observabilidade como código — ciclo declarativo</h3>
+        <span class="id"><b>FOLHA 07</b> · pipeline-observability · GCP · Cloud Monitoring</span>
+      </div>
+      <div class="canvas">
+        <svg class="dg" viewBox="0 0 900 268" role="img" aria-label="Ciclo declarativo de observabilidade: Config YAML em Git passa por Validate, Plan e Apply, que provisiona recursos GCP e gera audit trail rastreável">
+          <text class="t-num" x="10" y="16">CICLO DECLARATIVO — YAML → GCP</text>
+
+          <rect class="bx-b" x="10" y="26" width="196" height="56" rx="1"/>
+          <text x="24" y="48">Config YAML em Git</text>
+          <text class="t-sm" x="24" y="64">fonte de verdade</text>
+          <text class="t-sm" x="24" y="80">PR como revisão</text>
+
+          <path class="ln-b" d="M206 54 H230"/>
+
+          <rect class="bx" x="234" y="26" width="196" height="56" rx="1"/>
+          <text x="248" y="48">1 · Validate</text>
+          <text class="t-sm" x="248" y="64">JSON Schema</text>
+          <text class="t-sm" x="248" y="80">sem efeito colateral</text>
+
+          <path class="ln-b" d="M430 54 H454"/>
+
+          <rect class="bx" x="458" y="26" width="196" height="56" rx="1"/>
+          <text x="472" y="48">2 · Plan</text>
+          <text class="t-sm" x="472" y="64">diff atual vs. desejado</text>
+          <text class="t-sm" x="472" y="80">output legível por humano</text>
+
+          <path class="ln-b" d="M654 54 H678"/>
+
+          <rect class="bx-b" x="682" y="26" width="208" height="56" rx="1"/>
+          <text x="696" y="46">3 · Apply</text>
+          <text class="t-sm" x="696" y="62">idempotente</text>
+          <text class="t-grn" x="696" y="78">ÚNICO PONTO DE MUTAÇÃO</text>
+
+          <path class="ln-b" d="M786 82 V98 H105 V110"/>
+          <path class="ln-b" d="M786 82 V98 H305 V110"/>
+          <path class="ln-b" d="M786 82 V98 H505 V110"/>
+          <path class="ln-b" d="M786 82 V98 H750 V110"/>
+
+          <rect class="bx" x="10" y="110" width="190" height="52" rx="1"/>
+          <text x="24" y="132">Log-Based Metrics</text>
+          <text class="t-sm" x="24" y="148">métricas de log</text>
+
+          <rect class="bx" x="210" y="110" width="190" height="52" rx="1"/>
+          <text x="224" y="132">Alert Policies</text>
+          <text class="t-sm" x="224" y="148">thresholds e janelas</text>
+
+          <rect class="bx" x="410" y="110" width="190" height="52" rx="1"/>
+          <text x="424" y="132">Dashboards</text>
+          <text class="t-sm" x="424" y="148">Cloud Monitoring</text>
+
+          <rect class="bx" x="610" y="110" width="280" height="52" rx="1"/>
+          <text x="624" y="132">Notif. Channels</text>
+          <text class="t-sm" x="624" y="148">Slack · PagerDuty · e-mail</text>
+
+          <path class="ln-b" d="M105 162 V198"/>
+          <path class="ln-b" d="M305 162 V198"/>
+          <path class="ln-b" d="M505 162 V198"/>
+          <path class="ln-b" d="M750 162 V198"/>
+
+          <rect class="bx-g" x="50" y="198" width="800" height="52" rx="1"/>
+          <text x="64" y="220">Audit Trail · audit.jsonl</text>
+          <text class="t-sm" x="64" y="238">recurso · operação · estado anterior → novo · timestamp · dry-run flag</text>
+          <text class="t-grn" x="726" y="218">RASTREÁVEL</text>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="b"></i>fluxo declarativo</span><span><i style="border-color:#2C6B4E"></i>recursos GCP provisionados</span><span><i class="k"></i>audit trail</span></div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Problema</p>
+          <p>Recursos de observabilidade — alertas, métricas de log, dashboards e canais de notificação — eram criados manualmente no console GCP. Sem versionamento, sem rastreabilidade e sem forma de auditar o que mudou, quando e por quem. Rollback significava recriar à mão.</p>
+          <p class="note-h">Solução</p>
+          <p>Ciclo declarativo validate → plan → apply inspirado em IaC: o YAML é a fonte de verdade, o plan gera um diff legível antes de qualquer mutação e o apply executa de forma idempotente. Todo apply gera um registro em audit.jsonl com o estado anterior, o novo estado e o timestamp — incluindo dry-runs.</p>
+        </div>
+        <div>
+          <p class="note-h">Decisões</p>
+          <ul class="dec">
+            <li>Dry-run como padrão: nenhuma mutação sem passar pelo ciclo validate → plan.</li>
+            <li>Estado desejado como verdade, não o procedimento — o apply reconcilia, não executa passos.</li>
+            <li>Audit trail em arquivo local (audit.jsonl): simples, portável, sem dependência de serviço externo.</li>
+            <li>PR como ponto de revisão: mudança de observabilidade passa pelo mesmo fluxo de código.</li>
+          </ul>
+          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
+          <ul class="dec">
+            <li>Métricas nativas GCP fora do escopo inicial — cobertura parcial: apenas recursos configuráveis via API estão no ciclo.</li>
+            <li>Acoplamento ao Cloud Monitoring API: mudança de schema da API requer adaptação do motor de apply.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="proj-links">
+        <a href="https://github.com/Renato425636/pipeline-observability" target="_blank" rel="noopener">Repositório ↗</a>
+        <a class="doc" href="https://renato425636.github.io/pipeline-observability/" target="_blank" rel="noopener">Documentação ↗</a>
+      </div>
+      <p class="stack-line"><b>Stack:</b> Python · Google Cloud Monitoring · Cloud Logging · JSON Schema · pytest · GitHub Actions</p>
+    </article>
+
+    <!-- Cards profissionais simplificados -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Toolkit de proteção de dados</h3>
+        <span class="id"><b>Ref. Folha 01</b> · data-protection-toolkit · GCP</span>
+      </div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Sobre o repositório</p>
+          <p>Inspeção de PII, mascaramento e classificação de dados sensíveis em GCP e GCS. Publicado como repositório de referência independente com os mesmos princípios do framework descrito na Folha 01 — Cloud DLP para detecção, política de mascaramento por tipo de campo e API de serviço para integração.</p>
+        </div>
+        <div>
+          <p class="note-h">Escopo técnico</p>
+          <ul class="dec">
+            <li>Cloud DLP para detecção e classificação de PII em GCS e BigQuery</li>
+            <li>Mascaramento configurável por tipo de campo via regras declaradas</li>
+            <li>FastAPI para exposição como microsserviço consumível</li>
+          </ul>
+        </div>
+      </div>
+      <div class="proj-links">
+        <a href="https://github.com/Renato425636/data-protection-toolkit" target="_blank" rel="noopener">Repositório ↗</a>
+        <a class="doc" href="https://renato425636.github.io/data-protection-toolkit/" target="_blank" rel="noopener">Documentação ↗</a>
+      </div>
+      <p class="stack-line"><b>Stack:</b> Python · FastAPI · Cloud DLP · GCS · BigQuery · pytest · GitHub Actions</p>
+    </article>
+
+    <article class="sheet">
+      <div class="sheet-head">
+        <h3>Serviço de gestão de acesso ao datalake</h3>
+        <span class="id"><b>Ref. Folha 02</b> · datalake-access-layer · GCP</span>
+      </div>
+      <div class="notes">
+        <div>
+          <p class="note-h">Sobre o repositório</p>
+          <p>API de concessão e revogação de acesso com núcleo de decisão versionado em código. Arquitetura análoga à descrita na Folha 02 — separação entre decisão e aplicação, prazo de validade por padrão e auditoria de toda concessão —, publicada como referência independente.</p>
+        </div>
+        <div>
+          <p class="note-h">Escopo técnico</p>
+          <ul class="dec">
+            <li>Endpoint de concessão e revogação com idempotência garantida</li>
+            <li>Núcleo de decisão baseado em papel × recurso × sensibilidade</li>
+            <li>Integração direta com GCP IAM e registro de auditoria por operação</li>
+          </ul>
+        </div>
+      </div>
+      <div class="proj-links">
+        <a href="https://github.com/Renato425636/datalake-access-layer" target="_blank" rel="noopener">Repositório ↗</a>
+        <a class="doc" href="https://renato425636.github.io/datalake-access-layer/" target="_blank" rel="noopener">Documentação ↗</a>
+      </div>
+      <p class="stack-line"><b>Stack:</b> Python · FastAPI · GCP IAM · BigQuery · pytest · GitHub Actions</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ ESTUDOS ============ -->
+<section id="projetos-pessoais">
+  <div class="wrap">
+    <p class="eyebrow"><b>06</b> Estudos &amp; Exploração</p>
+    <h2 class="sec">Experimentos publicados como referência.</h2>
+    <p class="lede">Exercícios de mecânica — tuning de pipeline, modelagem dimensional, window functions, normalização de JSON. Código publicado como referência, não como produção.</p>
     <div class="cards">
-      <a class="card" href="https://github.com/Renato425636/data_quality_code/tree/main" target="_blank" rel="noopener">
-        <h4>Framework de qualidade de dados</h4>
-        <p>Validações genéricas de integridade para data lakes: contrato de schema, regras por coluna e relatório de desvio, aplicáveis a qualquer tabela.</p>
-        <span class="tg">PySpark · Data Quality</span>
-      </a>
-      <a class="card" href="https://github.com/Renato425636/etl_dados_olist_optmization/tree/main" target="_blank" rel="noopener">
+      <div class="card">
+        <span class="badge-study">Estudo</span>
         <h4>Tuning de pipeline: cache e broadcast</h4>
         <p>Refatoração de um ETL pesado mostrando o efeito de broadcast join e cache no plano de execução e no custo.</p>
         <span class="tg">PySpark · Performance</span>
-      </a>
-      <a class="card" href="https://github.com/Renato425636/etl_dados_olist/tree/main" target="_blank" rel="noopener">
+        <div class="card-links">
+          <a href="https://github.com/Renato425636/etl_dados_olist_optmization" target="_blank" rel="noopener">Repositório ↗</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge-study">Estudo</span>
         <h4>Modelagem dimensional</h4>
         <p>ETL que transforma dados transacionais brutos em um star schema pronto para consumo analítico.</p>
         <span class="tg">Data Modeling · SQL</span>
-      </a>
-      <a class="card" href="https://github.com/Renato425636/user_sessions" target="_blank" rel="noopener">
+        <div class="card-links">
+          <a href="https://github.com/Renato425636/etl_dados_olist" target="_blank" rel="noopener">Repositório ↗</a>
+          <a class="doc" href="https://renato425636.github.io/etl_dados_olist/" target="_blank" rel="noopener">Docs ↗</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge-study">Estudo</span>
         <h4>Sessões de usuário com window functions</h4>
         <p>Agrupamento de logs de evento em sessões, com tratamento de intervalo ocioso e evento fora de ordem.</p>
         <span class="tg">PySpark · Analytics</span>
-      </a>
-      <a class="card" href="https://github.com/Renato425636/etl_pyspark_countries/tree/main" target="_blank" rel="noopener">
+        <div class="card-links">
+          <a href="https://github.com/Renato425636/user_sessions" target="_blank" rel="noopener">Repositório ↗</a>
+          <a class="doc" href="https://renato425636.github.io/user_sessions/" target="_blank" rel="noopener">Docs ↗</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="badge-study">Estudo</span>
         <h4>Normalização de JSON aninhado</h4>
         <p>Ingestão de payloads semiestruturados de API e achatamento em tabelas consultáveis, com esquema explícito.</p>
         <span class="tg">API · Data Wrangling</span>
-      </a>
+        <div class="card-links">
+          <a href="https://github.com/Renato425636/etl_pyspark_countries" target="_blank" rel="noopener">Repositório ↗</a>
+          <a class="doc" href="https://renato425636.github.io/etl_pyspark_countries/" target="_blank" rel="noopener">Docs ↗</a>
+        </div>
+      </div>
       <a class="card" href="https://github.com/Renato425636" target="_blank" rel="noopener">
         <h4>Todos os repositórios</h4>
         <p>O restante do laboratório, incluindo experimentos em andamento.</p>
@@ -856,7 +1136,7 @@ footer h2{font-size:clamp(26px,4vw,40px);max-width:18ch;margin-bottom:24px}
 <!-- ============ CREDENCIAIS ============ -->
 <section id="credenciais">
   <div class="wrap">
-    <p class="eyebrow"><b>06</b> Credenciais</p>
+    <p class="eyebrow"><b>07</b> Credenciais</p>
     <h2 class="sec">Formação e certificações.</h2>
     <div class="creds">
       <div>
@@ -890,7 +1170,7 @@ footer h2{font-size:clamp(26px,4vw,40px);max-width:18ch;margin-bottom:24px}
 
 <footer id="contato">
   <div class="wrap">
-    <p class="eyebrow"><b>07</b> Contato</p>
+    <p class="eyebrow"><b>08</b> Contato</p>
     <h2>Aberto a conversas sobre engenharia de dados e de plataforma.</h2>
     <div class="contact">
       <a href="mailto:renatoassisparente@gmail.com"><b>E-mail</b>renatoassisparente@gmail.com</a>
@@ -900,7 +1180,7 @@ footer h2{font-size:clamp(26px,4vw,40px);max-width:18ch;margin-bottom:24px}
     </div>
     <div class="colophon">
       <span>São Paulo, Brasil</span>
-      <span>Folhas 01—05 · rev. 2026.07</span>
+      <span>Folhas 01—07 · rev. 2026.08</span>
     </div>
   </div>
 </footer>
