@@ -576,4 +576,3 @@ strong { font-weight: 650; }
 /* The hero rosette is decoration: it must never sit above the navigation or take clicks. */
 .note__rosette, .rosette { pointer-events: none; }
 .bar { z-index: 3; }
-.post-hero .note__body { overflow: hidden; }
