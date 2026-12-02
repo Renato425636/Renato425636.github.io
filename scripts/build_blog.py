@@ -153,6 +153,16 @@ ARTICLES = [
         "date_label": {"pt": "2 dez 2026", "en": "2 Dec 2026"},
         "tags": {"pt": ["Dados para IA", "Data Catalog", "Governança", "dbt"], "en": ["Data for AI", "Data Catalog", "Governance", "dbt"]},
     },
+    {
+        "slug": "um-bilhao-de-requisicoes",
+        "title": {"pt": "1 bilhão de requisições em 2 dias: o que um incidente ensinou sobre proteger uma API",
+                  "en": "1 billion requests in 2 days: what an incident taught me about protecting an API"},
+        "lede": {"pt": "Um postmortem sem culpados: erros, custo mais de 3.000% acima do normal e as quatro defesas que vieram depois (token bucket, 409, auditoria e alertas).",
+                 "en": "A blameless postmortem: errors, cost more than 3,000% above normal, and the four defences that came after (token bucket, 409, auditing and alerts)."},
+        "date": "2026-12-02",
+        "date_label": {"pt": "2 dez 2026", "en": "2 Dec 2026"},
+        "tags": {"pt": ["APIs", "Resiliência", "Rate limiting", "Postmortem"], "en": ["APIs", "Resilience", "Rate limiting", "Postmortem"]},
+    },
 ]
 
 QUEUE: list = []

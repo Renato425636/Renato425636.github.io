@@ -1,0 +1,135 @@
+      <p class="lead">In two days, the data protection APIs I maintain received about 1 billion requests. It was not real demand: processing locks on the caller's side made the volume spike, and the API's infrastructure was not ready for it. Errors followed and cost rose more than 3,000%. This article is the postmortem: what happened, why the API let it happen, and the four defences I implemented so it doesn't happen again.</p>
+
+      <p class="aside-note">Blameless, anonymized postmortem: no system, team or customer names. The figures are from the incident. The code is illustrative.</p>
+
+      <h2 id="incident">The incident</h2>
+      <p>The data protection APIs are part of the platform's PII security framework: masking, tokenization and access control offered as a service. They were designed to respond fast, around ~200 ms, to a predictable volume of calls.</p>
+      <p>Because of processing locks on the caller's side, request volume went far beyond what was expected. In two days there were about <strong>1 billion requests</strong>. The API accepted everything that arrived, because nothing in it said it shouldn't.</p>
+
+      <figure class="diagram" aria-labelledby="bi1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 270" role="img" aria-labelledby="bi1-title-en">
+            <title id="bi1-title-en">Before the defences: a client process with processing locks sends far more than expected; the API accepts everything, starts returning errors and cost rises more than 3,000%.</title>
+            <defs>
+              <marker id="ba1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">BEFORE THE DEFENCES</text>
+            <rect class="dg-box--soft" x="0" y="40" width="170" height="80" rx="2"/>
+            <text class="dg-t" x="14" y="66">Client process</text><text class="dg-s" x="14" y="86">processing locks</text><text class="dg-s" x="14" y="104">unexpected volume</text>
+            <path class="dg-line dg-line--key" d="M170 60 H286" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M170 72 H286" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M170 84 H286" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M170 96 H286" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M170 108 H286" marker-end="url(#ba1e)"/>
+            <text class="dg-m dg-m--key" x="182" y="140">~1 BILLION IN 2 DAYS</text>
+            <rect class="dg-box" x="290" y="40" width="200" height="80" rx="2"/>
+            <text class="dg-t" x="304" y="66">Protection API</text><text class="dg-s" x="304" y="86">no rate limit</text><text class="dg-s" x="304" y="104">accepts whatever arrives</text>
+            <path class="dg-line dg-line--key" d="M490 64 H566" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M490 100 H566" marker-end="url(#ba1e)"/>
+            <rect class="dg-box--key" x="570" y="36" width="210" height="44" rx="2"/><text class="dg-t" x="584" y="64">Error responses</text>
+            <rect class="dg-box--key" x="570" y="86" width="210" height="44" rx="2"/><text class="dg-t" x="584" y="114">Cost +3,000%</text>
+            <path class="dg-engrave" d="M0 186 C 190 178, 380 194, 570 186 S 700 180, 780 184"/>
+            <text class="dg-m" x="0" y="222">NO LINE OF DEFENCE</text>
+            <text class="dg-s" x="0" y="246">no per-client limit, no conflict detection, no alert on volume or cost</text>
+          </svg>
+        </div>
+        <figcaption id="bi1-cap-en"><b>Fig. 1</b><span>The incident in one picture. The problem was not that the volume arrived; it was that the API had no way to say no.</span></figcaption>
+      </figure>
+
+      <h2 id="why">Why the API let it happen</h2>
+      <p>It is tempting to blame whoever sent too much. But an API that only works while clients behave is not ready for production. Four things were missing:</p>
+      <ul>
+        <li><strong>a rate limit</strong>: nothing stopped a single client from sending as much as it wanted;</li>
+        <li><strong>a response for conflicts</strong>: requests repeating work still in progress were processed again;</li>
+        <li><strong>traceability</strong>: it was hard to tell, quickly, who was generating the volume;</li>
+        <li><strong>an alarm</strong>: the problem showed up in errors and on the bill, not in an alert.</li>
+      </ul>
+
+      <h2 id="defences">The four defences</h2>
+      <p>I implemented all four fixes myself. Together they form layers: each one catches what the previous one let through.</p>
+
+      <figure class="diagram" aria-labelledby="bi2-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 290" role="img" aria-labelledby="bi2-title-en">
+            <title id="bi2-title-en">After: a request goes through a token bucket, which rejects the excess; then a conflict check, which answers 409; only then does it reach the service. Everything is audited and volume and cost raise alerts.</title>
+            <defs>
+              <marker id="bb1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="bb1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">AFTER THE DEFENCES</text>
+            <rect class="dg-box" x="0" y="40" width="120" height="64" rx="2"/><text class="dg-t" x="14" y="66">Client</text><text class="dg-s" x="14" y="86">request</text>
+            <path class="dg-line" d="M120 72 H166" marker-end="url(#bb1e)"/>
+            <rect class="dg-box--key" x="170" y="40" width="150" height="64" rx="2"/><text class="dg-m dg-m--key" x="184" y="60">01</text><text class="dg-t" x="184" y="80">Token bucket</text><text class="dg-s" x="184" y="96">limit per client</text>
+            <path class="dg-line" d="M320 72 H366" marker-end="url(#bb1e)"/>
+            <rect class="dg-box--key" x="370" y="40" width="160" height="64" rx="2"/><text class="dg-m dg-m--key" x="384" y="60">02</text><text class="dg-t" x="384" y="80">Conflict check</text><text class="dg-s" x="384" y="96">already in progress?</text>
+            <path class="dg-line" d="M530 72 H576" marker-end="url(#bb1e)"/>
+            <rect class="dg-box" x="580" y="40" width="200" height="64" rx="2"/><text class="dg-t" x="594" y="66">Protection service</text><text class="dg-s" x="594" y="86">only the work that should run</text>
+            <path class="dg-line dg-line--key" d="M245 104 V140" marker-end="url(#bb1ek)"/>
+            <text class="dg-m dg-m--key" x="196" y="158">EXCESS REJECTED</text>
+            <path class="dg-line dg-line--key" d="M450 104 V140" marker-end="url(#bb1ek)"/>
+            <text class="dg-m dg-m--key" x="404" y="158">409 CONFLICT</text>
+            <rect class="dg-zone" x="0" y="186" width="780" height="70" rx="2"/>
+            <text class="dg-m" x="14" y="206">ACROSS EVERY STEP</text>
+            <text class="dg-m dg-m--key" x="14" y="234">03</text><text class="dg-t" x="40" y="234">Auditing</text><text class="dg-s" x="116" y="234">who called, how much and what was rejected</text>
+            <text class="dg-m dg-m--key" x="440" y="234">04</text><text class="dg-t" x="466" y="234">Alerts</text><text class="dg-s" x="522" y="234">abnormal volume and cost</text>
+          </svg>
+        </div>
+        <figcaption id="bi2-cap-en"><b>Fig. 2</b><span>Layered defences. Order matters: the rate limit comes before any expensive work.</span></figcaption>
+      </figure>
+
+      <dl class="cdri cdri--tight">
+        <div><dt>01 · Token bucket</dt>
+          <dd>Each client has a bucket of tokens that refills at a fixed rate. Each request spends a token; empty bucket, request rejected. The bucket allows short bursts (up to its capacity) and caps sustained volume (the refill rate). It is what stops a single client from consuming the whole API.</dd></div>
+        <div><dt>02 · 409 Conflict</dt>
+          <dd>Requests that conflict with work still in progress get <code>409 Conflict</code> instead of being processed again. It goes straight at the effect of the locks: repeating a request no longer multiplies the work.</dd></div>
+        <div><dt>03 · Auditing</dt>
+          <dd>Every call is recorded with who called and what happened, rejections included. At the next spike, "where is this coming from?" has an answer within minutes.</dd></div>
+        <div><dt>04 · Alerts</dt>
+          <dd>Abnormal volume and cost trigger an alert. The goal is for the next problem to show up as an alarm, not on the monthly bill.</dd></div>
+      </dl>
+
+      <h2 id="how-token-bucket">How a token bucket works</h2>
+      <p>The idea fits in a few lines. The production version has to keep state shared across the API's replicas, but the logic is this:</p>
+      <figure class="listing">
+        <pre><code><span class="tok-c"># illustrative example</span>
+<span class="tok-k">class</span> TokenBucket:
+    <span class="tok-k">def</span> __init__(self, capacity, refill_per_second):
+        self.capacity = capacity          <span class="tok-c"># maximum burst</span>
+        self.rate = refill_per_second     <span class="tok-c"># sustained rate</span>
+        self.tokens = capacity
+        self.updated = now()
+
+    <span class="tok-k">def</span> allow(self):
+        elapsed = now() - self.updated
+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+        self.updated = now()
+        <span class="tok-k">if</span> self.tokens &gt;= 1:
+            self.tokens -= 1
+            <span class="tok-k">return True</span>
+        <span class="tok-k">return False</span>                      <span class="tok-c"># reject: 429 Too Many Requests</span></code></pre>
+        <figcaption>Capacity controls the burst; the refill rate controls volume over time. One bucket per client.</figcaption>
+      </figure>
+      <p>A distinction worth keeping: <strong>429</strong> says "you are asking too fast, try later"; <strong>409</strong> says "this request conflicts with the resource's current state". The first protects the API's capacity; the second protects the logic of the work.</p>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>+3,000%</strong><span>was the cost increase during the incident: the measure of what happens when an API has no way to say no.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Compute</dt><dd>The defences <strong>cut compute usage</strong>: excess is rejected before it becomes processing.</dd></div>
+        <div><dt>Cost</dt><dd><strong>Money saved</strong>: the volume behind the cost spike is no longer processed.</dd></div>
+        <div><dt>Operations</dt><dd>With <strong>auditing and alerts</strong>, an abnormal spike is detected and traced, not discovered afterwards.</dd></div>
+      </dl>
+
+      <h2 id="lessons">What I would take to any API</h2>
+      <ol>
+        <li><strong>Rate limiting is not an optimisation, it is a requirement.</strong> Every production API needs to be able to say no.</li>
+        <li><strong>Reject early.</strong> The limit must come before any expensive work, or rejecting costs almost as much as accepting.</li>
+        <li><strong>Keep 429 and 409 apart.</strong> Too much volume and a state conflict are different problems and deserve different answers.</li>
+        <li><strong>Alert on cost, not only on errors.</strong> In the cloud, abnormal cost is as important a symptom as latency.</li>
+        <li><strong>Write the postmortem without blame.</strong> The useful question is not who sent too much, but why the system allowed it.</li>
+      </ol>
+      <p>Rate limiting and idempotency are also in my public reference implementation, <a href="https://github.com/Renato425636/data-access-api">data-access-api</a>, written from scratch with synthetic data.</p>
+
+      <div class="post-end">
+        <p>Have you seen a spike like this take an API down? I would like to know which defence made the biggest difference for you. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/data-access-api">data-access-api</a><a href="/blog/acesso-por-api/">Data access through an API</a><a href="/blog/">← All articles</a></p>
+      </div>

@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en" data-title-en="1 billion requests in 2 days: what an incident taught me about protecting an API · Renato Parente" data-title-pt="1 bilhão de requisições em 2 dias: o que um incidente ensinou sobre proteger uma API · Renato Parente" data-desc-en="A blameless postmortem: errors, cost more than 3,000% above normal, and the four defences that came after (token bucket, 409, auditing and alerts)." data-desc-pt="Um postmortem sem culpados: erros, custo mais de 3.000% acima do normal e as quatro defesas que vieram depois (token bucket, 409, auditoria e alertas).">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 bilhão de requisições em 2 dias: o que um incidente ensinou sobre proteger uma API · Renato Parente</title>
+<meta name="description" content="Um postmortem sem culpados: erros, custo mais de 3.000% acima do normal e as quatro defesas que vieram depois (token bucket, 409, auditoria e alertas).">
+<meta name="author" content="Renato Assis Schiavon Parente">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f3a40">
+<meta property="og:title" content="1 bilhão de requisições em 2 dias: o que um incidente ensinou sobre proteger uma API · Renato Parente">
+<meta property="og:description" content="Um postmortem sem culpados: erros, custo mais de 3.000% acima do normal e as quatro defesas que vieram depois (token bucket, 409, auditoria e alertas).">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://renato425636.github.io/blog/um-bilhao-de-requisicoes/">
+<link rel="canonical" href="https://renato425636.github.io/blog/um-bilhao-de-requisicoes/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-wdth-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('lang') === 'pt') document.documentElement.setAttribute('lang', 'pt-BR');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="pt-BR">Pular para o conteúdo</span></a>
+
+<header class="note post-hero" id="top">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <nav class="bar" aria-label="Primary">
+    <a class="bar__mark" href="/" aria-label="Renato Parente, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-seal"/></svg>
+      <span>RP</span>
+    </a>
+    <ul class="bar__links">
+      <li><a href="/#work"><span lang="en">Work</span><span lang="pt-BR">Trabalho</span></a></li>
+      <li><a href="/#code"><span lang="en">Code</span><span lang="pt-BR">Código</span></a></li>
+      <li><a href="/#design-docs">Design docs</a></li>
+      <li><a href="/#career"><span lang="en">Career</span><span lang="pt-BR">Carreira</span></a></li>
+      <li><a href="/blog/" aria-current="page">Blog</a></li>
+    </ul>
+    <div class="bar__tools">
+      <div class="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-set-lang="pt" aria-pressed="false">PT</button>
+      </div>
+      <button type="button" class="theme" data-toggle-theme>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__sun"><use href="#i-sun"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__moon"><use href="#i-moon"/></svg>
+        <span class="sr"><span lang="en">Switch colour theme</span><span lang="pt-BR">Trocar o tema de cores</span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="note__body">
+    <div class="note__rosette" aria-hidden="true"><svg class="rosette" data-rosette="um-bilhao-de-requisicoes" viewBox="-500 -500 1000 1000"></svg></div>
+    <div class="note__text">
+      <p class="post-crumb"><a href="/blog/">Blog</a> / <span lang="en">Article</span><span lang="pt-BR">Artigo</span></p>
+      <h1 class="post-hero__title"><span lang="en">1 billion requests in 2 days: what an incident taught me about protecting an API</span><span lang="pt-BR">1 bilhão de requisições em 2 dias: o que um incidente ensinou sobre proteger uma API</span></h1>
+      <p class="post-hero__lede"><span lang="en">A blameless postmortem: errors, cost more than 3,000% above normal, and the four defences that came after (token bucket, 409, auditing and alerts).</span><span lang="pt-BR">Um postmortem sem culpados: erros, custo mais de 3.000% acima do normal e as quatro defesas que vieram depois (token bucket, 409, auditoria e alertas).</span></p>
+      <p class="post-meta" lang="en"><span><time datetime="2026-12-02">2 Dec 2026</time></span><span><b>5 min</b> read</span><span>APIs · Resilience · Rate limiting · Postmortem</span></p>
+      <p class="post-meta" lang="pt-BR"><span><time datetime="2026-12-02">2 dez 2026</time></span><span><b>5 min</b> de leitura</span><span>APIs · Resiliência · Rate limiting · Postmortem</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="post" lang="pt-BR">
+    <nav class="toc" aria-label="Neste artigo"><p>Neste artigo</p><ol><li><a href="#incidente">O incidente</a></li><li><a href="#por-que">Por que a API deixou acontecer</a></li><li><a href="#defesas">As quatro defesas</a></li><li><a href="#token-bucket">Como funciona um token bucket</a></li><li><a href="#impacto">Impacto</a></li><li><a href="#licoes">O que eu levaria para qualquer API</a></li></ol></nav>
+    <article class="prose">
+      <p class="lead">Em dois dias, as APIs de proteção de dados que eu mantenho receberam cerca de 1 bilhão de requisições. Não era demanda real: travas no processamento de quem chamava fizeram o volume disparar, e a infraestrutura da API não estava pronta para isso. Vieram os erros e o custo subiu mais de 3.000%. Este artigo é o postmortem: o que aconteceu, por que a API deixou acontecer e as quatro defesas que implementei para não deixar de novo.</p>
+
+      <p class="aside-note">Postmortem sem culpados e anonimizado: sem nomes de sistemas, times ou clientes. Os números são do incidente. O código é ilustrativo.</p>
+
+      <h2 id="incidente">O incidente</h2>
+      <p>As APIs de proteção de dados fazem parte do framework de segurança de PII da plataforma: mascaramento, tokenização e controle de acesso oferecidos como serviço. Elas foram desenhadas para responder rápido, na casa de ~200 ms, a um volume previsível de chamadas.</p>
+      <p>Por causa de travas no processamento do lado de quem chamava, o volume de requisições passou muito do esperado. Em dois dias, foram cerca de <strong>1 bilhão de requisições</strong>. A API aceitou tudo o que chegou, porque nada nela dizia que não deveria.</p>
+
+      <figure class="diagram" aria-labelledby="bi1-cap">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 270" role="img" aria-labelledby="bi1-title">
+            <title id="bi1-title">Antes das defesas: um processo cliente com travas no processamento envia um volume muito acima do esperado; a API aceita tudo, começa a responder com erro e o custo sobe mais de 3.000%.</title>
+            <defs>
+              <marker id="ba1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">ANTES DAS DEFESAS</text>
+            <rect class="dg-box--soft" x="0" y="40" width="170" height="80" rx="2"/>
+            <text class="dg-t" x="14" y="66">Processo cliente</text><text class="dg-s" x="14" y="86">travas no processamento</text><text class="dg-s" x="14" y="104">volume fora do esperado</text>
+            <path class="dg-line dg-line--key" d="M170 60 H286" marker-end="url(#ba1)"/>
+            <path class="dg-line dg-line--key" d="M170 72 H286" marker-end="url(#ba1)"/>
+            <path class="dg-line dg-line--key" d="M170 84 H286" marker-end="url(#ba1)"/>
+            <path class="dg-line dg-line--key" d="M170 96 H286" marker-end="url(#ba1)"/>
+            <path class="dg-line dg-line--key" d="M170 108 H286" marker-end="url(#ba1)"/>
+            <text class="dg-m dg-m--key" x="182" y="140">~1 BILHÃO EM 2 DIAS</text>
+            <rect class="dg-box" x="290" y="40" width="200" height="80" rx="2"/>
+            <text class="dg-t" x="304" y="66">API de proteção</text><text class="dg-s" x="304" y="86">sem limite de taxa</text><text class="dg-s" x="304" y="104">aceita tudo o que chega</text>
+            <path class="dg-line dg-line--key" d="M490 64 H566" marker-end="url(#ba1)"/>
+            <path class="dg-line dg-line--key" d="M490 100 H566" marker-end="url(#ba1)"/>
+            <rect class="dg-box--key" x="570" y="36" width="210" height="44" rx="2"/><text class="dg-t" x="584" y="64">Erros nas respostas</text>
+            <rect class="dg-box--key" x="570" y="86" width="210" height="44" rx="2"/><text class="dg-t" x="584" y="114">Custo +3.000%</text>
+            <path class="dg-engrave" d="M0 186 C 190 178, 380 194, 570 186 S 700 180, 780 184"/>
+            <text class="dg-m" x="0" y="222">NENHUMA LINHA DE DEFESA</text>
+            <text class="dg-s" x="0" y="246">sem limite por cliente, sem detecção de conflito, sem alerta de volume ou custo</text>
+          </svg>
+        </div>
+        <figcaption id="bi1-cap"><b>Fig. 1</b><span>O incidente em uma imagem. O problema não foi o volume chegar; foi a API não ter como recusar.</span></figcaption>
+      </figure>
+
+      <h2 id="por-que">Por que a API deixou acontecer</h2>
+      <p>É tentador colocar a culpa em quem enviou demais. Mas uma API que só funciona enquanto os clientes se comportam bem não está pronta para produção. Faltavam quatro coisas:</p>
+      <ul>
+        <li><strong>um limite de taxa</strong>: nada impedia um único cliente de mandar o quanto quisesse;</li>
+        <li><strong>uma resposta para conflito</strong>: requisições que repetiam um trabalho ainda em andamento eram processadas de novo;</li>
+        <li><strong>rastreabilidade</strong>: era difícil saber, rápido, quem estava gerando o volume;</li>
+        <li><strong>um alarme</strong>: o problema apareceu nos erros e na fatura, não num alerta.</li>
+      </ul>
+
+      <h2 id="defesas">As quatro defesas</h2>
+      <p>Implementei sozinho as quatro correções. Juntas, elas formam camadas: cada uma pega o que a anterior deixou passar.</p>
+
+      <figure class="diagram" aria-labelledby="bi2-cap">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 290" role="img" aria-labelledby="bi2-title">
+            <title id="bi2-title">Depois: a requisição passa por um token bucket, que recusa o excesso; depois por uma checagem de conflito, que responde 409; só então chega ao serviço. Tudo é auditado e o volume e o custo geram alertas.</title>
+            <defs>
+              <marker id="bb1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="bb1k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">DEPOIS DAS DEFESAS</text>
+            <rect class="dg-box" x="0" y="40" width="120" height="64" rx="2"/><text class="dg-t" x="14" y="66">Cliente</text><text class="dg-s" x="14" y="86">requisição</text>
+            <path class="dg-line" d="M120 72 H166" marker-end="url(#bb1)"/>
+            <rect class="dg-box--key" x="170" y="40" width="150" height="64" rx="2"/><text class="dg-m dg-m--key" x="184" y="60">01</text><text class="dg-t" x="184" y="80">Token bucket</text><text class="dg-s" x="184" y="96">limite por cliente</text>
+            <path class="dg-line" d="M320 72 H366" marker-end="url(#bb1)"/>
+            <rect class="dg-box--key" x="370" y="40" width="160" height="64" rx="2"/><text class="dg-m dg-m--key" x="384" y="60">02</text><text class="dg-t" x="384" y="80">Checa conflito</text><text class="dg-s" x="384" y="96">já em processamento?</text>
+            <path class="dg-line" d="M530 72 H576" marker-end="url(#bb1)"/>
+            <rect class="dg-box" x="580" y="40" width="200" height="64" rx="2"/><text class="dg-t" x="594" y="66">Serviço de proteção</text><text class="dg-s" x="594" y="86">só o que deve ser feito</text>
+            <path class="dg-line dg-line--key" d="M245 104 V140" marker-end="url(#bb1k)"/>
+            <text class="dg-m dg-m--key" x="200" y="158">EXCESSO RECUSADO</text>
+            <path class="dg-line dg-line--key" d="M450 104 V140" marker-end="url(#bb1k)"/>
+            <text class="dg-m dg-m--key" x="404" y="158">409 CONFLICT</text>
+            <rect class="dg-zone" x="0" y="186" width="780" height="70" rx="2"/>
+            <text class="dg-m" x="14" y="206">EM TODAS AS ETAPAS</text>
+            <text class="dg-m dg-m--key" x="14" y="234">03</text><text class="dg-t" x="40" y="234">Auditoria</text><text class="dg-s" x="124" y="234">quem chamou, quanto e o que foi recusado</text>
+            <text class="dg-m dg-m--key" x="440" y="234">04</text><text class="dg-t" x="466" y="234">Alertas</text><text class="dg-s" x="530" y="234">volume e custo fora do normal</text>
+          </svg>
+        </div>
+        <figcaption id="bi2-cap"><b>Fig. 2</b><span>As defesas em camadas. A ordem importa: o limite de taxa vem antes de qualquer trabalho caro.</span></figcaption>
+      </figure>
+
+      <dl class="cdri cdri--tight">
+        <div><dt>01 · Token bucket</dt>
+          <dd>Cada cliente tem um balde de fichas que se recarrega a uma taxa fixa. Cada requisição gasta uma ficha; balde vazio, requisição recusada. O balde permite rajadas curtas (até a capacidade) e limita o volume sustentado (a taxa de recarga). É o que impede um único cliente de consumir a API inteira.</dd></div>
+        <div><dt>02 · 409 Conflict</dt>
+          <dd>Requisições que conflitam com um trabalho ainda em andamento recebem <code>409 Conflict</code>, em vez de serem processadas de novo. Ataca diretamente o efeito das travas: repetir o pedido não multiplica o trabalho.</dd></div>
+        <div><dt>03 · Auditoria</dt>
+          <dd>Cada chamada fica registrada com quem chamou e o que aconteceu, inclusive as recusas. No próximo pico, a pergunta "de onde vem isso?" tem resposta em minutos.</dd></div>
+        <div><dt>04 · Alertas</dt>
+          <dd>Volume e custo fora do padrão disparam alerta. O objetivo é que o próximo problema apareça num alarme, não na fatura do mês.</dd></div>
+      </dl>
+
+      <h2 id="token-bucket">Como funciona um token bucket</h2>
+      <p>A ideia cabe em poucas linhas. A versão de produção precisa guardar o estado de forma compartilhada entre as réplicas da API, mas a lógica é esta:</p>
+      <figure class="listing">
+        <pre><code><span class="tok-c"># exemplo ilustrativo</span>
+<span class="tok-k">class</span> TokenBucket:
+    <span class="tok-k">def</span> __init__(self, capacity, refill_per_second):
+        self.capacity = capacity          <span class="tok-c"># rajada máxima</span>
+        self.rate = refill_per_second     <span class="tok-c"># taxa sustentada</span>
+        self.tokens = capacity
+        self.updated = now()
+
+    <span class="tok-k">def</span> allow(self):
+        elapsed = now() - self.updated
+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+        self.updated = now()
+        <span class="tok-k">if</span> self.tokens &gt;= 1:
+            self.tokens -= 1
+            <span class="tok-k">return True</span>
+        <span class="tok-k">return False</span>                      <span class="tok-c"># recusa: 429 Too Many Requests</span></code></pre>
+        <figcaption>Capacidade controla a rajada; a taxa de recarga controla o volume ao longo do tempo. Um balde por cliente.</figcaption>
+      </figure>
+      <p>Uma distinção que vale guardar: <strong>429</strong> diz "você está pedindo rápido demais, tente mais tarde"; <strong>409</strong> diz "este pedido conflita com o estado atual do recurso". O primeiro protege a capacidade da API; o segundo protege a lógica do trabalho.</p>
+
+      <h2 id="impacto">Impacto</h2>
+      <div class="figure-line"><strong>+3.000%</strong><span>foi o aumento de custo durante o incidente: a medida do que acontece quando uma API não tem como recusar.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Máquina</dt><dd>As defesas <strong>reduziram o consumo de máquina</strong>: o excesso é recusado antes de virar processamento.</dd></div>
+        <div><dt>Custo</dt><dd><strong>Economia de valor</strong>: o volume que gerou a explosão de custo deixou de ser processado.</dd></div>
+        <div><dt>Operação</dt><dd>Com <strong>auditoria e alertas</strong>, um pico anormal passa a ser detectado e rastreado, não descoberto depois.</dd></div>
+      </dl>
+
+      <h2 id="licoes">O que eu levaria para qualquer API</h2>
+      <ol>
+        <li><strong>Limite de taxa não é otimização, é requisito.</strong> Toda API em produção precisa saber dizer não.</li>
+        <li><strong>Recuse cedo.</strong> O limite deve vir antes de qualquer trabalho caro, ou a recusa custa quase tanto quanto aceitar.</li>
+        <li><strong>Separe 429 de 409.</strong> Excesso de volume e conflito de estado são problemas diferentes e merecem respostas diferentes.</li>
+        <li><strong>Alerte sobre custo, não só sobre erro.</strong> Em nuvem, custo fora do normal é um sintoma tão importante quanto latência.</li>
+        <li><strong>Escreva o postmortem sem culpados.</strong> A pergunta útil não é quem enviou demais, é por que o sistema deixou.</li>
+      </ol>
+      <p>Rate limiting e idempotência também estão na minha implementação de referência pública, <a href="https://github.com/Renato425636/data-access-api">data-access-api</a>, escrita do zero com dados sintéticos.</p>
+
+      <div class="post-end">
+        <p>Já viu um pico desses derrubar uma API? Gostaria de saber qual defesa fez mais diferença para você. Meu e-mail está logo abaixo.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/data-access-api">data-access-api</a><a href="/blog/acesso-por-api/">Acesso a dados por API</a><a href="/blog/">← Todos os artigos</a></p>
+      </div>
+
+    </article>
+  </div>
+  <div class="post" lang="en">
+    <nav class="toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#incident">The incident</a></li><li><a href="#why">Why the API let it happen</a></li><li><a href="#defences">The four defences</a></li><li><a href="#how-token-bucket">How a token bucket works</a></li><li><a href="#impact">Impact</a></li><li><a href="#lessons">What I would take to any API</a></li></ol></nav>
+    <article class="prose">
+      <p class="lead">In two days, the data protection APIs I maintain received about 1 billion requests. It was not real demand: processing locks on the caller's side made the volume spike, and the API's infrastructure was not ready for it. Errors followed and cost rose more than 3,000%. This article is the postmortem: what happened, why the API let it happen, and the four defences I implemented so it doesn't happen again.</p>
+
+      <p class="aside-note">Blameless, anonymized postmortem: no system, team or customer names. The figures are from the incident. The code is illustrative.</p>
+
+      <h2 id="incident">The incident</h2>
+      <p>The data protection APIs are part of the platform's PII security framework: masking, tokenization and access control offered as a service. They were designed to respond fast, around ~200 ms, to a predictable volume of calls.</p>
+      <p>Because of processing locks on the caller's side, request volume went far beyond what was expected. In two days there were about <strong>1 billion requests</strong>. The API accepted everything that arrived, because nothing in it said it shouldn't.</p>
+
+      <figure class="diagram" aria-labelledby="bi1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 270" role="img" aria-labelledby="bi1-title-en">
+            <title id="bi1-title-en">Before the defences: a client process with processing locks sends far more than expected; the API accepts everything, starts returning errors and cost rises more than 3,000%.</title>
+            <defs>
+              <marker id="ba1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">BEFORE THE DEFENCES</text>
+            <rect class="dg-box--soft" x="0" y="40" width="170" height="80" rx="2"/>
+            <text class="dg-t" x="14" y="66">Client process</text><text class="dg-s" x="14" y="86">processing locks</text><text class="dg-s" x="14" y="104">unexpected volume</text>
+            <path class="dg-line dg-line--key" d="M170 60 H286" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M170 72 H286" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M170 84 H286" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M170 96 H286" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M170 108 H286" marker-end="url(#ba1e)"/>
+            <text class="dg-m dg-m--key" x="182" y="140">~1 BILLION IN 2 DAYS</text>
+            <rect class="dg-box" x="290" y="40" width="200" height="80" rx="2"/>
+            <text class="dg-t" x="304" y="66">Protection API</text><text class="dg-s" x="304" y="86">no rate limit</text><text class="dg-s" x="304" y="104">accepts whatever arrives</text>
+            <path class="dg-line dg-line--key" d="M490 64 H566" marker-end="url(#ba1e)"/>
+            <path class="dg-line dg-line--key" d="M490 100 H566" marker-end="url(#ba1e)"/>
+            <rect class="dg-box--key" x="570" y="36" width="210" height="44" rx="2"/><text class="dg-t" x="584" y="64">Error responses</text>
+            <rect class="dg-box--key" x="570" y="86" width="210" height="44" rx="2"/><text class="dg-t" x="584" y="114">Cost +3,000%</text>
+            <path class="dg-engrave" d="M0 186 C 190 178, 380 194, 570 186 S 700 180, 780 184"/>
+            <text class="dg-m" x="0" y="222">NO LINE OF DEFENCE</text>
+            <text class="dg-s" x="0" y="246">no per-client limit, no conflict detection, no alert on volume or cost</text>
+          </svg>
+        </div>
+        <figcaption id="bi1-cap-en"><b>Fig. 1</b><span>The incident in one picture. The problem was not that the volume arrived; it was that the API had no way to say no.</span></figcaption>
+      </figure>
+
+      <h2 id="why">Why the API let it happen</h2>
+      <p>It is tempting to blame whoever sent too much. But an API that only works while clients behave is not ready for production. Four things were missing:</p>
+      <ul>
+        <li><strong>a rate limit</strong>: nothing stopped a single client from sending as much as it wanted;</li>
+        <li><strong>a response for conflicts</strong>: requests repeating work still in progress were processed again;</li>
+        <li><strong>traceability</strong>: it was hard to tell, quickly, who was generating the volume;</li>
+        <li><strong>an alarm</strong>: the problem showed up in errors and on the bill, not in an alert.</li>
+      </ul>
+
+      <h2 id="defences">The four defences</h2>
+      <p>I implemented all four fixes myself. Together they form layers: each one catches what the previous one let through.</p>
+
+      <figure class="diagram" aria-labelledby="bi2-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 290" role="img" aria-labelledby="bi2-title-en">
+            <title id="bi2-title-en">After: a request goes through a token bucket, which rejects the excess; then a conflict check, which answers 409; only then does it reach the service. Everything is audited and volume and cost raise alerts.</title>
+            <defs>
+              <marker id="bb1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="bb1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">AFTER THE DEFENCES</text>
+            <rect class="dg-box" x="0" y="40" width="120" height="64" rx="2"/><text class="dg-t" x="14" y="66">Client</text><text class="dg-s" x="14" y="86">request</text>
+            <path class="dg-line" d="M120 72 H166" marker-end="url(#bb1e)"/>
+            <rect class="dg-box--key" x="170" y="40" width="150" height="64" rx="2"/><text class="dg-m dg-m--key" x="184" y="60">01</text><text class="dg-t" x="184" y="80">Token bucket</text><text class="dg-s" x="184" y="96">limit per client</text>
+            <path class="dg-line" d="M320 72 H366" marker-end="url(#bb1e)"/>
+            <rect class="dg-box--key" x="370" y="40" width="160" height="64" rx="2"/><text class="dg-m dg-m--key" x="384" y="60">02</text><text class="dg-t" x="384" y="80">Conflict check</text><text class="dg-s" x="384" y="96">already in progress?</text>
+            <path class="dg-line" d="M530 72 H576" marker-end="url(#bb1e)"/>
+            <rect class="dg-box" x="580" y="40" width="200" height="64" rx="2"/><text class="dg-t" x="594" y="66">Protection service</text><text class="dg-s" x="594" y="86">only the work that should run</text>
+            <path class="dg-line dg-line--key" d="M245 104 V140" marker-end="url(#bb1ek)"/>
+            <text class="dg-m dg-m--key" x="196" y="158">EXCESS REJECTED</text>
+            <path class="dg-line dg-line--key" d="M450 104 V140" marker-end="url(#bb1ek)"/>
+            <text class="dg-m dg-m--key" x="404" y="158">409 CONFLICT</text>
+            <rect class="dg-zone" x="0" y="186" width="780" height="70" rx="2"/>
+            <text class="dg-m" x="14" y="206">ACROSS EVERY STEP</text>
+            <text class="dg-m dg-m--key" x="14" y="234">03</text><text class="dg-t" x="40" y="234">Auditing</text><text class="dg-s" x="116" y="234">who called, how much and what was rejected</text>
+            <text class="dg-m dg-m--key" x="440" y="234">04</text><text class="dg-t" x="466" y="234">Alerts</text><text class="dg-s" x="522" y="234">abnormal volume and cost</text>
+          </svg>
+        </div>
+        <figcaption id="bi2-cap-en"><b>Fig. 2</b><span>Layered defences. Order matters: the rate limit comes before any expensive work.</span></figcaption>
+      </figure>
+
+      <dl class="cdri cdri--tight">
+        <div><dt>01 · Token bucket</dt>
+          <dd>Each client has a bucket of tokens that refills at a fixed rate. Each request spends a token; empty bucket, request rejected. The bucket allows short bursts (up to its capacity) and caps sustained volume (the refill rate). It is what stops a single client from consuming the whole API.</dd></div>
+        <div><dt>02 · 409 Conflict</dt>
+          <dd>Requests that conflict with work still in progress get <code>409 Conflict</code> instead of being processed again. It goes straight at the effect of the locks: repeating a request no longer multiplies the work.</dd></div>
+        <div><dt>03 · Auditing</dt>
+          <dd>Every call is recorded with who called and what happened, rejections included. At the next spike, "where is this coming from?" has an answer within minutes.</dd></div>
+        <div><dt>04 · Alerts</dt>
+          <dd>Abnormal volume and cost trigger an alert. The goal is for the next problem to show up as an alarm, not on the monthly bill.</dd></div>
+      </dl>
+
+      <h2 id="how-token-bucket">How a token bucket works</h2>
+      <p>The idea fits in a few lines. The production version has to keep state shared across the API's replicas, but the logic is this:</p>
+      <figure class="listing">
+        <pre><code><span class="tok-c"># illustrative example</span>
+<span class="tok-k">class</span> TokenBucket:
+    <span class="tok-k">def</span> __init__(self, capacity, refill_per_second):
+        self.capacity = capacity          <span class="tok-c"># maximum burst</span>
+        self.rate = refill_per_second     <span class="tok-c"># sustained rate</span>
+        self.tokens = capacity
+        self.updated = now()
+
+    <span class="tok-k">def</span> allow(self):
+        elapsed = now() - self.updated
+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+        self.updated = now()
+        <span class="tok-k">if</span> self.tokens &gt;= 1:
+            self.tokens -= 1
+            <span class="tok-k">return True</span>
+        <span class="tok-k">return False</span>                      <span class="tok-c"># reject: 429 Too Many Requests</span></code></pre>
+        <figcaption>Capacity controls the burst; the refill rate controls volume over time. One bucket per client.</figcaption>
+      </figure>
+      <p>A distinction worth keeping: <strong>429</strong> says "you are asking too fast, try later"; <strong>409</strong> says "this request conflicts with the resource's current state". The first protects the API's capacity; the second protects the logic of the work.</p>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>+3,000%</strong><span>was the cost increase during the incident: the measure of what happens when an API has no way to say no.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Compute</dt><dd>The defences <strong>cut compute usage</strong>: excess is rejected before it becomes processing.</dd></div>
+        <div><dt>Cost</dt><dd><strong>Money saved</strong>: the volume behind the cost spike is no longer processed.</dd></div>
+        <div><dt>Operations</dt><dd>With <strong>auditing and alerts</strong>, an abnormal spike is detected and traced, not discovered afterwards.</dd></div>
+      </dl>
+
+      <h2 id="lessons">What I would take to any API</h2>
+      <ol>
+        <li><strong>Rate limiting is not an optimisation, it is a requirement.</strong> Every production API needs to be able to say no.</li>
+        <li><strong>Reject early.</strong> The limit must come before any expensive work, or rejecting costs almost as much as accepting.</li>
+        <li><strong>Keep 429 and 409 apart.</strong> Too much volume and a state conflict are different problems and deserve different answers.</li>
+        <li><strong>Alert on cost, not only on errors.</strong> In the cloud, abnormal cost is as important a symptom as latency.</li>
+        <li><strong>Write the postmortem without blame.</strong> The useful question is not who sent too much, but why the system allowed it.</li>
+      </ol>
+      <p>Rate limiting and idempotency are also in my public reference implementation, <a href="https://github.com/Renato425636/data-access-api">data-access-api</a>, written from scratch with synthetic data.</p>
+
+      <div class="post-end">
+        <p>Have you seen a spike like this take an API down? I would like to know which defence made the biggest difference for you. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/data-access-api">data-access-api</a><a href="/blog/acesso-por-api/">Data access through an API</a><a href="/blog/">← All articles</a></p>
+      </div>
+
+    </article>
+  </div>
+</main>
+
+<footer class="note note--close" id="contact" aria-labelledby="contact-h">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <div class="close">
+    <p class="serial serial--tl" aria-hidden="true">RP 425636 · SP</p>
+    <h2 id="contact-h"><span lang="en">Let's talk</span><span lang="pt-BR">Vamos conversar</span></h2>
+    <p class="close__lede"><span lang="en">Questions about an article, or a role you think fits? Email is the fastest way to reach me.</span><span lang="pt-BR">Dúvida sobre um artigo, ou uma vaga que combina comigo? E-mail é o jeito mais rápido de falar comigo.</span></p>
+    <a class="close__mail" href="mailto:renatoassisparente@gmail.com">renatoassisparente@gmail.com</a>
+    <div class="colophon">
+      <p>© 2026 Renato Assis Schiavon Parente</p>
+      <p><a href="/">Portfolio</a> · <a href="/blog/">Blog</a> · <a href="https://github.com/Renato425636">GitHub</a> · <a href="https://linkedin.com/in/renato-assis-schiavon-parente" rel="me">LinkedIn</a></p>
+    </div>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-seal" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="16" cy="16" r="14.5"/><circle cx="16" cy="16" r="11"/><path d="M16 5.5c3 3.2 3 7.3 0 10.5-3-3.2-3-7.3 0-10.5zM16 26.5c3-3.2 3-7.3 0-10.5-3 3.2-3 7.3 0 10.5zM5.5 16c3.2-3 7.3-3 10.5 0-3.2 3-7.3 3-10.5 0zM26.5 16c-3.2-3-7.3-3-10.5 0 3.2 3 7.3 3 10.5 0z"/></g></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></g></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.8 1.2-1.8 2.5v4.8h-4z"/></symbol>
+</svg>
+<script src="/main.js" defer></script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.toc a');
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  var map = {};
+  links.forEach(function (l) { map[l.getAttribute('href').slice(1)] = l; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        var l = map[e.target.id]; if (l) l.classList.add('is-active');
+      }
+    });
+  }, { rootMargin: '0px 0px -70% 0px' });
+  Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+})();
+</script>
+</body>
+</html>
