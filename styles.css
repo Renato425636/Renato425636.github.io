@@ -370,6 +370,9 @@ strong { font-weight: 650; }
 .reg__name { color: var(--ink-2); }
 .status { font: 500 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); display: inline-flex; align-items: center; gap: var(--space-2); }
 .status::before { content: ""; width: 0.6rem; height: 0.6rem; border: 1px dashed currentColor; border-radius: 50%; }
+.reg.is-early .reg__seal { width: 6rem; justify-self: center; }
+.status--live { color: var(--serial); }
+.status--live::before { border-style: solid; }
 .more { margin-top: var(--space-6); }
 .more a { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; min-height: 2.75rem; }
 .more svg { width: 1em; height: 1em; color: var(--serial); }
@@ -449,7 +452,7 @@ strong { font-weight: 650; }
   .cdri > div, .cdri--tight > div { grid-template-columns: 1fr; gap: var(--space-1); }
   .reg, .reg.is-pending { grid-template-columns: 3rem minmax(0, 1fr); gap: var(--space-4); }
   .reg__seal { width: 4.5rem; grid-column: 2; grid-row: 1; }
-  .reg.is-pending .reg__seal { width: 3rem; justify-self: start; }
+  .reg.is-pending .reg__seal, .reg.is-early .reg__seal { width: 3rem; justify-self: start; }
   .reg__no { grid-column: 1; grid-row: 1; }
   .reg__body { grid-column: 1 / -1; }
   .docs { grid-template-columns: 1fr; }
