@@ -1,0 +1,149 @@
+      <p class="lead">Granting access to data looks like an operational detail until it becomes a queue. On the data platform I work on, provisioning access took about 20 minutes per request. It now takes about 10 seconds, a ~99% reduction. This article covers what changed and, above all, which design concepts keep that change in place.</p>
+
+      <p class="aside-note">This text is anonymized: it does not describe internal systems, service names or customer data. The figures come from my CV. The code examples are illustrative.</p>
+
+      <h2 id="problem">The problem: access on the critical path</h2>
+      <p>Data access sits on the critical path of almost everything on a platform: a new team starting an analysis, a service that needs to read a table, a project that changes owner. When every grant costs about 20 minutes, three things happen at once:</p>
+      <ul>
+        <li><strong>waiting time becomes a cost</strong> for whoever asks, multiplied by every request;</li>
+        <li><strong>every service that needs to grant or check access</strong> tends to solve it its own way, with rules that drift apart;</li>
+        <li><strong>governance gets hard to prove</strong>, because the rules are scattered.</li>
+      </ul>
+
+      <figure class="diagram" aria-labelledby="fig1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 790 250" role="img" aria-labelledby="fig1-title-en">
+            <title id="fig1-title-en">Before, an access request took about 20 minutes to be provisioned. After, an API call goes through the authorization layer and access is applied in about 10 seconds.</title>
+            <defs>
+              <marker id="ah1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ah1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="18">BEFORE</text>
+            <rect class="dg-box--soft" x="0" y="34" width="150" height="56" rx="2"/>
+            <text class="dg-t" x="14" y="58">Request</text><text class="dg-s" x="14" y="76">someone needs access</text>
+            <path class="dg-line dg-line--dash" d="M150 62 H226" marker-end="url(#ah1e)"/>
+            <rect class="dg-box--soft" x="230" y="34" width="190" height="56" rx="2"/>
+            <text class="dg-t" x="244" y="58">Provisioning</text><text class="dg-s" x="244" y="76">outside the requester's flow</text>
+            <path class="dg-line dg-line--dash" d="M420 62 H496" marker-end="url(#ah1e)"/>
+            <rect class="dg-box--soft" x="500" y="34" width="120" height="56" rx="2"/>
+            <text class="dg-t" x="514" y="58">Access</text><text class="dg-s" x="514" y="76">granted</text>
+            <text class="dg-big" x="640" y="74" style="fill: var(--ink-2)">~20 min</text>
+
+            <path class="dg-engrave" d="M0 128 C 120 118, 240 138, 380 128 S 640 118, 760 128"/>
+            <path class="dg-engrave" d="M0 132 C 120 122, 240 142, 380 132 S 640 122, 760 132"/>
+
+            <text class="dg-m dg-m--key" x="0" y="168">AFTER</text>
+            <rect class="dg-box" x="0" y="184" width="150" height="56" rx="2"/>
+            <text class="dg-t" x="14" y="208">API call</text><text class="dg-s" x="14" y="226">person or service</text>
+            <path class="dg-line dg-line--key" d="M150 212 H226" marker-end="url(#ah1ek)"/>
+            <rect class="dg-box--key" x="230" y="184" width="190" height="56" rx="2"/>
+            <text class="dg-t" x="244" y="208">Authorization layer</text><text class="dg-s" x="244" y="226">rules in one place</text>
+            <path class="dg-line dg-line--key" d="M420 212 H496" marker-end="url(#ah1ek)"/>
+            <rect class="dg-box" x="500" y="184" width="120" height="56" rx="2"/>
+            <text class="dg-t" x="514" y="208">IAM applied</text><text class="dg-s" x="514" y="226">on the platform</text>
+            <text class="dg-big" x="640" y="224">~10 s</text>
+          </svg>
+        </div>
+        <figcaption id="fig1-cap-en"><b>Fig. 1</b><span>The same outcome (access granted), with provisioning moving from a separate step to a call.</span></figcaption>
+      </figure>
+
+      <h2 id="decision">The decision: access as an API product</h2>
+      <p>The answer was to treat access as a product with a contract: a <strong>stateless, multi-tenant GraphQL API layer</strong> that receives the request, decides based on rules and applies the permission on the platform. The central piece is not the API itself but the <strong>authorization layer</strong> behind it, which is now reused by several internal microservices. Instead of each service implementing its own access logic, they all call the same component.</p>
+
+      <figure class="diagram" aria-labelledby="fig2-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 760 330" role="img" aria-labelledby="fig2-title-en">
+            <title id="fig2-title-en">Architecture: consumers call a GraphQL API with several stateless replicas; all of them use the same authorization layer, which applies permissions in the data platform's IAM, keeping tenants isolated.</title>
+            <defs>
+              <marker id="ah2e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ah2ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">CONSUMERS</text>
+            <rect class="dg-box" x="0" y="30" width="160" height="50" rx="2"/><text class="dg-t" x="14" y="52">Internal tool</text><text class="dg-s" x="14" y="69">a person's request</text>
+            <rect class="dg-box" x="0" y="96" width="160" height="50" rx="2"/><text class="dg-t" x="14" y="118">Microservice A</text><text class="dg-s" x="14" y="135">grants access</text>
+            <rect class="dg-box" x="0" y="162" width="160" height="50" rx="2"/><text class="dg-t" x="14" y="184">Microservice B</text><text class="dg-s" x="14" y="201">checks permission</text>
+
+            <rect class="dg-zone" x="214" y="22" width="190" height="200" rx="2"/>
+            <text class="dg-m" x="224" y="42">GRAPHQL API · STATELESS</text>
+            <rect class="dg-box--soft" x="230" y="56" width="158" height="40" rx="2"/><text class="dg-s" x="244" y="81">replica 1</text>
+            <rect class="dg-box--soft" x="230" y="106" width="158" height="40" rx="2"/><text class="dg-s" x="244" y="131">replica 2</text>
+            <rect class="dg-box--soft" x="230" y="156" width="158" height="40" rx="2"/><text class="dg-s" x="244" y="181">replica n</text>
+            <path class="dg-line" d="M160 55 L226 76" marker-end="url(#ah2e)"/>
+            <path class="dg-line" d="M160 121 L226 126" marker-end="url(#ah2e)"/>
+            <path class="dg-line" d="M160 187 L226 176" marker-end="url(#ah2e)"/>
+
+            <rect class="dg-box--key" x="460" y="86" width="150" height="80" rx="2"/>
+            <text class="dg-t" x="474" y="112">Authorization</text><text class="dg-t" x="474" y="130">layer</text><text class="dg-m dg-m--key" x="474" y="152">REUSED</text>
+            <path class="dg-line dg-line--key" d="M388 126 H456" marker-end="url(#ah2ek)"/>
+
+            <rect class="dg-zone" x="648" y="22" width="112" height="200" rx="2"/>
+            <text class="dg-m" x="658" y="42">PLATFORM</text>
+            <rect class="dg-box" x="660" y="56" width="90" height="62" rx="2"/><text class="dg-t" x="672" y="80">Tenant A</text><text class="dg-s" x="672" y="98">datasets</text>
+            <rect class="dg-box" x="660" y="134" width="90" height="62" rx="2"/><text class="dg-t" x="672" y="158">Tenant B</text><text class="dg-s" x="672" y="176">datasets</text>
+            <path class="dg-line dg-line--key" d="M610 112 L656 88" marker-end="url(#ah2ek)"/>
+            <path class="dg-line dg-line--key" d="M610 140 L656 164" marker-end="url(#ah2ek)"/>
+
+            <path class="dg-engrave" d="M0 260 C 190 250, 380 270, 570 260 S 700 252, 760 258"/>
+            <text class="dg-m" x="0" y="292">STATELESS REPLICAS</text>
+            <text class="dg-m" x="300" y="292">RULES IN ONE PLACE</text>
+            <text class="dg-m" x="600" y="292">ISOLATED TENANTS</text>
+            <text class="dg-s" x="0" y="316">any replica serves any request</text>
+            <text class="dg-s" x="300" y="316">change a rule, it changes for all</text>
+            <text class="dg-s" x="600" y="316">one team can't see another</text>
+          </svg>
+        </div>
+        <figcaption id="fig2-cap-en"><b>Fig. 2</b><span>Simplified view. Consumers never talk to IAM directly: they all go through the same authorization layer.</span></figcaption>
+      </figure>
+
+      <h2 id="concepts">The concepts behind the design</h2>
+      <p>Each of these concepts addresses one of the three problems above. They apply to any access API, not just the platform where I work.</p>
+
+      <dl class="cdri cdri--tight">
+        <div><dt>Stateless</dt>
+          <dd>No replica keeps a session. The state that matters (who has access to what) lives on the platform, not in the process. As a result, any replica serves any request, the service scales horizontally, and a replica that goes down takes nothing with it.</dd></div>
+        <div><dt>Multi-tenant</dt>
+          <dd>A single deployment serves several teams, isolated from each other. Without it, each team asks for its own instance and the rules drift apart again. The care point is making sure one tenant can never grant access to another tenant's data.</dd></div>
+        <div><dt>Authorization as a component</dt>
+          <dd>The "allowed or not" decision lives in a separate component that everyone calls. That is what lets several microservices reuse the same rule, and lets governance be proven by looking in one place.</dd></div>
+        <div><dt>GraphQL contract</dt>
+          <dd>A typed schema that serves several consumers, each asking only for the fields it needs. The schema also documents the API: consumers know exactly what they can ask for.</dd></div>
+      </dl>
+
+      <figure class="listing">
+        <pre><code><span class="tok-c"># illustrative example, not the real schema</span>
+<span class="tok-k">mutation</span> GrantAccess {
+  grantAccess(input: {
+    principal: <span class="tok-k">"group:analytics@example.com"</span>
+    dataset:   <span class="tok-k">"customer_curated"</span>
+    role:      READER
+    justification: <span class="tok-k">"Monthly churn analysis"</span>
+  }) {
+    grant { id status expiresAt }
+    errors { code message }
+  }
+}</code></pre>
+        <figcaption>A grant becomes a call with a contract: who, what, which role and why. The response says the status and when access expires.</figcaption>
+      </figure>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>~99%</strong><span>less provisioning time per request: from about 20 minutes to about 10 seconds.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Reuse</dt><dd>The authorization layer is used by <strong>several internal microservices</strong> instead of each having its own.</dd></div>
+        <div><dt>Architecture</dt><dd><strong>Stateless and multi-tenant</strong>: one deployment for many teams, scaling by adding replicas.</dd></div>
+        <div><dt>Governance</dt><dd>Access rules live <strong>in one place</strong>, which makes them easier to change and to audit.</dd></div>
+      </dl>
+
+      <h2 id="principles">What I would take to any access API</h2>
+      <p>Beyond the concepts above, four practices I consider mandatory in an API that grants access. They are implemented in my public reference implementation, <a href="https://github.com/Renato425636/data-access-api">data-access-api</a>, written from scratch with synthetic data.</p>
+      <ol>
+        <li><strong>Idempotent creation.</strong> An idempotency key means a retry after a timeout never creates a second grant.</li>
+        <li><strong>Expiry by default.</strong> Every grant is born with an end date. Renewing is a decision; forgetting is not.</li>
+        <li><strong>Mandatory justification.</strong> Each grant records why it exists, which answers the audit question before anyone asks it.</li>
+        <li><strong>Groups, not people.</strong> Granting to groups and service accounts makes access follow the role, not the person who once held it.</li>
+      </ol>
+      <p>None of these practices is sophisticated. The gain comes from putting them in a single component everyone uses, instead of hoping every service remembers all of them.</p>
+
+      <div class="post-end">
+        <p>If you work on a data platform and have seen access become a bottleneck, I would like to hear how you solved it. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/data-access-api">data-access-api</a><a href="https://github.com/Renato425636/data-access-api/blob/main/docs/api-design-guide.md">api-design-guide.md</a><a href="/blog/">← All articles</a></p>
+      </div>

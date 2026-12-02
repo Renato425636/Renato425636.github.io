@@ -100,56 +100,76 @@ def page(*, path: str, title_en: str, title_pt: str, desc_en: str, desc_pt: str,
 
 
 # ---------------------------------------------------------------- articles
+# Every article exists in Portuguese and English: scripts/blog-src/<slug>.pt.html and .en.html.
+# Both are rendered on the same page and the site's EN/PT toggle shows one of them.
 ARTICLES = [
     {
         "slug": "acesso-por-api",
-        "title": "De 20 minutos para 10 segundos: acesso a dados por API",
-        "lede": "Como uma camada de APIs stateless e multi-tenant tirou o provisionamento de acesso do caminho crítico, e quais conceitos de design sustentam essa decisão.",
+        "title": {"pt": "De 20 minutos para 10 segundos: acesso a dados por API",
+                  "en": "From 20 minutes to 10 seconds: data access through an API"},
+        "lede": {"pt": "Como uma camada de APIs stateless e multi-tenant tirou o provisionamento de acesso do caminho crítico, e quais conceitos de design sustentam essa decisão.",
+                 "en": "How a stateless, multi-tenant API layer took access provisioning off the critical path, and which design concepts hold that decision up."},
         "date": "2026-12-02",
-        "date_label": "2 dez 2026",
-        "tags": ["APIs", "GraphQL", "Governança", "Arquitetura"],
+        "date_label": {"pt": "2 dez 2026", "en": "2 Dec 2026"},
+        "tags": {"pt": ["APIs", "GraphQL", "Governança", "Arquitetura"], "en": ["APIs", "GraphQL", "Governance", "Architecture"]},
     },
 ]
 
 QUEUE = [
-    ("Como tirar o PII das consultas analíticas sem travar o time", "Mascaramento, tokenização e um ID de cliente pseudonimizado em 45 projetos GCP."),
-    ("Compartilhar dados entre 15 times sem copiar tabelas", "Analytics Hub entre sandboxes e os guardrails que tornam isso seguro."),
-    ("Migrar pipelines legados para serverless", "O que fez o processamento ficar ~92% mais rápido, e o que eu faria de novo."),
-    ("Um catálogo de dados como contexto para agentes de IA", "Metadados, lineage e permissões como base para agentes que consultam dados."),
+    ({"pt": "Como tirar o PII das consultas analíticas sem travar o time", "en": "Removing PII from analytical queries without slowing teams down"},
+     {"pt": "Mascaramento, tokenização e um ID de cliente pseudonimizado em 45 projetos GCP.", "en": "Masking, tokenization and a pseudonymized customer ID across 45 GCP projects."}),
+    ({"pt": "Compartilhar dados entre 15 times sem copiar tabelas", "en": "Sharing data across 15 teams without copying tables"},
+     {"pt": "Analytics Hub entre sandboxes e os guardrails que tornam isso seguro.", "en": "Analytics Hub across sandboxes and the guardrails that make it safe."}),
+    ({"pt": "Migrar pipelines legados para serverless", "en": "Migrating legacy pipelines to serverless"},
+     {"pt": "O que fez o processamento ficar ~92% mais rápido, e o que eu faria de novo.", "en": "What made processing ~92% faster, and what I would do again."}),
+    ({"pt": "Um catálogo de dados como contexto para agentes de IA", "en": "A data catalog as context for AI agents"},
+     {"pt": "Metadados, lineage e permissões como base para agentes que consultam dados.", "en": "Metadata, lineage and permissions as the ground for agents that query data."}),
 ]
+
+LANGS = (("pt", "pt-BR"), ("en", "en"))
+
+
+def bi(d: dict, tag: str = "span", cls: str = "") -> str:
+    c = f' class="{cls}"' if cls else ""
+    return "".join(f'<{tag}{c} lang="{code}">{d[k]}</{tag}>' for k, code in (("en", "en"), ("pt", "pt-BR")))
 
 
 def words(html: str) -> int:
     return len(re.sub(r"<[^>]+>", " ", html).split())
 
 
-def build_article(a: dict, body: str) -> None:
-    minutes = max(1, round(words(body) / 210))
-    tags = " · ".join(a["tags"])
+def build_article(a: dict) -> None:
+    bodies = {k: (ROOT / "scripts" / "blog-src" / f"{a['slug']}.{k}.html").read_text(encoding="utf-8") for k, _ in LANGS}
+    mins = {k: max(1, round(words(v) / 210)) for k, v in bodies.items()}
+    a["minutes"] = mins
+    meta = {k: f'<time datetime="{a["date"]}">{a["date_label"][k]}</time></span><span><b>{mins[k]} min</b> {"de leitura" if k == "pt" else "read"}</span><span>{" · ".join(a["tags"][k])}' for k, _ in LANGS}
     hero = f"""  <div class="note__body">
     <div class="note__rosette" aria-hidden="true"><svg class="rosette" data-rosette="{a['slug']}" viewBox="-500 -500 1000 1000"></svg></div>
     <div class="note__text">
-      <p class="post-crumb"><a href="/blog/">Blog</a> / <span lang="en">Article in Portuguese</span><span lang="pt-BR">Artigo</span></p>
-      <h1 class="post-hero__title">{a['title']}</h1>
-      <p class="post-hero__lede">{a['lede']}</p>
-      <p class="post-meta"><span><time datetime="{a['date']}">{a['date_label']}</time></span><span><b>{minutes} min</b> <span lang="en">read</span><span lang="pt-BR">de leitura</span></span><span>{tags}</span></p>
+      <p class="post-crumb"><a href="/blog/">Blog</a> / <span lang="en">Article</span><span lang="pt-BR">Artigo</span></p>
+      <h1 class="post-hero__title">{bi(a['title'])}</h1>
+      <p class="post-hero__lede">{bi(a['lede'])}</p>
+      <p class="post-meta" lang="en"><span>{meta['en']}</span></p>
+      <p class="post-meta" lang="pt-BR"><span>{meta['pt']}</span></p>
     </div>
   </div>
 """
-    sections = re.findall(r'<h2 id="([^"]+)">([^<]+)</h2>', body)
-    toc = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in sections)
-    main = f"""  <div class="post">
-    <nav class="toc" aria-label="Neste artigo"><p>Neste artigo</p><ol>{toc}</ol></nav>
-    <article class="prose keep-lang" lang="pt-BR">
-{body}
+    blocks = []
+    for k, code in LANGS:
+        sections = re.findall(r'<h2 id="([^"]+)">([^<]+)</h2>', bodies[k])
+        toc = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in sections)
+        label = "Neste artigo" if k == "pt" else "In this article"
+        blocks.append(f"""  <div class="post" lang="{code}">
+    <nav class="toc" aria-label="{label}"><p>{label}</p><ol>{toc}</ol></nav>
+    <article class="prose">
+{bodies[k]}
     </article>
   </div>
-"""
+""")
     out = ROOT / "blog" / a["slug"] / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(path=f"/blog/{a['slug']}/", title_en=f"{a['title']} · Renato Parente", title_pt=f"{a['title']} · Renato Parente",
-                        desc_en=a["lede"], desc_pt=a["lede"], og_type="article", hero=hero, main=main, extra_js=TOC_JS), encoding="utf-8")
-    a["minutes"] = minutes
+    out.write_text(page(path=f"/blog/{a['slug']}/", title_en=f"{a['title']['en']} · Renato Parente", title_pt=f"{a['title']['pt']} · Renato Parente",
+                        desc_en=a["lede"]["en"], desc_pt=a["lede"]["pt"], og_type="article", hero=hero, main="".join(blocks), extra_js=TOC_JS), encoding="utf-8")
 
 
 TOC_JS = """<script>
@@ -175,13 +195,14 @@ TOC_JS = """<script>
 def build_index() -> None:
     rows = []
     for n, a in enumerate(ARTICLES, 1):
+        meta = "".join(f'<p class="post-row-meta" lang="{code}"><time datetime="{a["date"]}">{a["date_label"][k]}</time><span>{a["minutes"][k]} min</span><span>{" · ".join(a["tags"][k])}</span></p>' for k, code in LANGS)
         rows.append(f"""      <li class="reg">
         <p class="reg__no">Nº {n:02d}</p>
         <div class="reg__seal"><svg class="seal" data-seal="{a['slug']}" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
         <div class="reg__body">
-          <h3 class="post-title"><a href="/blog/{a['slug']}/">{a['title']}</a></h3>
-          <p class="reg__lede keep-lang" lang="pt-BR">{a['lede']}</p>
-          <p class="post-row-meta"><time datetime="{a['date']}">{a['date_label']}</time><span>{a['minutes']} min</span><span>{' · '.join(a['tags'])}</span></p>
+          <h3 class="post-title"><a href="/blog/{a['slug']}/">{bi(a['title'])}</a></h3>
+          <p class="reg__lede">{bi(a['lede'])}</p>
+          {meta}
         </div>
       </li>""")
     for k, (t, d) in enumerate(QUEUE, len(ARTICLES) + 1):
@@ -189,8 +210,8 @@ def build_index() -> None:
         <p class="reg__no">Nº {k:02d}</p>
         <div class="reg__seal"><svg class="seal" data-seal="queue-{k}" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
         <div class="reg__body">
-          <h3><span class="reg__name keep-lang" lang="pt-BR">{t}</span></h3>
-          <p class="reg__lede keep-lang" lang="pt-BR">{d}</p>
+          <h3><span class="reg__name">{bi(t)}</span></h3>
+          <p class="reg__lede">{bi(d)}</p>
           <p class="status"><span lang="en">In preparation</span><span lang="pt-BR">Em preparação</span></p>
         </div>
       </li>""")
@@ -199,7 +220,7 @@ def build_index() -> None:
     <div class="note__text">
       <h1 class="post-hero__title blog-hero__title"><span lang="en">Engineering notes</span><span lang="pt-BR">Notas de engenharia</span></h1>
       <p class="post-hero__lede"><span lang="en">Decisions from real data platforms, written up with the context, the design concepts behind them and the result. Anonymized, with no employer internals.</span><span lang="pt-BR">Decisões de plataformas de dados reais, escritas com o contexto, os conceitos de design por trás e o resultado. Anonimizadas, sem detalhes internos de empregador.</span></p>
-      <p class="post-meta"><span><span lang="en">Written in Portuguese</span><span lang="pt-BR">Em português</span></span><span>APIs · Arquitetura · Governança · Plataforma</span></p>
+      <p class="post-meta"><span lang="en">APIs · Architecture · Governance · Platform</span><span lang="pt-BR">APIs · Arquitetura · Governança · Plataforma</span></p>
     </div>
   </div>
 """
@@ -222,6 +243,6 @@ def build_index() -> None:
 
 if __name__ == "__main__":
     for a in ARTICLES:
-        build_article(a, (ROOT / "scripts" / "blog-src" / f"{a['slug']}.html").read_text(encoding="utf-8"))
+        build_article(a)
     build_index()
     print("built", [a["slug"] for a in ARTICLES])
