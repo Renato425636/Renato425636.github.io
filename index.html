@@ -1,1187 +1,469 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Renato Assis Schiavon Parente — Engenheiro de Dados & Plataforma</title>
-<meta name="description" content="Plataformas de dados seguras em GCP e AWS. Frameworks de segurança, serviços de acesso, modelagem analítica e orquestração em escala.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --paper:#F3F4F0;
-  --sheet:#FCFCFA;
-  --ink:#15191B;
-  --graphite:#6A716C;
-  --hair:#D4D7CF;
-  --pen-blue:#1F3FA8;
-  --pen-red:#B33A2B;
-  --pen-green:#2C6B4E;
-  --display:'Archivo',system-ui,sans-serif;
-  --body:'Source Serif 4',Georgia,serif;
-  --mono:'JetBrains Mono',ui-monospace,monospace;
-  --gut:clamp(20px,4vw,64px);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{
-  margin:0;background:var(--paper);color:var(--ink);
-  font-family:var(--body);font-size:17px;line-height:1.62;
-  -webkit-font-smoothing:antialiased;
-  background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);
-  background-size:32px 32px;background-position:-1px -1px;
-}
-body::before{content:"";position:fixed;inset:0;background:var(--paper);opacity:.86;pointer-events:none;z-index:0}
-main,header,footer{position:relative;z-index:1}
-h1,h2,h3,h4{font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--pen-blue);outline-offset:3px}
-
-/* ---------- rail ---------- */
-.rail{position:sticky;top:0;z-index:50;background:rgba(243,244,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink)}
-.rail-in{max-width:1240px;margin:0 auto;padding:10px var(--gut);display:flex;align-items:center;justify-content:space-between;gap:16px}
-.rail .mark{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
-.rail nav{display:flex;gap:2px;flex-wrap:wrap}
-.rail nav a{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--graphite);padding:5px 9px;border:1px solid transparent}
-.rail nav a:hover{color:var(--ink);border-color:var(--hair)}
-@media(max-width:720px){.rail nav{display:none}}
-
-/* ---------- layout ---------- */
-.wrap{max-width:1240px;margin:0 auto;padding:0 var(--gut)}
-section{padding:clamp(56px,8vw,104px) 0;border-bottom:1px solid var(--hair)}
-.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--graphite);display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.eyebrow::after{content:"";flex:1;height:1px;background:var(--hair)}
-.eyebrow b{color:var(--pen-blue);font-weight:700}
-h2.sec{font-size:clamp(28px,4.2vw,44px);max-width:20ch;margin-bottom:10px}
-.lede{color:var(--graphite);max-width:62ch;margin:0 0 40px}
-
-/* ---------- title block ---------- */
-.tb{border:1.5px solid var(--ink);background:var(--sheet);display:grid;grid-template-columns:repeat(4,1fr)}
-.tb div{padding:10px 14px;border-right:1px solid var(--hair)}
-.tb div:last-child{border-right:0}
-.tb dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--graphite);margin:0 0 3px}
-.tb dd{margin:0;font-family:var(--display);font-weight:600;font-size:13.5px;letter-spacing:-.01em}
-@media(max-width:760px){.tb{grid-template-columns:repeat(2,1fr)}.tb div{border-bottom:1px solid var(--hair)}}
-
-/* ---------- hero ---------- */
-.hero{padding-top:clamp(48px,7vw,80px)}
-.hero h1{font-size:clamp(34px,6.4vw,70px);max-width:16ch;margin-bottom:22px}
-.hero h1 em{font-style:normal;color:var(--pen-blue)}
-.hero p.sub{font-size:clamp(17px,1.6vw,20px);max-width:56ch;color:var(--graphite);margin:0 0 34px}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:44px}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.btn{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:12px 20px;border:1.5px solid var(--ink);background:var(--ink);color:var(--sheet);transition:background .18s,color .18s}
-.btn:hover{background:transparent;color:var(--ink)}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn.ghost:hover{background:var(--ink);color:var(--sheet)}
-
-/* ---------- facts ---------- */
-.facts{display:grid;grid-template-columns:repeat(6,1fr);border:1.5px solid var(--ink);background:var(--sheet)}
-.facts div{padding:16px 14px;border-right:1px solid var(--hair)}
-.facts div:last-child{border-right:0}
-.facts b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(19px,2.1vw,26px);letter-spacing:-.03em}
-.facts span{display:block;font-family:var(--mono);font-size:10px;line-height:1.45;letter-spacing:.04em;text-transform:uppercase;color:var(--graphite);margin-top:5px}
-@media(max-width:980px){.facts{grid-template-columns:repeat(3,1fr)}.facts div{border-bottom:1px solid var(--hair)}}
-@media(max-width:520px){.facts{grid-template-columns:repeat(2,1fr)}}
-
-/* ---------- experiência ---------- */
-.job{display:grid;grid-template-columns:210px 1fr;gap:clamp(16px,3vw,48px);padding:34px 0;border-top:1px solid var(--hair)}
-.job:first-of-type{border-top:1.5px solid var(--ink)}
-@media(max-width:820px){.job{grid-template-columns:1fr;gap:14px}}
-.job .meta{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--graphite);text-transform:uppercase;padding-top:6px}
-.job .meta b{display:block;color:var(--pen-blue);font-weight:700;margin-bottom:4px}
-.job h3{font-size:22px;margin-bottom:2px}
-.job .co{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--graphite);margin:0 0 16px}
-.job ul{margin:0;padding:0;list-style:none}
-.job li{position:relative;padding-left:22px;margin-bottom:11px;max-width:78ch}
-.job li::before{content:"";position:absolute;left:0;top:.72em;width:11px;height:1.5px;background:var(--pen-blue)}
-.job sup{font-family:var(--mono);font-size:9.5px;color:var(--pen-blue);font-weight:700}
-.fn{margin-top:16px;padding-top:12px;border-top:1px dashed var(--hair);font-family:var(--mono);font-size:11px;line-height:1.85;color:var(--graphite)}
-.fn s{text-decoration:none;color:var(--pen-blue);font-weight:700}
-
-/* ---------- blueprints ---------- */
-.sheet{border:1.5px solid var(--ink);background:var(--sheet);margin-bottom:clamp(28px,4vw,44px)}
-.sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 20px;border-bottom:1px solid var(--ink);flex-wrap:wrap}
-.sheet-head h3{font-size:clamp(19px,2.4vw,26px);max-width:30ch}
-.sheet-head .id{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--graphite);white-space:nowrap}
-.sheet-head .id b{color:var(--pen-blue)}
-.canvas{padding:clamp(14px,2.4vw,26px);border-bottom:1px solid var(--hair);background:
-  linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);
-  background-size:16px 16px;background-color:var(--sheet)}
-.canvas>svg{background:rgba(252,252,250,.72)}
-.notes{display:grid;grid-template-columns:1.25fr 1fr;gap:0}
-@media(max-width:860px){.notes{grid-template-columns:1fr}}
-.notes>div{padding:20px clamp(16px,2.4vw,24px)}
-.notes>div:first-child{border-right:1px solid var(--hair)}
-@media(max-width:860px){.notes>div:first-child{border-right:0;border-bottom:1px solid var(--hair)}}
-.note-h{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--graphite);margin:0 0 8px}
-.note-h.risk{color:var(--pen-red)}
-.notes p{margin:0 0 18px;max-width:64ch}
-.notes p:last-child{margin-bottom:0}
-.dec{margin:0;padding:0;list-style:none;font-size:15.5px}
-.dec li{position:relative;padding-left:20px;margin-bottom:10px}
-.dec li::before{content:"→";position:absolute;left:0;font-family:var(--mono);font-size:12px;color:var(--pen-blue);top:.15em}
-.dec li:last-child{margin-bottom:0}
-.stack-line{padding:12px clamp(16px,2.4vw,24px);border-top:1px solid var(--hair);font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--graphite)}
-.stack-line b{color:var(--ink);font-weight:500}
-
-/* ---------- diagramas ---------- */
-.dg{width:100%;height:auto;display:block}
-.dg text{font-family:var(--mono);fill:var(--ink);font-size:11.5px;font-weight:500}
-.dg .t-sm{font-size:9.5px;fill:var(--graphite);font-weight:400}
-.dg .t-num{font-size:9.5px;fill:var(--pen-blue);font-weight:700;letter-spacing:.1em}
-.dg .t-red{fill:var(--pen-red);font-size:9.5px;font-weight:700;letter-spacing:.12em}
-.dg .t-grn{fill:var(--pen-green);font-size:9.5px;font-weight:700;letter-spacing:.12em}
-.dg .bx{fill:#fff;stroke:var(--ink);stroke-width:1.3}
-.dg .bx-b{fill:rgba(31,63,168,.07);stroke:var(--pen-blue);stroke-width:1.5}
-.dg .bx-g{fill:rgba(44,107,78,.07);stroke:var(--pen-green);stroke-width:1.3}
-.dg .bx-mut{fill:rgba(106,113,108,.09);stroke:var(--graphite);stroke-width:1.1;stroke-dasharray:3 3}
-.dg .zone{fill:rgba(179,58,43,.035);stroke:var(--pen-red);stroke-width:1.2;stroke-dasharray:6 4}
-.dg .ln{stroke:var(--ink);stroke-width:1.2;fill:none;marker-end:url(#ar)}
-.dg .ln-b{stroke:var(--pen-blue);stroke-width:1.5;fill:none;marker-end:url(#arb)}
-.dg .ln-d{stroke:var(--graphite);stroke-width:1.1;fill:none;stroke-dasharray:4 4;marker-end:url(#arg)}
-.legend{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--graphite);padding:0 clamp(16px,2.4vw,26px) 16px}
-.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:7px;vertical-align:middle;font-style:normal}
-.legend .b{border-color:var(--pen-blue)}.legend .k{border-color:var(--ink)}.legend .r{border-color:var(--pen-red);border-top-style:dashed}
-
-/* ---------- badge de estudo ---------- */
-.badge-study{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--pen-green);border:1px solid rgba(44,107,78,.35);padding:2px 8px;margin-bottom:10px}
-
-/* ---------- links de projeto ---------- */
-.proj-links{padding:12px clamp(16px,2.4vw,24px);border-top:1px solid var(--hair);font-family:var(--mono);font-size:11px;letter-spacing:.04em;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
-.proj-links a{color:var(--pen-blue);text-decoration:none;border-bottom:1px solid rgba(31,63,168,.3);transition:border-color .18s}
-.proj-links a:hover{border-color:var(--pen-blue)}
-.proj-links a.doc{color:var(--pen-green);border-color:rgba(44,107,78,.3)}
-.proj-links a.doc:hover{border-color:var(--pen-green)}
-
-/* ---------- links internos de card ---------- */
-.card-links{margin-top:auto;padding-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px}
-.card-links a{color:var(--pen-blue);text-decoration:none;border-bottom:1px solid rgba(31,63,168,.3)}
-.card-links a.doc{color:var(--pen-green);border-color:rgba(44,107,78,.3)}
-
-/* traço do hero */
-.draw path,.draw rect,.draw line{stroke-dasharray:1400;stroke-dashoffset:1400;animation:plot 1.5s cubic-bezier(.6,0,.2,1) forwards}
-.draw text{opacity:0;animation:ink .5s ease forwards .75s}
-.draw .d2{animation-delay:.2s}.draw .d3{animation-delay:.4s}.draw .d4{animation-delay:.6s}
-@keyframes plot{to{stroke-dashoffset:0}}
-@keyframes ink{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.draw path,.draw rect,.draw line{stroke-dashoffset:0}.draw text{opacity:1}}
-
-/* ---------- stack ---------- */
-.layers{border:1.5px solid var(--ink);background:var(--sheet)}
-.layer{display:grid;grid-template-columns:200px 1fr;border-top:1px solid var(--hair)}
-.layer:first-child{border-top:0}
-@media(max-width:700px){.layer{grid-template-columns:1fr}}
-.layer .lb{padding:16px 20px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pen-blue);font-weight:700;border-right:1px solid var(--hair);background:rgba(31,63,168,.03)}
-@media(max-width:700px){.layer .lb{border-right:0;border-bottom:1px solid var(--hair)}}
-.layer .lv{padding:16px 20px;font-family:var(--mono);font-size:12.5px;line-height:2;color:var(--ink)}
-.layer .lv span{color:var(--graphite)}
-
-/* ---------- cards ---------- */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0;border:1.5px solid var(--ink);background:var(--sheet)}
-.card{padding:22px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);text-decoration:none;display:flex;flex-direction:column;transition:background .18s}
-.card:hover{background:rgba(31,63,168,.04)}
-.card h4{font-size:17px;margin-bottom:8px}
-.card p{margin:0 0 16px;font-size:15px;color:var(--graphite);flex:1}
-.card .tg{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--pen-blue)}
-
-/* ---------- credenciais ---------- */
-.creds{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--ink);background:var(--sheet)}
-@media(max-width:760px){.creds{grid-template-columns:1fr}}
-.creds>div{padding:24px}
-.creds>div:first-child{border-right:1px solid var(--hair)}
-@media(max-width:760px){.creds>div:first-child{border-right:0;border-bottom:1px solid var(--hair)}}
-.creds ul{margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:12.5px;line-height:1.5}
-.creds li{padding:9px 0;border-top:1px dashed var(--hair);display:flex;justify-content:space-between;gap:14px}
-.creds li:first-child{border-top:0}
-.creds li span{color:var(--graphite);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding-top:2px}
-
-/* ---------- footer ---------- */
-footer{padding:clamp(48px,7vw,80px) 0 40px}
-footer h2{font-size:clamp(26px,4vw,40px);max-width:18ch;margin-bottom:24px}
-.contact{display:flex;flex-wrap:wrap;gap:0;border:1.5px solid var(--ink);background:var(--sheet)}
-.contact a{flex:1 1 200px;padding:18px 20px;border-right:1px solid var(--hair);text-decoration:none;font-family:var(--mono);font-size:12.5px;transition:background .18s}
-.contact a:last-child{border-right:0}
-.contact a:hover{background:var(--ink);color:var(--sheet)}
-.contact a b{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--graphite);margin-bottom:5px;font-weight:400}
-.contact a:hover b{color:var(--hair)}
-.colophon{margin-top:32px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--graphite);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-</style>
+<title>Renato Parente · Senior Data Engineer</title>
+<meta name="description" content="Senior Data Engineer in São Paulo. Governed data platforms on GCP and AWS: PII masking and tokenization, access APIs, streaming ingestion, dbt, and metadata catalogs for AI agents.">
+<meta name="author" content="Renato Assis Schiavon Parente">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f3a40">
+<meta property="og:title" content="Renato Parente · Senior Data Engineer">
+<meta property="og:description" content="Governed data platforms on GCP and AWS, with public reference implementations.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://renato425636.github.io/">
+<link rel="canonical" href="https://renato425636.github.io/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo-wdth-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('lang') === 'pt') document.documentElement.setAttribute('lang', 'pt-BR');
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="pt-BR">Pular para o conteúdo</span></a>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#15191B" stroke-width="1.4"/></marker>
-<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#1F3FA8" stroke-width="1.6"/></marker>
-<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="#6A716C" stroke-width="1.3"/></marker>
-</defs></svg>
+<header class="note" id="top">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
 
-<header class="rail">
-  <div class="rail-in">
-    <span class="mark">R. Parente — Data &amp; Platform Eng.</span>
-    <nav>
-      <a href="#experiencia">Experiência</a>
-      <a href="#blueprints">Blueprints</a>
-      <a href="#stack">Stack</a>
-      <a href="#projetos-pro">Proj. Profissionais</a>
-      <a href="#projetos-pessoais">Estudos</a>
-      <a href="#credenciais">Credenciais</a>
-      <a href="#contato">Contato</a>
-    </nav>
+  <nav class="bar" aria-label="Primary">
+    <a class="bar__mark" href="#top" aria-label="Renato Parente, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-seal"/></svg>
+      <span>RP</span>
+    </a>
+    <ul class="bar__links">
+      <li><a href="#work"><span lang="en">Work</span><span lang="pt-BR">Trabalho</span></a></li>
+      <li><a href="#code"><span lang="en">Code</span><span lang="pt-BR">Código</span></a></li>
+      <li><a href="#design-docs">Design docs</a></li>
+      <li><a href="#career"><span lang="en">Career</span><span lang="pt-BR">Carreira</span></a></li>
+      <li><a href="#contact"><span lang="en">Contact</span><span lang="pt-BR">Contato</span></a></li>
+    </ul>
+    <div class="bar__tools">
+      <div class="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-set-lang="pt" aria-pressed="false">PT</button>
+      </div>
+      <button type="button" class="theme" data-toggle-theme>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__sun"><use href="#i-sun"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__moon"><use href="#i-moon"/></svg>
+        <span class="sr"><span lang="en">Switch colour theme</span><span lang="pt-BR">Trocar o tema de cores</span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="note__body">
+    <p class="serial serial--tl" aria-hidden="true">RP 425636 · SP</p>
+
+    <div class="note__rosette" aria-hidden="true">
+      <svg class="rosette" data-rosette="renato-assis-schiavon-parente" viewBox="-500 -500 1000 1000"></svg>
+      <p class="pin"><span class="pin__line"></span><span lang="en">Seal drawn from a hash of my name. Same input, same seal.</span><span lang="pt-BR">Selo gerado de um hash do meu nome. Mesma entrada, mesmo selo.</span></p>
+    </div>
+
+    <div class="note__text">
+      <h1 class="name">Renato <span>Parente</span></h1>
+      <p class="role"><span lang="en">Senior Data Engineer · São Paulo</span><span lang="pt-BR">Data Engineer Sênior · São Paulo</span></p>
+      <p class="thesis">
+        <span lang="en">I build data platforms that are governed by default: personal data masked and tokenized, access granted through APIs, and a metadata catalog that people and AI agents can query without crossing permissions.</span>
+        <span lang="pt-BR">Construo plataformas de dados governadas por padrão: dados pessoais mascarados e tokenizados, acesso concedido por API e um catálogo de metadados que pessoas e agentes de IA consultam sem ultrapassar permissões.</span>
+      </p>
+      <p class="facts">
+        <span lang="en">5+ years on GCP and AWS · Nio, Itaú Unibanco</span>
+        <span lang="pt-BR">5+ anos em GCP e AWS · Nio, Itaú Unibanco</span>
+      </p>
+      <div class="actions">
+        <a class="btn btn--primary" href="mailto:renatoassisparente@gmail.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg>
+          <span lang="en">Email me</span><span lang="pt-BR">Enviar e-mail</span>
+        </a>
+        <a class="btn" href="cv-renato-parente-en.pdf" lang="en" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>
+          Download CV <small>PDF</small>
+        </a>
+        <a class="btn" href="cv-renato-parente-pt.pdf" lang="pt-BR" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>
+          Baixar CV <small>PDF</small>
+        </a>
+        <a class="btn btn--quiet" href="https://github.com/Renato425636" rel="me">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <p class="serial serial--br" aria-hidden="true">RP 425636 · SP</p>
   </div>
+  <div class="microprint microprint--field" aria-hidden="true"></div>
 </header>
 
-<main>
+<main id="main">
 
-<!-- ============ HERO ============ -->
-<section class="hero" id="topo">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <p class="eyebrow"><b>00</b> Índice geral</p>
-        <h1>Plataformas de dados que outros times usam <em>sem precisar pedir acesso</em>.</h1>
-        <p class="sub">5+ anos construindo a camada entre o dado bruto e quem consome ele: frameworks de segurança, serviços de acesso, modelagem analítica e orquestração em escala — em GCP e AWS.</p>
-        <div class="actions">
-          <a class="btn" href="#blueprints">Ver as arquiteturas</a>
-          <a class="btn ghost" href="https://www.linkedin.com/in/renato-assis-schiavon-parente-a323011b3" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="btn ghost" href="https://github.com/Renato425636" target="_blank" rel="noopener">GitHub</a>
-        </div>
-      </div>
-
-      <div>
-        <svg class="dg draw" viewBox="0 0 480 300" role="img" aria-label="Diagrama das camadas em que atuo: ingestão, governança e segurança, modelagem e consumo">
-          <rect class="bx" x="14" y="24" width="452" height="44" rx="1"/>
-          <text x="28" y="43">Fontes</text><text class="t-sm" x="28" y="58">APIs · bancos transacionais · eventos · legado</text>
-
-          <line class="ln-b d2" x1="240" y1="68" x2="240" y2="90"/>
-          <rect class="bx-b d2" x="14" y="90" width="452" height="44" rx="1"/>
-          <text class="d2" x="28" y="109">Ingestão &amp; orquestração</text><text class="t-sm d2" x="28" y="124">contratos de fonte · agendamento · reprocessamento</text>
-
-          <line class="ln-b d3" x1="240" y1="134" x2="240" y2="156"/>
-          <rect class="bx-b d3" x="14" y="156" width="452" height="52" rx="1"/>
-          <text class="d3" x="28" y="176">Governança, segurança &amp; acesso</text><text class="t-sm d3" x="28" y="191">mascaramento de PII · identidade pseudonimizada · RBAC</text>
-          <text class="t-red d3" x="366" y="176">ZONA CONTROLADA</text>
-
-          <line class="ln-b d4" x1="240" y1="208" x2="240" y2="230"/>
-          <rect class="bx d4" x="14" y="230" width="220" height="44" rx="1"/>
-          <text class="d4" x="28" y="249">Modelagem</text><text class="t-sm d4" x="28" y="264">staging → marts, testes</text>
-          <rect class="bx d4" x="246" y="230" width="220" height="44" rx="1"/>
-          <text class="d4" x="260" y="249">Consumo</text><text class="t-sm d4" x="260" y="264">analytics · ciência de dados · BI</text>
-
-          <text class="t-num" x="14" y="16">CAMADAS EM QUE ATUO</text>
-        </svg>
-      </div>
+  <section class="sec" id="work" aria-labelledby="work-h">
+    <div class="sec__head">
+      <h2 id="work-h"><span lang="en">Work in production</span><span lang="pt-BR">Trabalho em produção</span></h2>
+      <p class="sec__lede">
+        <span lang="en">Five problems from the platforms I work on, each told as context, decision, the usual alternatives and the measured impact. Facts and figures come from my CV. The alternatives are the common options and why they don't fit the problem, not a record of internal meetings.</span>
+        <span lang="pt-BR">Cinco problemas das plataformas em que trabalho, cada um contado como contexto, decisão, as alternativas usuais e o impacto medido. Fatos e números vêm do meu CV. As alternativas são as opções comuns e por que não servem ao problema, não um registro de reuniões internas.</span>
+      </p>
     </div>
 
-    <dl class="tb">
-      <div><dt>Responsável</dt><dd>Renato Assis Schiavon Parente</dd></div>
-      <div><dt>Função atual</dt><dd>Engenheiro de Dados II · Nio</dd></div>
-      <div><dt>Nuvens</dt><dd>GCP &amp; AWS</dd></div>
-      <div><dt>Base</dt><dd>São Paulo, Brasil</dd></div>
+    <div class="cases">
+      <article class="case" aria-labelledby="c1">
+        <header class="case__head">
+          <h3 id="c1"><span lang="en">Data governance and security framework</span><span lang="pt-BR">Framework de governança e segurança de dados</span></h3>
+          <p class="meta">Nio · <span lang="en">Oct 2025 – present</span><span lang="pt-BR">out/2025 – presente</span></p>
+          <p class="figure"><strong>45</strong> <span lang="en">GCP projects</span><span lang="pt-BR">projetos GCP</span> · <strong lang="en">5,000+</strong><strong lang="pt-BR">5.000+</strong> <span lang="en">tables</span><span lang="pt-BR">tabelas</span></p>
+        </header>
+        <dl class="cdri">
+          <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+            <dd><span lang="en">Dozens of GCP projects and thousands of tables had no centralized control over personal data (PII).</span><span lang="pt-BR">Dezenas de projetos GCP e milhares de tabelas não tinham controle centralizado de dados pessoais (PII).</span></dd></div>
+          <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+            <dd><span lang="en">I designed and built, on my own, one end-to-end framework: PII masking, tokenization, granular IAM/RBAC and Cloud KMS encryption, exposed through in-house REST and GraphQL APIs.</span><span lang="pt-BR">Projetei e construí individualmente um framework end-to-end: PII masking, tokenização, IAM/RBAC granular e criptografia com Cloud KMS, exposto por APIs REST e GraphQL próprias.</span></dd></div>
+          <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+            <dd><span lang="en">Per-project policies configured by hand drift apart, which is the gap being closed. Masking only inside each pipeline relies on every new consumer remembering it. One API in front of the controls gives a single place to change and audit them.</span><span lang="pt-BR">Políticas configuradas à mão por projeto divergem, e essa é a lacuna a fechar. Mascarar só dentro de cada pipeline depende de cada novo consumidor lembrar. Uma API na frente dos controles dá um único lugar para mudar e auditar.</span></dd></div>
+          <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+            <dd><span lang="en">Adopted by <strong>45 GCP projects</strong> and <strong>5,000+ tables</strong> that previously had no centralized PII control; API responses around <strong>~200 ms</strong>. Risk mitigated: personal data is masked, tokenized and encrypted under one policy instead of none.</span><span lang="pt-BR">Adotado por <strong>45 projetos GCP</strong> e <strong>5.000+ tabelas</strong> que antes não tinham controle centralizado de PII; respostas da API em torno de <strong>~200 ms</strong>. Risco mitigado: dados pessoais mascarados, tokenizados e criptografados sob uma política, em vez de nenhuma.</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="case" aria-labelledby="c2">
+        <header class="case__head">
+          <h3 id="c2"><span lang="en">Self-service data access</span><span lang="pt-BR">Gestão de acesso self-service</span></h3>
+          <p class="meta">Nio · <span lang="en">Oct 2025 – present</span><span lang="pt-BR">out/2025 – presente</span></p>
+          <p class="figure"><strong>~99%</strong> <span lang="en">less time per grant</span><span lang="pt-BR">menos tempo por concessão</span></p>
+        </header>
+        <dl class="cdri">
+          <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+            <dd><span lang="en">Data access is requested all the time, and every grant was a wait for the person asking.</span><span lang="pt-BR">Acesso a dados é pedido o tempo todo, e cada concessão era uma espera para quem pedia.</span></dd></div>
+          <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+            <dd><span lang="en">A stateless, multi-tenant microservice exposed through an API, containerized with Docker and deployed through CI/CD, so other internal services can grant access programmatically.</span><span lang="pt-BR">Um microsserviço stateless e multi-tenant exposto via API, containerizado com Docker e publicado por CI/CD, para que outros serviços internos concedam acesso de forma programática.</span></dd></div>
+          <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+            <dd><span lang="en">A ticket queue with manual grants scales with headcount, not with requests. Per-team scripts duplicate the rules and leave no single place to audit them. A stateful service would need sessions and storage that a grant does not.</span><span lang="pt-BR">Uma fila de tickets com concessão manual escala com pessoas, não com pedidos. Scripts por time duplicam as regras e não deixam um único lugar para auditar. Um serviço stateful exigiria sessão e armazenamento de que uma concessão não precisa.</span></dd></div>
+          <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+            <dd><span lang="en"><strong>~99% less time</strong> to grant data access, per request. Reused by several internal microservices.</span><span lang="pt-BR">Redução de <strong>~99% no tempo</strong> de concessão de acesso a dados, por solicitação. Reutilizado por vários microsserviços internos.</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="case" aria-labelledby="c3">
+        <header class="case__head">
+          <h3 id="c3"><span lang="en">Secure data sharing between sandboxes</span><span lang="pt-BR">Compartilhamento seguro entre sandboxes</span></h3>
+          <p class="meta">Nio · <span lang="en">Oct 2025 – present</span><span lang="pt-BR">out/2025 – presente</span></p>
+          <p class="figure"><strong>15+</strong> <span lang="en">teams</span><span lang="pt-BR">times</span></p>
+        </header>
+        <dl class="cdri">
+          <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+            <dd><span lang="en">Teams working Data Mesh style need each other's data without giving up the governance on it.</span><span lang="pt-BR">Times no modelo Data Mesh precisam dos dados uns dos outros sem abrir mão da governança sobre eles.</span></dd></div>
+          <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+            <dd><span lang="en">A tunneling service between sandboxes built on BigQuery Analytics Hub, with governance guardrails, so sharing is self-service.</span><span lang="pt-BR">Um serviço de tunelamento entre sandboxes sobre o BigQuery Analytics Hub, com guardrails de governança, para que o compartilhamento seja self-service.</span></dd></div>
+          <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+            <dd><span lang="en">Copying tables between projects creates copies that drift and escape the source's controls. Direct cross-project grants bypass the guardrails and are hard to review later.</span><span lang="pt-BR">Copiar tabelas entre projetos cria cópias que divergem e escapam dos controles da origem. Grants diretos entre projetos contornam os guardrails e são difíceis de revisar depois.</span></dd></div>
+          <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+            <dd><span lang="en">Secure, self-service data sharing for <strong>15+ teams</strong>. Risk mitigated: shared data stays under the source's governance.</span><span lang="pt-BR">Compartilhamento seguro e self-service para <strong>15+ times</strong>. Risco mitigado: o dado compartilhado continua sob a governança da origem.</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="case" aria-labelledby="c4">
+        <header class="case__head">
+          <h3 id="c4"><span lang="en">Metadata catalog for AI agents</span><span lang="pt-BR">Catálogo de metadados para agentes de IA</span></h3>
+          <p class="meta">Nio · <span lang="en">Oct 2025 – present</span><span lang="pt-BR">out/2025 – presente</span></p>
+          <p class="figure"><span lang="en">Permission-aware by design</span><span lang="pt-BR">Respeita permissões por desenho</span></p>
+        </header>
+        <dl class="cdri">
+          <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+            <dd><span lang="en">A multi-agent architecture needs to find and query the right tables, and must never read what the asking user could not.</span><span lang="pt-BR">Uma arquitetura multiagentes precisa encontrar e consultar as tabelas certas, e nunca ler o que o usuário que pergunta não poderia.</span></dd></div>
+          <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+            <dd><span lang="en">With the team, I implemented the GCP Knowledge Catalog as the metadata and context layer: agents use metadata, data lineage and semantic descriptions to pick tables, with access permissions respected. I also built a dynamic per-table data quality rule builder, segregated by data product and integrated with the catalog.</span><span lang="pt-BR">Com o time, implementei o Knowledge Catalog no GCP como camada de metadados e contexto: os agentes usam metadados, data lineage e descrições semânticas para escolher tabelas, respeitando as permissões de acesso. Também criei um builder dinâmico de regras de data quality por tabela, segregado por produto de dados e integrado ao catálogo.</span></dd></div>
+          <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+            <dd><span lang="en">Table names hard-coded into prompts break on every schema change. Broad read access filtered afterwards enforces permissions too late.</span><span lang="pt-BR">Nomes de tabela fixos nos prompts quebram a cada mudança de schema. Acesso amplo filtrado depois aplica a permissão tarde demais.</span></dd></div>
+          <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+            <dd><span lang="en">Risk mitigated: agents reach data through the catalog, under the same permissions as people. No figure is published for this one yet.</span><span lang="pt-BR">Risco mitigado: agentes chegam aos dados pelo catálogo, sob as mesmas permissões das pessoas. Ainda não há número publicado para este caso.</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="case" aria-labelledby="c5">
+        <header class="case__head">
+          <h3 id="c5"><span lang="en">Serverless migration of legacy pipelines</span><span lang="pt-BR">Migração serverless de pipelines legados</span></h3>
+          <p class="meta">Itaú Unibanco · <span lang="en">Jan – Sep 2025</span><span lang="pt-BR">jan – set/2025</span></p>
+          <p class="figure"><strong>~92%</strong> <span lang="en">faster processing</span><span lang="pt-BR">mais rápido</span></p>
+        </header>
+        <dl class="cdri">
+          <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+            <dd><span lang="en">Legacy data pipelines in a sensitive-data insurance environment, where regulatory compliance could not slip during the move.</span><span lang="pt-BR">Pipelines de dados legados num ambiente de dados sensíveis do setor de seguros, em que a conformidade regulatória não podia falhar durante a mudança.</span></dd></div>
+          <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+            <dd><span lang="en">I migrated and rebuilt pipelines on serverless AWS (Glue, Athena, S3, Python), adding schema validation, data quality tests, pipeline monitoring and cost control with AWS Cost Explorer. With the team, I defined the modernization standards that connected the legacy pipelines to the new architecture.</span><span lang="pt-BR">Migrei e reconstruí pipelines em AWS serverless (Glue, Athena, S3, Python), com validação de schema, testes de data quality, monitoramento e controle de custos com AWS Cost Explorer. Com o time, defini os padrões de modernização que integraram os pipelines legados à nova arquitetura.</span></dd></div>
+          <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+            <dd><span lang="en">Lift-and-shift onto servers keeps servers to run and pay for. A single big-bang cutover puts all the regulatory risk on one day.</span><span lang="pt-BR">Lift-and-shift para servidores mantém servidores para operar e pagar. Uma virada única concentra todo o risco regulatório num só dia.</span></dd></div>
+          <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+            <dd><span lang="en"><strong>~43% of the legacy pipelines</strong> migrated by me, with <strong>~92% faster</strong> average processing per pipeline, and regulatory compliance kept.</span><span lang="pt-BR"><strong>~43% dos pipelines legados</strong> migrados por mim, com tempo médio de processamento <strong>~92% menor</strong> por pipeline, mantendo a conformidade regulatória.</span></dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <div class="microprint" aria-hidden="true"></div>
+
+  <section class="sec" id="code" aria-labelledby="code-h">
+    <div class="sec__head">
+      <h2 id="code-h"><span lang="en">Reference implementations</span><span lang="pt-BR">Implementações de referência</span></h2>
+      <p class="sec__lede">
+        <span lang="en">The same patterns, rebuilt in public from scratch with synthetic data and none of an employer's code. Impact here is design-level: what the repository itself guarantees, never production numbers. Each seal is drawn from a hash of the repository name.</span>
+        <span lang="pt-BR">Os mesmos padrões, refeitos em público do zero com dados sintéticos e nenhum código de empregador. O impacto aqui é de design: o que o próprio repositório garante, nunca números de produção. Cada selo é gerado de um hash do nome do repositório.</span>
+      </p>
+    </div>
+
+    <ol class="register">
+      <li class="reg" data-repo="gcp-data-governance-terraform">
+        <p class="reg__no">Nº 01</p>
+        <div class="reg__seal"><svg class="seal" data-seal="gcp-data-governance-terraform" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><a href="https://github.com/Renato425636/gcp-data-governance-terraform">gcp-data-governance-terraform<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p class="reg__lede"><span lang="en">Terraform modules that make a BigQuery dataset governed by default.</span><span lang="pt-BR">Módulos Terraform que tornam um dataset BigQuery governado por padrão.</span></p>
+          <dl class="cdri cdri--tight">
+            <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+              <dd><span lang="en">Governance fails between policy and practice: the policy says CPF is restricted, then a new table lands with a <code>cpf</code> column and nothing attached to it.</span><span lang="pt-BR">A governança falha entre a política e a prática: a política diz que CPF é restrito, e uma tabela nova chega com a coluna <code>cpf</code> sem nada associado.</span></dd></div>
+            <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+              <dd><span lang="en">Each column declares a sensitivity class in the same diff; the module turns it into a policy tag and a masking rule. One customer-managed key per data domain, access for groups and service accounts only, and a scheduled DLP scan as a safety net.</span><span lang="pt-BR">Cada coluna declara uma classe de sensibilidade no mesmo diff; o módulo a transforma em policy tag e regra de mascaramento. Uma chave gerenciada pelo cliente por domínio, acesso só para grupos e service accounts, e um scan DLP agendado como rede de segurança.</span></dd></div>
+            <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+              <dd><span lang="en">Auto-tagging from DLP findings (probabilistic, so a safety net, not the source of truth). <code>ALWAYS_NULL</code> masking (a missing grant looks like missing data). One platform-wide key (revoking it is an outage). Scanning on every load (ties ingestion latency to DLP quotas).</span><span lang="pt-BR">Auto-tagging a partir do DLP (probabilístico, então é rede de segurança, não fonte da verdade). Mascaramento <code>ALWAYS_NULL</code> (falta de grant parece falta de dado). Uma chave única para a plataforma (revogá-la vira indisponibilidade). Scan a cada carga (acopla a latência de ingestão às cotas do DLP).</span></dd></div>
+            <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+              <dd><span lang="en"><strong>~90% less data scanned</strong> per DLP run (10% row sample instead of a full scan). <strong>$0 cloud cost</strong> per CI run: <code>terraform test</code> with a mocked provider, no credentials. Revoking a key cuts off <strong>one domain</strong>, not the platform. <code>user:</code> grants rejected before apply.</span><span lang="pt-BR"><strong>~90% menos dados lidos</strong> por execução do DLP (amostra de 10% das linhas em vez de scan completo). <strong>Custo de nuvem $0</strong> por execução de CI: <code>terraform test</code> com provider mockado, sem credenciais. Revogar uma chave isola <strong>um domínio</strong>, não a plataforma. Grants <code>user:</code> recusados antes do apply.</span></dd></div>
+          </dl>
+          <p class="stack">Terraform · BigQuery · Cloud KMS · Cloud DLP · tflint · checkov</p>
+        </div>
+      </li>
+
+      <li class="reg" data-repo="pii-guard">
+        <p class="reg__no">Nº 02</p>
+        <div class="reg__seal"><svg class="seal" data-seal="pii-guard" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><a href="https://github.com/Renato425636/pii-guard">pii-guard<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p class="reg__lede"><span lang="en">Find, mask and tokenize personal data, with Brazilian identifiers treated as first-class.</span><span lang="pt-BR">Encontra, mascara e tokeniza dados pessoais, com identificadores brasileiros tratados como cidadãos de primeira classe.</span></p>
+          <dl class="cdri cdri--tight">
+            <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+              <dd><span lang="en">Most open-source detectors are built for US data and match a CPF with a bare <code>\d{11}</code> regex, which flags order numbers, phones and timestamps. Teams drown in false positives or turn the check off.</span><span lang="pt-BR">A maioria dos detectores open source nasceu para dados dos EUA e reconhece CPF com um regex <code>\d{11}</code>, que acusa números de pedido, telefones e timestamps. Os times se afogam em falsos positivos ou desligam a checagem.</span></dd></div>
+            <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+              <dd><span lang="en">Confirm every CPF and CNPJ by its check digits and every card by Luhn before reporting it. Mask by policy (redact, partial, hash, tokenize), with keyed HMAC-SHA256 tokens that are deterministic, so tables stay joinable. A CLI that exits with code 2 gates a CI pipeline.</span><span lang="pt-BR">Confirmar cada CPF e CNPJ pelos dígitos verificadores e cada cartão por Luhn antes de reportar. Mascarar por política (redact, partial, hash, tokenize), com tokens HMAC-SHA256 com chave e determinísticos, para as tabelas continuarem joináveis. Uma CLI que sai com código 2 barra um pipeline de CI.</span></dd></div>
+            <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+              <dd><span lang="en">Shape-only regexes (noise the team learns to ignore). Unsalted hashing for data that leaves the system (about a billion CPFs, so a dictionary attack hashes them all). Silently skipping a policy column that no longer exists (a rename upstream would turn protection off).</span><span lang="pt-BR">Regex só de formato (ruído que o time aprende a ignorar). Hash sem sal para dado que sai do sistema (cerca de um bilhão de CPFs, então um ataque de dicionário calcula todos). Ignorar em silêncio uma coluna da política que não existe mais (um rename na origem desligaria a proteção).</span></dd></div>
+            <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+              <dd><span lang="en">Check digits reject <strong>~99% of random 11-digit strings</strong> that a shape-only CPF regex would flag. <strong>Zero runtime dependencies</strong> in the core. Keys under <strong>32 bytes</strong> rejected. Property-based tests assert masked output never contains the original value; <strong>90% coverage gate</strong>.</span><span lang="pt-BR">Os dígitos verificadores rejeitam <strong>~99% das sequências aleatórias de 11 dígitos</strong> que um regex de formato acusaria como CPF. <strong>Zero dependências de runtime</strong> no core. Chaves com menos de <strong>32 bytes</strong> recusadas. Testes baseados em propriedades garantem que a saída mascarada nunca contém o valor original; <strong>gate de cobertura de 90%</strong>.</span></dd></div>
+          </dl>
+          <p class="stack">Python · pandas · Hypothesis · ruff · mypy --strict</p>
+        </div>
+      </li>
+
+      <li class="reg is-pending" data-repo="agentic-data-catalog">
+        <p class="reg__no">Nº 03</p>
+        <div class="reg__seal"><svg class="seal" data-seal="agentic-data-catalog" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><span class="reg__name">agentic-data-catalog</span></h3>
+          <p class="reg__lede"><span lang="en">A metadata catalog exposed to AI agents over MCP: search, lineage, semantic descriptions and permission-aware queries.</span><span lang="pt-BR">Catálogo de metadados exposto a agentes de IA via MCP: busca, lineage, descrições semânticas e consultas que respeitam permissões.</span></p>
+          <p class="status"><span lang="en">In preparation, not public yet</span><span lang="pt-BR">Em preparação, ainda não público</span></p>
+        </div>
+      </li>
+
+      <li class="reg is-pending" data-repo="data-access-api">
+        <p class="reg__no">Nº 04</p>
+        <div class="reg__seal"><svg class="seal" data-seal="data-access-api" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><span class="reg__name">data-access-api</span></h3>
+          <p class="reg__lede"><span lang="en">Spec-first API for access grants (OpenAPI 3.1): versioning, cursor pagination, RFC 9457 errors, idempotency keys and OAuth scopes, with a FastAPI implementation and contract tests.</span><span lang="pt-BR">API spec-first para concessão de acesso (OpenAPI 3.1): versionamento, paginação por cursor, erros RFC 9457, chaves de idempotência e escopos OAuth, com implementação em FastAPI e testes de contrato.</span></p>
+          <p class="status"><span lang="en">In preparation, not public yet</span><span lang="pt-BR">Em preparação, ainda não público</span></p>
+        </div>
+      </li>
+
+      <li class="reg is-pending" data-repo="dbt-lakehouse-template">
+        <p class="reg__no">Nº 05</p>
+        <div class="reg__seal"><svg class="seal" data-seal="dbt-lakehouse-template" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><span class="reg__name">dbt-lakehouse-template</span></h3>
+          <p class="reg__lede"><span lang="en">dbt staging → intermediate → marts on DuckDB, with tests, docs and CI.</span><span lang="pt-BR">dbt staging → intermediate → marts sobre DuckDB, com testes, documentação e CI.</span></p>
+          <p class="status"><span lang="en">In preparation, not public yet</span><span lang="pt-BR">Em preparação, ainda não público</span></p>
+        </div>
+      </li>
+
+      <li class="reg is-pending" data-repo="streaming-ingestion-reference">
+        <p class="reg__no">Nº 06</p>
+        <div class="reg__seal"><svg class="seal" data-seal="streaming-ingestion-reference" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><span class="reg__name">streaming-ingestion-reference</span></h3>
+          <p class="reg__lede"><span lang="en">Apache Beam from Pub/Sub to BigQuery with a dead-letter queue, Terraform and DirectRunner tests.</span><span lang="pt-BR">Apache Beam de Pub/Sub para BigQuery com dead-letter queue, Terraform e testes com DirectRunner.</span></p>
+          <p class="status"><span lang="en">In preparation, not public yet</span><span lang="pt-BR">Em preparação, ainda não público</span></p>
+        </div>
+      </li>
+
+      <li class="reg" data-repo="hephaestus-metric-forge">
+        <p class="reg__no">Nº 07</p>
+        <div class="reg__seal"><svg class="seal" data-seal="hephaestus-metric-forge" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><a href="https://github.com/Renato425636/hephaestus-metric-forge">hephaestus-metric-forge<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p class="reg__lede"><span lang="en">Stateless REST API that computes metrics and transformations over tabular data sent in the request.</span><span lang="pt-BR">API REST stateless que calcula métricas e transformações sobre dados tabulares enviados na requisição.</span></p>
+          <dl class="cdri cdri--tight">
+            <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+              <dd><span lang="en">Computing a metric usually means uploading a dataset, storing it and keeping an ID around. And the same metric name can mean a different formula per business context, such as balance in retail versus banking.</span><span lang="pt-BR">Calcular uma métrica normalmente exige subir um dataset, armazená-lo e guardar um ID. E o mesmo nome de métrica pode ter fórmula diferente por contexto de negócio, como balance em retail e em banking.</span></dd></div>
+            <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+              <dd><span lang="en">Data travels inline and results return in the same call. A strategy-pattern registry, a plain dict lookup, dispatches functions by name and metrics by name and context, falling back to a default context.</span><span lang="pt-BR">Os dados vão inline e o resultado volta na mesma chamada. Um registry com Strategy Pattern, um lookup em dicionário, despacha functions por nome e metrics por nome e contexto, com fallback para o contexto padrão.</span></dd></div>
+            <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+              <dd><span lang="en">A class hierarchy per metric (more code per formula than the formula itself). Upload-then-compute with stored datasets (adds retention and a data-protection surface the API does not need).</span><span lang="pt-BR">Hierarquia de classes por métrica (mais código por fórmula do que a própria fórmula). Upload e depois cálculo com datasets armazenados (traz retenção e uma superfície de proteção de dados de que a API não precisa).</span></dd></div>
+            <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+              <dd><span lang="en"><strong>Zero data persisted</strong>, so nothing to retain or purge. A new business context is <strong>one registry entry</strong>. <strong>127 tests at 97% coverage</strong>; OAuth2 client credentials on every call.</span><span lang="pt-BR"><strong>Nenhum dado persistido</strong>, então nada a reter ou expurgar. Um novo contexto de negócio é <strong>uma entrada no registry</strong>. <strong>127 testes com 97% de cobertura</strong>; OAuth2 client credentials em toda chamada.</span></dd></div>
+          </dl>
+          <p class="stack">FastAPI · Polars · Pydantic v2 · Auth0 · Docker</p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="more">
+      <a href="https://github.com/Renato425636?tab=repositories"><span lang="en">All repositories on GitHub</span><span lang="pt-BR">Todos os repositórios no GitHub</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </p>
+  </section>
+
+  <section class="sec sec--band" id="design-docs" aria-labelledby="dd-h">
+    <div class="sec__head">
+      <h2 id="dd-h">Design docs</h2>
+      <p class="sec__lede">
+        <span lang="en">How I reason in design reviews: start from the requirement as a number, pick the simplest design that meets it, then say how it fails and how you would know. Six topics, a worked GCP case study and an ADR template.</span>
+        <span lang="pt-BR">Como raciocino em design reviews: começar pelo requisito como número, escolher o design mais simples que o atende e dizer como ele falha e como você saberia. Seis tópicos, um estudo de caso em GCP e um template de ADR.</span>
+      </p>
+    </div>
+    <ul class="docs">
+      <li><a href="https://github.com/Renato425636/data-system-design/blob/main/topics/01-batch-vs-streaming.md">Batch vs. streaming</a><p><span lang="en">What freshness does the decision need, and what does it cost?</span><span lang="pt-BR">Qual frescor a decisão precisa, e quanto custa?</span></p></li>
+      <li><a href="https://github.com/Renato425636/data-system-design/blob/main/topics/02-bigquery-partitioning-clustering.md"><span lang="en">Partitioning and clustering in BigQuery</span><span lang="pt-BR">Particionamento e clustering no BigQuery</span></a><p><span lang="en">How do you make queries scan less?</span><span lang="pt-BR">Como fazer as consultas lerem menos?</span></p></li>
+      <li><a href="https://github.com/Renato425636/data-system-design/blob/main/topics/03-idempotency.md"><span lang="en">Idempotency</span><span lang="pt-BR">Idempotência</span></a><p><span lang="en">What happens if this step runs twice?</span><span lang="pt-BR">O que acontece se este passo rodar duas vezes?</span></p></li>
+      <li><a href="https://github.com/Renato425636/data-system-design/blob/main/topics/04-backfill.md">Backfill</a><p><span lang="en">How do you recompute history without breaking today?</span><span lang="pt-BR">Como recalcular o histórico sem quebrar o presente?</span></p></li>
+      <li><a href="https://github.com/Renato425636/data-system-design/blob/main/topics/05-slas-slos.md"><span lang="en">SLAs, SLOs and SLIs</span><span lang="pt-BR">SLAs, SLOs e SLIs</span></a><p><span lang="en">How do you define "the data is reliable" as a number?</span><span lang="pt-BR">Como definir "o dado é confiável" como um número?</span></p></li>
+      <li><a href="https://github.com/Renato425636/data-system-design/blob/main/topics/06-data-contracts.md"><span lang="en">Data contracts</span><span lang="pt-BR">Contratos de dados</span></a><p><span lang="en">How do breaking changes get caught before consumers see them?</span><span lang="pt-BR">Como pegar mudanças que quebram antes que os consumidores as vejam?</span></p></li>
+    </ul>
+    <p class="more">
+      <a href="https://github.com/Renato425636/data-system-design"><span lang="en">Open data-system-design on GitHub</span><span lang="pt-BR">Abrir data-system-design no GitHub</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </p>
+  </section>
+
+  <section class="sec" id="career" aria-labelledby="career-h">
+    <div class="sec__head">
+      <h2 id="career-h"><span lang="en">Career</span><span lang="pt-BR">Carreira</span></h2>
+      <p class="sec__lede">
+        <span lang="en">Five years in data, from fraud metrics at Latin America's largest bank to platform governance on GCP. I also mentor engineers and run 1:1s.</span>
+        <span lang="pt-BR">Cinco anos em dados, de métricas antifraude no maior banco da América Latina à governança de plataforma no GCP. Também faço mentoria e conduzo 1:1s.</span>
+      </p>
+    </div>
+    <ol class="ledger">
+      <li>
+        <p class="ledger__when"><span lang="en">Oct 2025 – present</span><span lang="pt-BR">out/2025 – presente</span></p>
+        <div>
+          <h3>Data Engineer II <span class="ledger__org">Nio · <span lang="en">Brazil</span><span lang="pt-BR">Brasil</span></span></h3>
+          <p><span lang="en">Governance and security on GCP; event-driven near-real-time ingestion with the team (Pub/Sub, Kafka, Dataflow) at around ~200 ms latency; dbt layers on BigQuery (staging → intermediate → marts) with tests, lineage and docs; critical Airflow DAGs and dlt batch ingestion from REST APIs; Docker and CI/CD for the services I built. Part of the platform's architecture decisions.</span><span lang="pt-BR">Governança e segurança no GCP; ingestão orientada a eventos em near real time com o time (Pub/Sub, Kafka, Dataflow), com latência na casa de ~200 ms; camadas dbt sobre BigQuery (staging → intermediate → marts) com testes, lineage e documentação; DAGs críticos em Airflow e ingestão batch com dlt via API REST; Docker e CI/CD nos serviços que construí. Participo das decisões de arquitetura da plataforma.</span></p>
+        </div>
+      </li>
+      <li>
+        <p class="ledger__when"><span lang="en">Jan 2025 – Sep 2025</span><span lang="pt-BR">jan/2025 – set/2025</span></p>
+        <div>
+          <h3><span lang="en">Analytics Engineer (Mid-level)</span><span lang="pt-BR">Engenheiro de Analytics Pleno</span> <span class="ledger__org">Itaú Unibanco · São Paulo</span></h3>
+          <p><span lang="en">Migrated ~43% of the legacy pipelines to serverless AWS, with ~92% faster processing per pipeline, plus data quality, observability and cost control.</span><span lang="pt-BR">Migrei ~43% dos pipelines legados para AWS serverless, com processamento ~92% mais rápido por pipeline, além de data quality, observabilidade e controle de custos.</span></p>
+        </div>
+      </li>
+      <li>
+        <p class="ledger__when"><span lang="en">Feb 2024 – Jan 2025</span><span lang="pt-BR">fev/2024 – jan/2025</span></p>
+        <div>
+          <h3><span lang="en">Analytics Engineer</span><span lang="pt-BR">Engenheiro de Analytics</span> <span class="ledger__org">Itaú Unibanco · São Paulo</span></h3>
+          <p><span lang="en">Data pipelines for the app of Latin America's largest bank: Python and PySpark ETLs on S3, Redshift, Glue and EMR, large financial transaction volumes, and real-time dashboards for critical KPIs.</span><span lang="pt-BR">Pipelines de dados do aplicativo do maior banco da América Latina: ETLs em Python e PySpark sobre S3, Redshift, Glue e EMR, grandes volumes de transações financeiras e dashboards em tempo real com KPIs críticos.</span></p>
+        </div>
+      </li>
+      <li>
+        <p class="ledger__when"><span lang="en">Aug 2022 – Feb 2024</span><span lang="pt-BR">ago/2022 – fev/2024</span></p>
+        <div>
+          <h3><span lang="en">Junior Analytics Engineer</span><span lang="pt-BR">Engenheiro de Analytics Jr</span> <span class="ledger__org">Itaú Unibanco · São Paulo</span></h3>
+          <p><span lang="en">Strategic fraud-reduction metrics in Tableau and QuickSight, with the data flows behind them automated on AWS (Glue Jobs, S3, Athena, Step Functions, SageMaker).</span><span lang="pt-BR">Métricas estratégicas para redução de fraudes em Tableau e QuickSight, com os fluxos de dados automatizados na AWS (Glue Jobs, S3, Athena, Step Functions, SageMaker).</span></p>
+        </div>
+      </li>
+      <li>
+        <p class="ledger__when"><span lang="en">Apr 2021 – Aug 2022</span><span lang="pt-BR">abr/2021 – ago/2022</span></p>
+        <div>
+          <h3><span lang="en">Intern</span><span lang="pt-BR">Estagiário</span> <span class="ledger__org">Itaú Unibanco · São Paulo</span></h3>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <div class="microprint" aria-hidden="true"></div>
+
+  <section class="sec" id="stack" aria-labelledby="stack-h">
+    <div class="sec__head">
+      <h2 id="stack-h">Stack</h2>
+    </div>
+    <dl class="stack-list">
+      <div><dt><span lang="en">Languages and processing</span><span lang="pt-BR">Linguagens e processamento</span></dt><dd>Python, SQL, Apache Spark (PySpark), pandas, Databricks</dd></div>
+      <div><dt>GCP</dt><dd>BigQuery, Pub/Sub, Dataflow, Cloud Storage, Analytics Hub, Knowledge Catalog, Cloud KMS</dd></div>
+      <div><dt>AWS</dt><dd>Glue, Athena, S3, Redshift, EMR, SageMaker, Step Functions</dd></div>
+      <div><dt><span lang="en">Streaming and events</span><span lang="pt-BR">Streaming e eventos</span></dt><dd><span lang="en">Kafka, Pub/Sub, Dataflow, event-driven architecture, near-real-time ingestion</span><span lang="pt-BR">Kafka, Pub/Sub, Dataflow, arquitetura orientada a eventos, ingestão near real time</span></dd></div>
+      <div><dt><span lang="en">ETL/ELT and orchestration</span><span lang="pt-BR">ETL/ELT e orquestração</span></dt><dd><span lang="en">Apache Airflow, dbt (staging → intermediate → marts), dlt, REST API ingestion</span><span lang="pt-BR">Apache Airflow, dbt (staging → intermediate → marts), dlt, ingestão via API REST</span></dd></div>
+      <div><dt><span lang="en">Architecture and governance</span><span lang="pt-BR">Arquitetura e governança</span></dt><dd><span lang="en">Data Lake/Lakehouse, Data Mesh, self-service data platform, IAM/RBAC, Data Catalog, PII masking, tokenization, data lineage, observability, Data FinOps</span><span lang="pt-BR">Data Lake/Lakehouse, Data Mesh, plataforma de dados self-service, IAM/RBAC, Data Catalog, PII masking, tokenização, data lineage, observabilidade, Data FinOps</span></dd></div>
+      <div><dt><span lang="en">Engineering and DevOps</span><span lang="pt-BR">Engenharia e DevOps</span></dt><dd><span lang="en">REST/GraphQL APIs, microservices, Docker, CI/CD, Git</span><span lang="pt-BR">APIs REST/GraphQL, microsserviços, Docker, CI/CD, Git</span></dd></div>
+      <div><dt><span lang="en">BI and visualization</span><span lang="pt-BR">BI e visualização</span></dt><dd>Tableau, Power BI, QuickSight</dd></div>
     </dl>
-  </div>
-</section>
 
-<!-- ============ FATOS ============ -->
-<section id="numeros" style="padding-top:0;border-bottom:0">
-  <div class="wrap" style="padding-top:clamp(32px,4vw,48px)">
-    <p class="eyebrow"><b>01</b> Ordem de grandeza</p>
-    <div class="facts">
-      <div><b>20&nbsp;min → 10&nbsp;s</b><span>Concessão de acesso</span></div>
-      <div><b>15+</b><span>Times com troca segura de dados</span></div>
-      <div><b>~300</b><span>DAGs no ambiente do time</span></div>
-      <div><b>1,5&nbsp;bi</b><span>Eventos processados por dia</span></div>
-      <div><b>11&nbsp;TB</b><span>Base única em Iceberg</span></div>
-      <div><b>2&nbsp;h → 10&nbsp;min</b><span>Pipelines modernizados</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ EXPERIÊNCIA ============ -->
-<section id="experiencia">
-  <div class="wrap">
-    <p class="eyebrow"><b>02</b> Histórico</p>
-    <h2 class="sec">O que construí, onde, e com o quê.</h2>
-    <p class="lede">A stack de cada frente aparece em nota de rodapé — o que importa antes é a decisão de engenharia.</p>
-
-    <article class="job">
-      <div class="meta"><b>Out 2025 — atual</b>10 meses</div>
-      <div>
-        <h3>Engenheiro de Dados II</h3>
-        <p class="co">Nio · Google Cloud Platform</p>
-        <ul>
-          <li>Projetei e implementei um framework de segurança de dados ponta a ponta<sup>1</sup> — mascaramento de PII, RBAC granular, políticas de governança e geração de identificador de cliente pseudonimizado que eliminou o uso direto de PII nas consultas analíticas —, estabelecendo do zero uma visibilidade sobre dado sensível que não existia na organização.</li>
-          <li>Desenvolvi um serviço de gestão de acesso<sup>2</sup> exposto por API própria, reduzindo a concessão e a revisão de acesso de ~20&nbsp;min para ~10&nbsp;s por solicitação, com o núcleo de decisão reaproveitado por vários microsserviços internos.</li>
-          <li>Construí um serviço de tunelamento entre sandboxes<sup>3</sup> sobre Analytics Hub com guardrails de governança, também exposto por API, viabilizando compartilhamento seguro de dados para mais de 15 times.</li>
-          <li>Modelei as camadas analíticas em dbt<sup>4</sup> (staging → intermediate → marts), com lineage, testes de qualidade e documentação, elevando a confiabilidade do dado consumido por Analytics e Data Science.</li>
-          <li>Construí pipelines de ingestão com dlt<sup>5</sup> para mais de 10 fontes via API, padronizando a integração de dados externos.</li>
-          <li>Desenvolvo e mantenho DAGs críticos em Airflow<sup>6</sup> — tanto novos pipelines quanto evolução dos existentes — em um ambiente com cerca de 300 DAGs sob gestão do time.</li>
-          <li>Containerizei os serviços que desenvolvi e configurei os pipelines de CI/CD<sup>7</sup>, garantindo deploy automatizado e paridade entre desenvolvimento e produção.</li>
-        </ul>
-        <p class="fn">
-          <s>1</s> Python · GCP IAM · Cloud KMS · hashing e tokenização &nbsp;·&nbsp;
-          <s>2</s> Python · API REST · GCP IAM · arquitetura de microsserviços &nbsp;·&nbsp;
-          <s>3</s> BigQuery Analytics Hub · Python · API REST &nbsp;·&nbsp;
-          <s>4</s> dbt · BigQuery &nbsp;·&nbsp;
-          <s>5</s> dlt · APIs REST &nbsp;·&nbsp;
-          <s>6</s> Apache Airflow · BigQuery · PySpark &nbsp;·&nbsp;
-          <s>7</s> Docker · Git · CI/CD
-        </p>
-      </div>
-    </article>
-
-    <article class="job">
-      <div class="meta"><b>Jan 2025 — Set 2025</b>9 meses</div>
-      <div>
-        <h3>Analista de Dados Seguros PL</h3>
-        <p class="co">Itaú Unibanco · Seguros · AWS</p>
-        <ul>
-          <li>Migrei e desenvolvi individualmente 6 dos 14 pipelines legados modernizados pelo time para arquitetura serverless na AWS<sup>8</sup>, reduzindo o tempo médio de processamento de ~2&nbsp;h para ~10&nbsp;min por pipeline.</li>
-          <li>Implementei controles de custo e de qualidade de dados nos pipelines migrados, sustentando a conformidade regulatória em um ambiente de dados sensíveis.</li>
-          <li>Colaborei na definição dos padrões de modernização do time, garantindo integração consistente entre o legado e a nova arquitetura durante a transição.</li>
-        </ul>
-        <p class="fn"><s>8</s> AWS Glue · Amazon Athena · Amazon S3 · Python · SQL · Git · Parquet · validação de schema</p>
-      </div>
-    </article>
-
-    <article class="job">
-      <div class="meta"><b>Fev 2024 — Jan 2025</b>1 ano</div>
-      <div>
-        <h3>Analytics Engineer</h3>
-        <p class="co">Itaú Unibanco · Superapp · AWS</p>
-        <ul>
-          <li>Construí o pipeline de jornada do cliente do maior app bancário da América Latina, processando cerca de 1,5 bilhão de eventos por dia vindos de app, URA e WhatsApp<sup>9</sup> em uma visão unificada por cliente.</li>
-          <li>Consolidei 15 fontes heterogêneas em uma base única sobre Apache Iceberg (13 tabelas, ~11&nbsp;TB), reduzindo em cerca de 80% o tempo de resposta das consultas analíticas.</li>
-          <li>Otimizei o processamento distribuído em PySpark — particionamento, broadcast joins, formato colunar e dimensionamento de clusters EMR —, cortando tempo e custo de execução.</li>
-          <li>Automatizei rotinas analíticas manuais em Python e construí os painéis de acompanhamento de KPIs operacionais usados pelo time.</li>
-        </ul>
-        <p class="fn"><s>9</s> PySpark · Amazon EMR · AWS Glue · Amazon S3 · Redshift · Apache Iceberg · Athena · Python · SQL</p>
-      </div>
-    </article>
-
-    <article class="job">
-      <div class="meta"><b>Ago 2022 — Fev 2024</b>1 ano 7 meses</div>
-      <div>
-        <h3>Analista de Dados Jr</h3>
-        <p class="co">Itaú Unibanco · AWS</p>
-        <ul>
-          <li>Migrei processos críticos de um ambiente legado Sybase/SAS para arquitetura Data Mesh na AWS<sup>10</sup>, reescrevendo as regras de negócio em PySpark com paridade total de dados e redução do custo de licenciamento.</li>
-          <li>Implementei orquestração serverless orientada a eventos com Step Functions, com validação automática de qualidade e atualização atômica (MERGE INTO) no data lake.</li>
-          <li>Desenvolvi as métricas e os painéis adotados pela área como fonte única de verdade operacional.</li>
-          <li>Ministrei treinamentos internos de PySpark, Lakehouse e Data Mesh, padronizando o desenvolvimento e acelerando o onboarding de novos engenheiros.</li>
-        </ul>
-        <p class="fn"><s>10</s> AWS Step Functions · Glue · S3 · Athena (Presto) · SageMaker · PySpark · Python · SQL · Tableau · QuickSight</p>
-      </div>
-    </article>
-
-    <article class="job">
-      <div class="meta"><b>Abr 2021 — Ago 2022</b>1 ano 5 meses</div>
-      <div>
-        <h3>Estágio em Dados</h3>
-        <p class="co">Itaú Unibanco</p>
-        <ul>
-          <li>Primeiro contato com engenharia de dados em produção: automação de rotinas em Python e SQL, e apoio à construção dos fluxos de dados da área na AWS.</li>
-        </ul>
-      </div>
-    </article>
-  </div>
-</section>
-
-<!-- ============ BLUEPRINTS ============ -->
-<section id="blueprints">
-  <div class="wrap">
-    <p class="eyebrow"><b>03</b> Blueprints</p>
-    <h2 class="sec">Cinco sistemas, desenhados.</h2>
-    <p class="lede">Cada folha traz o desenho da arquitetura, o problema que ela resolve, as decisões que a sustentam e o que ficou de fora. Sem trade-off declarado, arquitetura é só desenho bonito.</p>
-
-    <!-- FOLHA 01 -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Framework de segurança de dados</h3>
-        <span class="id"><b>FOLHA 01</b> · Nio · GCP · 2025—2026</span>
-      </div>
-      <div class="canvas">
-        <svg class="dg" viewBox="0 0 900 380" role="img" aria-label="Arquitetura do framework de segurança: ingestão passa por mascaramento de PII e geração de ID pseudonimizado antes de chegar às zonas do BigQuery, com políticas de acesso aplicadas na borda de consumo">
-          <text class="t-num" x="10" y="16">FLUXO DO DADO SENSÍVEL — DA ORIGEM AO CONSUMO</text>
-
-          <rect class="bx" x="10" y="34" width="150" height="86" rx="1"/>
-          <text x="24" y="58">Fontes</text>
-          <text class="t-sm" x="24" y="76">APIs de parceiros</text>
-          <text class="t-sm" x="24" y="92">sistemas internos</text>
-          <text class="t-sm" x="24" y="108">arquivos batch</text>
-
-          <path class="ln-b" d="M160 77 H206"/>
-
-          <rect class="zone" x="212" y="26" width="366" height="330" rx="2"/>
-          <text class="t-red" x="224" y="46">ZONA CONTROLADA — FRAMEWORK</text>
-
-          <rect class="bx-b" x="232" y="58" width="150" height="62" rx="1"/>
-          <text x="246" y="82">Classificação</text>
-          <text class="t-sm" x="246" y="100">catálogo de campos PII</text>
-
-          <path class="ln-b" d="M382 89 H408"/>
-          <rect class="bx-b" x="408" y="58" width="150" height="62" rx="1"/>
-          <text x="422" y="82">Mascaramento</text>
-          <text class="t-sm" x="422" y="100">política por coluna</text>
-
-          <path class="ln-b" d="M307 120 V150"/>
-          <path class="ln-b" d="M483 120 V150"/>
-
-          <rect class="bx-b" x="232" y="150" width="326" height="64" rx="1"/>
-          <text x="246" y="176">ID de cliente pseudonimizado</text>
-          <text class="t-sm" x="246" y="196">chave estável para join analítico — sem trafegar CPF, e-mail ou telefone</text>
-
-          <path class="ln-b" d="M395 214 V244"/>
-          <rect class="bx-b" x="232" y="244" width="326" height="64" rx="1"/>
-          <text x="246" y="270">Políticas de acesso (RBAC)</text>
-          <text class="t-sm" x="246" y="290">papel × domínio × sensibilidade, aplicadas na borda de leitura</text>
-
-          <path class="ln-d" d="M395 308 V336"/>
-          <text class="t-sm" x="248" y="348">trilha de auditoria: quem leu, o quê, quando</text>
-
-          <path class="ln-b" d="M578 190 H628"/>
-
-          <rect class="bx" x="632" y="58" width="258" height="72" rx="1"/>
-          <text x="646" y="82">Zona bruta</text>
-          <text class="t-sm" x="646" y="100">acesso restrito à engenharia,</text>
-          <text class="t-sm" x="646" y="116">retenção curta</text>
-
-          <rect class="bx-g" x="632" y="150" width="258" height="72" rx="1"/>
-          <text x="646" y="174">Zona confiável</text>
-          <text class="t-sm" x="646" y="192">dado mascarado + ID pseudonimizado,</text>
-          <text class="t-sm" x="646" y="208">pronto para modelagem</text>
-          <text class="t-grn" x="800" y="174">PADRÃO</text>
-
-          <rect class="bx" x="632" y="242" width="258" height="72" rx="1"/>
-          <text x="646" y="266">Consumo</text>
-          <text class="t-sm" x="646" y="284">Analytics, Data Science, BI —</text>
-          <text class="t-sm" x="646" y="300">sem exceção manual de acesso</text>
-
-          <path class="ln-b" d="M761 130 V146"/>
-          <path class="ln-b" d="M761 222 V238"/>
-        </svg>
-      </div>
-      <div class="legend"><span><i class="b"></i>caminho do dado</span><span><i class="r"></i>fronteira de controle</span><span><i class="k"></i>armazenamento</span></div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Problema</p>
-          <p>A empresa não tinha resposta para três perguntas básicas: onde está o dado sensível, quem consegue lê-lo e o que já foi lido. Não havia catálogo de PII, controle de acesso padronizado nem trilha de auditoria — e cada análise nova exigia que alguém tocasse em dado pessoal para fazer um join simples.</p>
-          <p class="note-h">Solução</p>
-          <p>Um framework único, que projetei e implementei, atuando em três pontos do fluxo: classificação dos campos sensíveis na entrada, mascaramento por política de coluna antes da zona confiável, e uma identidade pseudonimizada de cliente que substitui o dado pessoal como chave de junção. O acesso passou a ser concedido por papel e domínio na borda de leitura, com trilha de auditoria por consulta.</p>
-        </div>
-        <div>
-          <p class="note-h">Decisões</p>
-          <ul class="dec">
-            <li>Pseudonimizar na origem, não no consumo: o dado pessoal deixa de circular em vez de circular protegido.</li>
-            <li>Política de mascaramento declarada por coluna, versionada em Git — mudança de regra vira pull request, não chamado.</li>
-            <li>A zona confiável é o padrão de acesso; a zona bruta é exceção justificada.</li>
-          </ul>
-          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
-          <ul class="dec">
-            <li>O ID pseudonimizado impede alguns cruzamentos diretos com sistemas externos; esses casos passam por um fluxo de reidentificação controlado.</li>
-            <li>Classificar campo a campo tem custo de manutenção contínuo — mitigado por padrões de nomenclatura e validação no CI.</li>
-          </ul>
-        </div>
-      </div>
-      <p class="stack-line"><b>Stack:</b> Python · GCP IAM · Cloud KMS · BigQuery · hashing e tokenização · Git</p>
-    </article>
-
-    <!-- FOLHA 02 -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Serviço de gestão de acesso</h3>
-        <span class="id"><b>FOLHA 02</b> · Nio · API interna</span>
-      </div>
-      <div class="canvas">
-        <svg class="dg" viewBox="0 0 900 330" role="img" aria-label="Comparação entre o fluxo manual de concessão de acesso, de cerca de vinte minutos, e o fluxo automatizado por API, de cerca de dez segundos">
-          <text class="t-num" x="10" y="16">ANTES — CONCESSÃO MANUAL · ~20 MIN</text>
-          <rect class="bx-mut" x="10" y="28" width="150" height="46" rx="1"/><text class="t-sm" x="24" y="56">pedido por chamado</text>
-          <path class="ln-d" d="M160 51 H196"/>
-          <rect class="bx-mut" x="200" y="28" width="150" height="46" rx="1"/><text class="t-sm" x="214" y="56">triagem humana</text>
-          <path class="ln-d" d="M350 51 H386"/>
-          <rect class="bx-mut" x="390" y="28" width="150" height="46" rx="1"/><text class="t-sm" x="404" y="56">edição manual de IAM</text>
-          <path class="ln-d" d="M540 51 H576"/>
-          <rect class="bx-mut" x="580" y="28" width="150" height="46" rx="1"/><text class="t-sm" x="594" y="56">registro em planilha</text>
-          <text class="t-sm" x="748" y="56">regra na cabeça de quem executa</text>
-
-          <line x1="10" y1="98" x2="890" y2="98" stroke="#D4D7CF" stroke-width="1" stroke-dasharray="4 4"/>
-
-          <text class="t-num" x="10" y="126">DEPOIS — SERVIÇO DE ACESSO · ~10 S</text>
-
-          <rect class="bx" x="10" y="146" width="140" height="120" rx="1"/>
-          <text x="24" y="172">Consumidores</text>
-          <text class="t-sm" x="24" y="192">portal interno</text>
-          <text class="t-sm" x="24" y="210">pipelines</text>
-          <text class="t-sm" x="24" y="228">outros microsserviços</text>
-          <text class="t-sm" x="24" y="252">CLI do time</text>
-
-          <path class="ln-b" d="M150 206 H196"/>
-          <text class="t-sm" x="152" y="198">HTTP</text>
-
-          <rect class="bx-b" x="200" y="146" width="170" height="120" rx="1"/>
-          <text x="214" y="172">API de acesso</text>
-          <text class="t-sm" x="214" y="192">contrato único</text>
-          <text class="t-sm" x="214" y="210">autenticação</text>
-          <text class="t-sm" x="214" y="228">idempotência</text>
-          <text class="t-sm" x="214" y="252">limites de escopo</text>
-
-          <path class="ln-b" d="M370 206 H416"/>
-
-          <rect class="bx-b" x="420" y="146" width="200" height="120" rx="1"/>
-          <text x="434" y="172">Núcleo de decisão</text>
-          <text class="t-sm" x="434" y="192">papel × recurso × sensibilidade</text>
-          <text class="t-sm" x="434" y="210">prazo de validade</text>
-          <text class="t-sm" x="434" y="228">regra versionada em código</text>
-          <text class="t-grn" x="434" y="252">REAPROVEITADO POR N SERVIÇOS</text>
-
-          <path class="ln-b" d="M620 182 H676"/>
-          <rect class="bx" x="680" y="146" width="210" height="52" rx="1"/>
-          <text x="694" y="170">Aplicação em GCP IAM</text>
-          <text class="t-sm" x="694" y="188">concessão e revogação</text>
-
-          <path class="ln-b" d="M620 232 H676"/>
-          <rect class="bx" x="680" y="210" width="210" height="56" rx="1"/>
-          <text x="694" y="234">Auditoria</text>
-          <text class="t-sm" x="694" y="252">quem pediu, quem aprovou, até quando</text>
-
-          <path class="ln-d" d="M785 266 V294"/>
-          <text class="t-sm" x="620" y="308">revogação automática no fim do prazo</text>
-        </svg>
-      </div>
-      <div class="legend"><span><i class="b"></i>chamada síncrona</span><span><i class="k"></i>efeito na nuvem</span><span><i style="border-color:#6A716C;border-top-style:dashed"></i>fluxo antigo / assíncrono</span></div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Problema</p>
-          <p>Conceder acesso a um conjunto de dados levava cerca de 20 minutos de trabalho humano: abrir chamado, interpretar o pedido, editar permissões à mão e anotar em algum lugar. O gargalo não era o tempo em si — era que a regra de quem pode ver o quê vivia na cabeça de quem executava, e não existia revogação por prazo.</p>
-          <p class="note-h">Solução</p>
-          <p>Um serviço com API própria que recebe o pedido, avalia contra um núcleo de decisão declarado em código e aplica a permissão no IAM, com prazo de validade e auditoria. O mesmo núcleo é consumido por outros microsserviços internos, então a regra de acesso é escrita uma vez e vale para todos os pontos de entrada.</p>
-        </div>
-        <div>
-          <p class="note-h">Decisões</p>
-          <ul class="dec">
-            <li>Separar decisão de aplicação: quem decide é uma biblioteca testável; quem aplica é um adaptador fino de IAM.</li>
-            <li>Expor por API antes de expor por interface — o primeiro consumidor foram os pipelines, não as pessoas.</li>
-            <li>Acesso com prazo por padrão, permanente por exceção.</li>
-          </ul>
-          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
-          <ul class="dec">
-            <li>Núcleo compartilhado é ponto único de falha lógica: mudança errada afeta todos os consumidores, o que exigiu cobertura de testes alta e liberação em etapas.</li>
-            <li>Prazo de validade gera renovação recorrente; foi preciso avisar antes de expirar para não quebrar pipeline em produção.</li>
-          </ul>
-        </div>
-      </div>
-      <p class="stack-line"><b>Stack:</b> Python · API REST · GCP IAM · Docker · CI/CD · arquitetura de microsserviços</p>
-    </article>
-
-    <!-- FOLHA 03 -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Tunelamento seguro entre sandboxes</h3>
-        <span class="id"><b>FOLHA 03</b> · Nio · Analytics Hub</span>
-      </div>
-      <div class="canvas">
-        <svg class="dg" viewBox="0 0 900 300" role="img" aria-label="Dois ambientes isolados trocando dados através do Analytics Hub, com uma camada de guardrails entre eles que valida sensibilidade, escopo e prazo">
-          <text class="t-num" x="10" y="16">TROCA DE DADOS ENTRE AMBIENTES ISOLADOS</text>
-
-          <rect class="bx" x="10" y="40" width="210" height="200" rx="1"/>
-          <text x="24" y="66">Sandbox de origem</text>
-          <text class="t-sm" x="24" y="88">projeto do time produtor</text>
-          <rect class="bx-g" x="26" y="106" width="178" height="42" rx="1"/><text class="t-sm" x="40" y="132">conjunto publicável</text>
-          <rect class="bx-mut" x="26" y="160" width="178" height="42" rx="1"/><text class="t-sm" x="40" y="186">dado sensível — não sai</text>
-          <text class="t-sm" x="24" y="226">isolamento de rede e de projeto</text>
-
-          <path class="ln-b" d="M220 127 H286"/>
-
-          <rect class="zone" x="292" y="40" width="316" height="200" rx="2"/>
-          <text class="t-red" x="304" y="62">GUARDRAILS</text>
-          <rect class="bx-b" x="308" y="76" width="284" height="44" rx="1"/>
-          <text class="t-sm" x="322" y="96">1 · o conjunto tem campo sensível?</text>
-          <text class="t-sm" x="322" y="112">bloqueia publicação se não estiver mascarado</text>
-          <rect class="bx-b" x="308" y="130" width="284" height="44" rx="1"/>
-          <text class="t-sm" x="322" y="150">2 · quem consome tem escopo para isso?</text>
-          <text class="t-sm" x="322" y="166">valida contra o serviço de acesso — folha 02</text>
-          <rect class="bx-b" x="308" y="184" width="284" height="44" rx="1"/>
-          <text class="t-sm" x="322" y="204">3 · por quanto tempo?</text>
-          <text class="t-sm" x="322" y="220">assinatura com prazo e revogação central</text>
-
-          <path class="ln-b" d="M608 140 H674"/>
-          <text class="t-sm" x="612" y="132">listing</text>
-
-          <rect class="bx" x="680" y="40" width="210" height="200" rx="1"/>
-          <text x="694" y="66">Sandboxes consumidoras</text>
-          <text class="t-sm" x="694" y="88">15+ times</text>
-          <rect class="bx-g" x="696" y="106" width="178" height="42" rx="1"/><text class="t-sm" x="710" y="132">leitura sem cópia</text>
-          <rect class="bx-g" x="696" y="160" width="178" height="42" rx="1"/><text class="t-sm" x="710" y="186">join com dado próprio</text>
-          <text class="t-sm" x="694" y="226">sem exportar, sem duplicar</text>
-
-          <path class="ln-d" d="M450 240 V272"/>
-          <text class="t-sm" x="300" y="286">todo compartilhamento fica registrado: origem, destino, escopo, prazo</text>
-        </svg>
-      </div>
-      <div class="legend"><span><i class="b"></i>publicação e assinatura</span><span><i class="r"></i>verificação obrigatória</span><span><i style="border-color:#2C6B4E"></i>permitido</span></div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Problema</p>
-          <p>Times isolados em ambientes separados precisavam cruzar dados entre si. Sem um caminho oficial, a saída natural seria exportar arquivo, duplicar tabela e perder o rastro — exatamente o que o isolamento existia para evitar.</p>
-          <p class="note-h">Solução</p>
-          <p>Um serviço de tunelamento sobre Analytics Hub que publica conjuntos de dados como listings e concede assinatura a outro ambiente, com três guardrails obrigatórios no meio: verificação de campo sensível, validação de escopo contra o serviço de acesso e prazo de expiração. O consumidor lê no lugar onde o dado já está, sem cópia.</p>
-        </div>
-        <div>
-          <p class="note-h">Decisões</p>
-          <ul class="dec">
-            <li>Compartilhar por referência em vez de por cópia: uma versão do dado, um ponto de revogação.</li>
-            <li>Reaproveitar o núcleo de decisão do serviço de acesso em vez de criar uma segunda regra de autorização.</li>
-            <li>O guardrail bloqueia por padrão — publicar dado sensível exige mascaramento aprovado, não uma justificativa.</li>
-          </ul>
-          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
-          <ul class="dec">
-            <li>Leitura entre projetos tem custo e latência diferentes de uma tabela local, o que muda como o consumidor deve escrever a consulta.</li>
-            <li>Depender do Analytics Hub concentra o mecanismo em um recurso do provedor; a portabilidade ficou na camada de API, não no compartilhamento em si.</li>
-          </ul>
-        </div>
-      </div>
-      <p class="stack-line"><b>Stack:</b> BigQuery Analytics Hub · Python · API REST · GCP IAM · Terraform (em adoção)</p>
-    </article>
-
-    <!-- FOLHA 04 -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Modernização de pipelines legados para serverless</h3>
-        <span class="id"><b>FOLHA 04</b> · Itaú · Seguros · AWS</span>
-      </div>
-      <div class="canvas">
-        <svg class="dg" viewBox="0 0 900 320" role="img" aria-label="Pipeline legado batch de duas horas reescrito para arquitetura serverless na AWS com Glue, S3 particionado em Parquet e Athena, com tempo de dez minutos">
-          <text class="t-num" x="10" y="16">LEGADO · ~2 H POR EXECUÇÃO</text>
-          <rect class="bx-mut" x="10" y="28" width="200" height="52" rx="1"/>
-          <text class="t-sm" x="24" y="52">rotina batch em servidor fixo</text>
-          <text class="t-sm" x="24" y="68">janela noturna, sem reprocesso</text>
-          <path class="ln-d" d="M210 54 H246"/>
-          <rect class="bx-mut" x="250" y="28" width="200" height="52" rx="1"/>
-          <text class="t-sm" x="264" y="52">arquivos intermediários</text>
-          <text class="t-sm" x="264" y="68">formato linha, sem partição</text>
-          <path class="ln-d" d="M450 54 H486"/>
-          <rect class="bx-mut" x="490" y="28" width="200" height="52" rx="1"/>
-          <text class="t-sm" x="504" y="52">carga final</text>
-          <text class="t-sm" x="504" y="68">falha = recomeçar do zero</text>
-          <text class="t-red" x="706" y="58">CUSTO FIXO · SEM OBSERVABILIDADE</text>
-
-          <line x1="10" y1="104" x2="890" y2="104" stroke="#D4D7CF" stroke-width="1" stroke-dasharray="4 4"/>
-
-          <text class="t-num" x="10" y="132">SERVERLESS · ~10 MIN POR EXECUÇÃO</text>
-
-          <rect class="bx" x="10" y="150" width="150" height="66" rx="1"/>
-          <text x="24" y="176">Origem</text><text class="t-sm" x="24" y="196">extração incremental</text>
-
-          <path class="ln-b" d="M160 183 H196"/>
-          <rect class="bx-b" x="200" y="150" width="160" height="66" rx="1"/>
-          <text x="214" y="176">Glue Job</text><text class="t-sm" x="214" y="196">PySpark, escala sob demanda</text>
-
-          <path class="ln-b" d="M360 183 H396"/>
-          <rect class="bx-b" x="400" y="150" width="170" height="66" rx="1"/>
-          <text x="414" y="176">S3 · zona curada</text><text class="t-sm" x="414" y="196">Parquet particionado por data</text>
-
-          <path class="ln-b" d="M570 183 H606"/>
-          <rect class="bx" x="610" y="150" width="150" height="66" rx="1"/>
-          <text x="624" y="176">Athena</text><text class="t-sm" x="624" y="196">consulta serverless</text>
-
-          <path class="ln-b" d="M760 183 H796"/>
-          <rect class="bx" x="800" y="150" width="90" height="66" rx="1"/>
-          <text class="t-sm" x="814" y="180">consumo</text><text class="t-sm" x="814" y="198">analítico</text>
-
-          <rect class="bx-g" x="200" y="238" width="370" height="60" rx="1"/>
-          <text class="t-grn" x="214" y="258">CONTROLES EMBUTIDOS</text>
-          <text class="t-sm" x="214" y="278">validação de schema · contagem e nulidade · alerta de desvio</text>
-          <path class="ln-b" d="M280 238 V220"/>
-          <path class="ln-b" d="M480 238 V220"/>
-
-          <rect class="bx" x="610" y="238" width="280" height="60" rx="1"/>
-          <text class="t-sm" x="624" y="258">custo por execução visível e atribuído</text>
-          <text class="t-sm" x="624" y="278">tag por pipeline · orçamento por domínio</text>
-        </svg>
-      </div>
-      <div class="legend"><span><i class="b"></i>fluxo atual</span><span><i style="border-color:#6A716C;border-top-style:dashed"></i>fluxo legado</span><span><i style="border-color:#2C6B4E"></i>qualidade e custo</span></div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Problema</p>
-          <p>Pipelines de seguros rodavam em infraestrutura fixa, em janela noturna, com cerca de 2 horas por execução e sem reprocessamento parcial: qualquer falha significava recomeçar. Custo era fixo independentemente do volume, e não havia sinal de qualidade antes do dado chegar ao consumidor.</p>
-          <p class="note-h">Solução</p>
-          <p>Reescrita para arquitetura serverless: extração incremental, transformação em Glue com PySpark, escrita em Parquet particionado por data no S3 e leitura por Athena. Implementei individualmente 6 dos 14 pipelines modernizados pelo time, com validação de schema, checagens de contagem e nulidade e atribuição de custo por pipeline. Tempo médio caiu para cerca de 10 minutos.</p>
-        </div>
-        <div>
-          <p class="note-h">Decisões</p>
-          <ul class="dec">
-            <li>Particionar por data de referência, não por data de carga — reprocessar um dia deixou de significar reprocessar tudo.</li>
-            <li>Formato colunar como padrão: a maior parte do ganho de consulta veio daí, antes de qualquer ajuste de cluster.</li>
-            <li>Checagem de qualidade como etapa que falha o pipeline, não como relatório lido depois.</li>
-          </ul>
-          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
-          <ul class="dec">
-            <li>Serverless troca custo previsível por custo variável: sem tag por pipeline e orçamento por domínio, a economia vira surpresa no fim do mês.</li>
-            <li>Manter legado e novo em paralelo durante a transição custou esforço de conciliação, mas foi o que permitiu provar paridade antes de desligar.</li>
-          </ul>
-        </div>
-      </div>
-      <p class="stack-line"><b>Stack:</b> AWS Glue · Amazon S3 · Amazon Athena · PySpark · Python · SQL · Parquet · Git</p>
-    </article>
-
-    <!-- FOLHA 05 -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Jornada do cliente — 1,5 bilhão de eventos por dia</h3>
-        <span class="id"><b>FOLHA 05</b> · Itaú · Superapp · AWS</span>
-      </div>
-      <div class="canvas">
-        <svg class="dg" viewBox="0 0 900 320" role="img" aria-label="Eventos de app, URA e WhatsApp unificados por identidade em tabelas Iceberg de onze terabytes, formando a visão de jornada do cliente">
-          <text class="t-num" x="10" y="16">UNIFICAÇÃO DE CANAIS EM UMA LINHA DO TEMPO POR CLIENTE</text>
-
-          <rect class="bx" x="10" y="34" width="160" height="44" rx="1"/><text class="t-sm" x="24" y="61">app · eventos de tela</text>
-          <rect class="bx" x="10" y="88" width="160" height="44" rx="1"/><text class="t-sm" x="24" y="115">URA · eventos de chamada</text>
-          <rect class="bx" x="10" y="142" width="160" height="44" rx="1"/><text class="t-sm" x="24" y="169">WhatsApp · mensagens</text>
-          <rect class="bx" x="10" y="196" width="160" height="44" rx="1"/><text class="t-sm" x="24" y="223">+12 outras fontes</text>
-
-          <path class="ln-b" d="M170 56 H214 V128"/>
-          <path class="ln-b" d="M170 110 H214"/>
-          <path class="ln-b" d="M170 164 H214 V136"/>
-          <path class="ln-b" d="M170 218 H214 V140"/>
-
-          <rect class="bx-b" x="218" y="88" width="180" height="98" rx="1"/>
-          <text x="232" y="114">Ingestão</text>
-          <text class="t-sm" x="232" y="134">contrato por fonte</text>
-          <text class="t-sm" x="232" y="152">esquema versionado</text>
-          <text class="t-sm" x="232" y="170">tolerância a atraso</text>
-
-          <path class="ln-b" d="M398 137 H434"/>
-
-          <rect class="bx-b" x="438" y="60" width="200" height="154" rx="1"/>
-          <text x="452" y="86">Resolução de identidade</text>
-          <text class="t-sm" x="452" y="108">chave única por cliente</text>
-          <text class="t-sm" x="452" y="126">ordenação por tempo de evento</text>
-          <text class="t-sm" x="452" y="144">deduplicação e evento tardio</text>
-          <text class="t-sm" x="452" y="168">PySpark sobre EMR</text>
-          <text class="t-sm" x="452" y="186">broadcast join · particionamento</text>
-
-          <path class="ln-b" d="M638 137 H674"/>
-
-          <rect class="bx-g" x="678" y="60" width="212" height="82" rx="1"/>
-          <text x="692" y="86">Tabelas Iceberg</text>
-          <text class="t-sm" x="692" y="106">13 tabelas · ~11 TB</text>
-          <text class="t-sm" x="692" y="124">MERGE INTO · viagem no tempo</text>
-
-          <rect class="bx" x="678" y="156" width="212" height="58" rx="1"/>
-          <text x="692" y="180">Jornada por cliente</text>
-          <text class="t-sm" x="692" y="200">−80% no tempo de consulta</text>
-
-          <path class="ln-b" d="M784 142 V152"/>
-
-          <rect class="bx-mut" x="218" y="238" width="420" height="58" rx="1"/>
-          <text class="t-sm" x="232" y="260">antes: cada canal com sua própria base, sua própria chave</text>
-          <text class="t-sm" x="232" y="280">e nenhuma forma barata de responder "o que esse cliente fez ontem"</text>
-          <path class="ln-d" d="M428 238 V220"/>
-        </svg>
-      </div>
-      <div class="legend"><span><i class="b"></i>fluxo de eventos</span><span><i style="border-color:#2C6B4E"></i>camada consultável</span><span><i style="border-color:#6A716C;border-top-style:dashed"></i>situação anterior</span></div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Problema</p>
-          <p>Cada canal de atendimento tinha sua própria base e sua própria noção de cliente. Responder "o que essa pessoa fez ontem, em todos os canais" exigia juntar 15 fontes na mão, com chaves incompatíveis, em consultas que levavam minutos e nem sempre concordavam entre si.</p>
-          <p class="note-h">Solução</p>
-          <p>Um pipeline que ingere cerca de 1,5 bilhão de eventos por dia sob contrato por fonte, resolve a identidade do cliente em uma chave única, ordena por tempo de evento e materializa a jornada em tabelas Iceberg — 13 tabelas, cerca de 11 TB. As consultas analíticas ficaram cerca de 80% mais rápidas e passaram a ter uma única resposta.</p>
-        </div>
-        <div>
-          <p class="note-h">Decisões</p>
-          <ul class="dec">
-            <li>Ordenar por tempo do evento e não pelo tempo de chegada — evento atrasado é regra em canal de atendimento, não exceção.</li>
-            <li>Iceberg pelo MERGE atômico e pela viagem no tempo: correção histórica sem reescrever a tabela inteira.</li>
-            <li>Contrato por fonte na entrada: mudança de esquema quebra na ingestão, e não três camadas adiante.</li>
-          </ul>
-          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
-          <ul class="dec">
-            <li>Janela de tolerância a evento tardio é um ajuste entre completude e frescor; ficou explícita por fonte em vez de global.</li>
-            <li>Tabela de formato aberto exige rotina de compactação e expiração de snapshots — sem isso, o custo de leitura volta a subir.</li>
-          </ul>
-        </div>
-      </div>
-      <p class="stack-line"><b>Stack:</b> PySpark · Amazon EMR · AWS Glue · Apache Iceberg · Amazon S3 · Athena · Redshift · Python · SQL</p>
-    </article>
-  </div>
-</section>
-
-<!-- ============ STACK ============ -->
-<section id="stack">
-  <div class="wrap">
-    <p class="eyebrow"><b>04</b> Ferramental</p>
-    <h2 class="sec">Stack por camada, não por logotipo.</h2>
-    <p class="lede">Em <b style="color:var(--ink);font-weight:600">negrito</b>, o que uso em produção hoje.</p>
-    <div class="layers">
-      <div class="layer"><div class="lb">Linguagens</div><div class="lv"><b>Python</b> · <b>SQL</b> · <span>Bash</span> · <span>SAS (legado)</span></div></div>
-      <div class="layer"><div class="lb">Processamento</div><div class="lv"><b>PySpark</b> · <b>BigQuery</b> · <span>Amazon EMR</span> · <span>Databricks</span> · <span>Athena / Presto</span></div></div>
-      <div class="layer"><div class="lb">Orquestração</div><div class="lv"><b>Apache Airflow</b> · <span>AWS Step Functions</span> · <span>AWS Glue Workflows</span></div></div>
-      <div class="layer"><div class="lb">Ingestão &amp; modelagem</div><div class="lv"><b>dbt</b> · <b>dlt</b> · <span>Apache Iceberg</span> · <span>modelagem dimensional</span> · <span>Data Mesh</span></div></div>
-      <div class="layer"><div class="lb">Segurança &amp; governança</div><div class="lv"><b>GCP IAM</b> · <b>Cloud KMS</b> · <b>Analytics Hub</b> · <span>mascaramento de PII</span> · <span>pseudonimização</span> · <span>linhagem e catálogo</span></div></div>
-      <div class="layer"><div class="lb">Plataforma</div><div class="lv"><b>Docker</b> · <b>Git</b> · <b>CI/CD</b> · <span>Cloud Run</span> · <span>APIs REST</span> · <span>Terraform (em formação)</span></div></div>
-      <div class="layer"><div class="lb">Armazenamento</div><div class="lv"><b>BigQuery</b> · <b>Amazon S3</b> · <span>Redshift</span> · <span>Parquet</span></div></div>
-      <div class="layer"><div class="lb">Visualização</div><div class="lv"><span>Power BI</span> · <span>Tableau</span> · <span>QuickSight</span> · <span>Looker Studio</span></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PROJETOS PROFISSIONAIS ============ -->
-<section id="projetos-pro">
-  <div class="wrap">
-    <p class="eyebrow"><b>05</b> Projetos Profissionais</p>
-    <h2 class="sec">Sistemas desenvolvidos fora do ambiente de trabalho.</h2>
-    <p class="lede">Frameworks e ferramentas construídos com os mesmos princípios das Folhas 01–05: contrato explícito, estado versionado em código e operação repetível. Alguns influenciaram decisões adotadas em produção.</p>
-
-    <!-- FOLHA 06 -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Framework de qualidade de dados — cross-source</h3>
-        <span class="id"><b>FOLHA 06</b> · data-quality-checks · GCP · Composer</span>
-      </div>
-      <div class="canvas">
-        <svg class="dg" viewBox="0 0 900 310" role="img" aria-label="Fluxo de validação: três fontes de dados (Oracle, Salesforce, BigQuery) convergem em contratos de config YAML, passam por três engines de validação e o resultado é persistido no BigQuery">
-          <text class="t-num" x="10" y="16">FLUXO DE VALIDAÇÃO — FONTE → ENGINE → RESULTADO</text>
-
-          <rect class="bx" x="10" y="26" width="180" height="44" rx="1"/>
-          <text x="24" y="47">Oracle</text><text class="t-sm" x="24" y="62">banco de origem</text>
-
-          <rect class="bx" x="200" y="26" width="180" height="44" rx="1"/>
-          <text x="214" y="47">Salesforce</text><text class="t-sm" x="214" y="62">eventos de CRM</text>
-
-          <rect class="bx" x="390" y="26" width="185" height="44" rx="1"/>
-          <text x="404" y="47">BigQuery / GCS</text><text class="t-sm" x="404" y="62">tabelas e arquivos</text>
-
-          <rect class="bx-mut" x="590" y="26" width="300" height="44" rx="1"/>
-          <text x="604" y="43">DAG Factory · Composer</text><text class="t-sm" x="604" y="60">agendamento · retry · alertas</text>
-
-          <path class="ln-b" d="M100 70 V90"/>
-          <path class="ln-b" d="M290 70 V90"/>
-          <path class="ln-b" d="M482 70 V90"/>
-          <path class="ln-d" d="M740 70 V90"/>
-
-          <rect class="bx-b" x="10" y="90" width="878" height="52" rx="1"/>
-          <text x="24" y="113">Contratos de fonte · config YAML</text>
-          <text class="t-sm" x="24" y="131">schema declarado · engine por source · threshold de falha · campo de referência</text>
-
-          <path class="ln-b" d="M149 142 V162"/>
-          <path class="ln-b" d="M437 142 V162"/>
-          <path class="ln-b" d="M738 142 V162"/>
-
-          <rect class="bx-b" x="10" y="162" width="278" height="66" rx="1"/>
-          <text x="24" y="186">Engine Nativa BQ</text>
-          <text class="t-sm" x="24" y="204">SQL checks nativos BigQuery</text>
-          <text class="t-sm" x="24" y="220">sem overhead externo</text>
-
-          <rect class="bx-b" x="298" y="162" width="278" height="66" rx="1"/>
-          <text x="312" y="186">Soda Core</text>
-          <text class="t-sm" x="312" y="204">rules declarativas</text>
-          <text class="t-sm" x="312" y="220">multi-source</text>
-
-          <rect class="bx-b" x="586" y="162" width="302" height="66" rx="1"/>
-          <text x="600" y="186">Flashback Oracle</text>
-          <text class="t-sm" x="600" y="204">integridade temporal</text>
-          <text class="t-sm" x="600" y="220">SCN como ponto de referência</text>
-
-          <path class="ln-b" d="M149 228 V254"/>
-          <path class="ln-b" d="M437 228 V254"/>
-          <path class="ln-b" d="M737 228 V254"/>
-
-          <rect class="bx-g" x="80" y="254" width="730" height="46" rx="1"/>
-          <text x="94" y="276">Resultado → BigQuery</text>
-          <text class="t-sm" x="94" y="291">um registro por execução · falha também é gravada com motivo</text>
-          <text class="t-grn" x="650" y="270">AUDITORIA PERSISTIDA</text>
-        </svg>
-      </div>
-      <div class="legend"><span><i class="b"></i>fluxo de dados</span><span><i class="k"></i>fonte / resultado</span><span><i style="border-color:#6A716C;border-top-style:dashed"></i>orquestração</span></div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Problema</p>
-          <p>Sem framework genérico de qualidade cross-source: cada origem — Oracle, Salesforce e BigQuery — demandava regras de validação isoladas, escritas de formas diferentes e sem rastreabilidade centralizada. Um desvio de dados em Oracle não tinha o mesmo tratamento que um desvio no BigQuery.</p>
-          <p class="note-h">Solução</p>
-          <p>Interface única para três engines de validação, escolhidas por source e por tipo de check: checks nativos BQ para performance sem overhead externo, Soda Core para regras declarativas multi-source e Flashback Oracle para integridade temporal com referência de SCN. Resultado gravado no BigQuery independentemente de sucesso ou falha — a falha documenta o motivo.</p>
-        </div>
-        <div>
-          <p class="note-h">Decisões</p>
-          <ul class="dec">
-            <li>Config YAML como contrato de validação, não código Python — mudança de threshold vira diff legível, não PR de lógica.</li>
-            <li>Flashback Oracle como referência temporal: o check compara o estado atual com um ponto no tempo via SCN, sem depender de log externo.</li>
-            <li>Engine escolhida por source: o framework não impõe uma única ferramenta, mapeia a melhor opção para cada origem.</li>
-            <li>Resultado persiste mesmo em falha: a auditoria é o dado primário, não o log descartável.</li>
-          </ul>
-          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
-          <ul class="dec">
-            <li>Flashback não é portável fora de Oracle — o mesmo padrão de integridade temporal em outras bases exige adaptação.</li>
-            <li>Soda Core tem ciclo de release externo: mudança na API da ferramenta pode quebrar regras declaradas.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="proj-links">
-        <a href="https://github.com/Renato425636/data-quality-checks" target="_blank" rel="noopener">Repositório ↗</a>
-        <a class="doc" href="https://renato425636.github.io/data-quality-checks/" target="_blank" rel="noopener">Documentação ↗</a>
-      </div>
-      <p class="stack-line"><b>Stack:</b> Python · PySpark · BigQuery · Oracle · Salesforce · Soda Core · pytest · Airflow / Composer</p>
-    </article>
-
-    <!-- FOLHA 07 -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Observabilidade como código — ciclo declarativo</h3>
-        <span class="id"><b>FOLHA 07</b> · pipeline-observability · GCP · Cloud Monitoring</span>
-      </div>
-      <div class="canvas">
-        <svg class="dg" viewBox="0 0 900 268" role="img" aria-label="Ciclo declarativo de observabilidade: Config YAML em Git passa por Validate, Plan e Apply, que provisiona recursos GCP e gera audit trail rastreável">
-          <text class="t-num" x="10" y="16">CICLO DECLARATIVO — YAML → GCP</text>
-
-          <rect class="bx-b" x="10" y="26" width="196" height="56" rx="1"/>
-          <text x="24" y="48">Config YAML em Git</text>
-          <text class="t-sm" x="24" y="64">fonte de verdade</text>
-          <text class="t-sm" x="24" y="80">PR como revisão</text>
-
-          <path class="ln-b" d="M206 54 H230"/>
-
-          <rect class="bx" x="234" y="26" width="196" height="56" rx="1"/>
-          <text x="248" y="48">1 · Validate</text>
-          <text class="t-sm" x="248" y="64">JSON Schema</text>
-          <text class="t-sm" x="248" y="80">sem efeito colateral</text>
-
-          <path class="ln-b" d="M430 54 H454"/>
-
-          <rect class="bx" x="458" y="26" width="196" height="56" rx="1"/>
-          <text x="472" y="48">2 · Plan</text>
-          <text class="t-sm" x="472" y="64">diff atual vs. desejado</text>
-          <text class="t-sm" x="472" y="80">output legível por humano</text>
-
-          <path class="ln-b" d="M654 54 H678"/>
-
-          <rect class="bx-b" x="682" y="26" width="208" height="56" rx="1"/>
-          <text x="696" y="46">3 · Apply</text>
-          <text class="t-sm" x="696" y="62">idempotente</text>
-          <text class="t-grn" x="696" y="78">ÚNICO PONTO DE MUTAÇÃO</text>
-
-          <path class="ln-b" d="M786 82 V98 H105 V110"/>
-          <path class="ln-b" d="M786 82 V98 H305 V110"/>
-          <path class="ln-b" d="M786 82 V98 H505 V110"/>
-          <path class="ln-b" d="M786 82 V98 H750 V110"/>
-
-          <rect class="bx" x="10" y="110" width="190" height="52" rx="1"/>
-          <text x="24" y="132">Log-Based Metrics</text>
-          <text class="t-sm" x="24" y="148">métricas de log</text>
-
-          <rect class="bx" x="210" y="110" width="190" height="52" rx="1"/>
-          <text x="224" y="132">Alert Policies</text>
-          <text class="t-sm" x="224" y="148">thresholds e janelas</text>
-
-          <rect class="bx" x="410" y="110" width="190" height="52" rx="1"/>
-          <text x="424" y="132">Dashboards</text>
-          <text class="t-sm" x="424" y="148">Cloud Monitoring</text>
-
-          <rect class="bx" x="610" y="110" width="280" height="52" rx="1"/>
-          <text x="624" y="132">Notif. Channels</text>
-          <text class="t-sm" x="624" y="148">Slack · PagerDuty · e-mail</text>
-
-          <path class="ln-b" d="M105 162 V198"/>
-          <path class="ln-b" d="M305 162 V198"/>
-          <path class="ln-b" d="M505 162 V198"/>
-          <path class="ln-b" d="M750 162 V198"/>
-
-          <rect class="bx-g" x="50" y="198" width="800" height="52" rx="1"/>
-          <text x="64" y="220">Audit Trail · audit.jsonl</text>
-          <text class="t-sm" x="64" y="238">recurso · operação · estado anterior → novo · timestamp · dry-run flag</text>
-          <text class="t-grn" x="726" y="218">RASTREÁVEL</text>
-        </svg>
-      </div>
-      <div class="legend"><span><i class="b"></i>fluxo declarativo</span><span><i style="border-color:#2C6B4E"></i>recursos GCP provisionados</span><span><i class="k"></i>audit trail</span></div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Problema</p>
-          <p>Recursos de observabilidade — alertas, métricas de log, dashboards e canais de notificação — eram criados manualmente no console GCP. Sem versionamento, sem rastreabilidade e sem forma de auditar o que mudou, quando e por quem. Rollback significava recriar à mão.</p>
-          <p class="note-h">Solução</p>
-          <p>Ciclo declarativo validate → plan → apply inspirado em IaC: o YAML é a fonte de verdade, o plan gera um diff legível antes de qualquer mutação e o apply executa de forma idempotente. Todo apply gera um registro em audit.jsonl com o estado anterior, o novo estado e o timestamp — incluindo dry-runs.</p>
-        </div>
-        <div>
-          <p class="note-h">Decisões</p>
-          <ul class="dec">
-            <li>Dry-run como padrão: nenhuma mutação sem passar pelo ciclo validate → plan.</li>
-            <li>Estado desejado como verdade, não o procedimento — o apply reconcilia, não executa passos.</li>
-            <li>Audit trail em arquivo local (audit.jsonl): simples, portável, sem dependência de serviço externo.</li>
-            <li>PR como ponto de revisão: mudança de observabilidade passa pelo mesmo fluxo de código.</li>
-          </ul>
-          <p class="note-h risk" style="margin-top:20px">Trade-offs</p>
-          <ul class="dec">
-            <li>Métricas nativas GCP fora do escopo inicial — cobertura parcial: apenas recursos configuráveis via API estão no ciclo.</li>
-            <li>Acoplamento ao Cloud Monitoring API: mudança de schema da API requer adaptação do motor de apply.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="proj-links">
-        <a href="https://github.com/Renato425636/pipeline-observability" target="_blank" rel="noopener">Repositório ↗</a>
-        <a class="doc" href="https://renato425636.github.io/pipeline-observability/" target="_blank" rel="noopener">Documentação ↗</a>
-      </div>
-      <p class="stack-line"><b>Stack:</b> Python · Google Cloud Monitoring · Cloud Logging · JSON Schema · pytest · GitHub Actions</p>
-    </article>
-
-    <!-- Cards profissionais simplificados -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Toolkit de proteção de dados</h3>
-        <span class="id"><b>Ref. Folha 01</b> · data-protection-toolkit · GCP</span>
-      </div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Sobre o repositório</p>
-          <p>Inspeção de PII, mascaramento e classificação de dados sensíveis em GCP e GCS. Publicado como repositório de referência independente com os mesmos princípios do framework descrito na Folha 01 — Cloud DLP para detecção, política de mascaramento por tipo de campo e API de serviço para integração.</p>
-        </div>
-        <div>
-          <p class="note-h">Escopo técnico</p>
-          <ul class="dec">
-            <li>Cloud DLP para detecção e classificação de PII em GCS e BigQuery</li>
-            <li>Mascaramento configurável por tipo de campo via regras declaradas</li>
-            <li>FastAPI para exposição como microsserviço consumível</li>
-          </ul>
-        </div>
-      </div>
-      <div class="proj-links">
-        <a href="https://github.com/Renato425636/data-protection-toolkit" target="_blank" rel="noopener">Repositório ↗</a>
-        <a class="doc" href="https://renato425636.github.io/data-protection-toolkit/" target="_blank" rel="noopener">Documentação ↗</a>
-      </div>
-      <p class="stack-line"><b>Stack:</b> Python · FastAPI · Cloud DLP · GCS · BigQuery · pytest · GitHub Actions</p>
-    </article>
-
-    <article class="sheet">
-      <div class="sheet-head">
-        <h3>Serviço de gestão de acesso ao datalake</h3>
-        <span class="id"><b>Ref. Folha 02</b> · datalake-access-layer · GCP</span>
-      </div>
-      <div class="notes">
-        <div>
-          <p class="note-h">Sobre o repositório</p>
-          <p>API de concessão e revogação de acesso com núcleo de decisão versionado em código. Arquitetura análoga à descrita na Folha 02 — separação entre decisão e aplicação, prazo de validade por padrão e auditoria de toda concessão —, publicada como referência independente.</p>
-        </div>
-        <div>
-          <p class="note-h">Escopo técnico</p>
-          <ul class="dec">
-            <li>Endpoint de concessão e revogação com idempotência garantida</li>
-            <li>Núcleo de decisão baseado em papel × recurso × sensibilidade</li>
-            <li>Integração direta com GCP IAM e registro de auditoria por operação</li>
-          </ul>
-        </div>
-      </div>
-      <div class="proj-links">
-        <a href="https://github.com/Renato425636/datalake-access-layer" target="_blank" rel="noopener">Repositório ↗</a>
-        <a class="doc" href="https://renato425636.github.io/datalake-access-layer/" target="_blank" rel="noopener">Documentação ↗</a>
-      </div>
-      <p class="stack-line"><b>Stack:</b> Python · FastAPI · GCP IAM · BigQuery · pytest · GitHub Actions</p>
-    </article>
-  </div>
-</section>
-
-<!-- ============ ESTUDOS ============ -->
-<section id="projetos-pessoais">
-  <div class="wrap">
-    <p class="eyebrow"><b>06</b> Estudos &amp; Exploração</p>
-    <h2 class="sec">Experimentos publicados como referência.</h2>
-    <p class="lede">Exercícios de mecânica — tuning de pipeline, modelagem dimensional, window functions, normalização de JSON. Código publicado como referência, não como produção.</p>
-    <div class="cards">
-      <div class="card">
-        <span class="badge-study">Estudo</span>
-        <h4>Tuning de pipeline: cache e broadcast</h4>
-        <p>Refatoração de um ETL pesado mostrando o efeito de broadcast join e cache no plano de execução e no custo.</p>
-        <span class="tg">PySpark · Performance</span>
-        <div class="card-links">
-          <a href="https://github.com/Renato425636/etl_dados_olist_optmization" target="_blank" rel="noopener">Repositório ↗</a>
-        </div>
-      </div>
-      <div class="card">
-        <span class="badge-study">Estudo</span>
-        <h4>Modelagem dimensional</h4>
-        <p>ETL que transforma dados transacionais brutos em um star schema pronto para consumo analítico.</p>
-        <span class="tg">Data Modeling · SQL</span>
-        <div class="card-links">
-          <a href="https://github.com/Renato425636/etl_dados_olist" target="_blank" rel="noopener">Repositório ↗</a>
-          <a class="doc" href="https://renato425636.github.io/etl_dados_olist/" target="_blank" rel="noopener">Docs ↗</a>
-        </div>
-      </div>
-      <div class="card">
-        <span class="badge-study">Estudo</span>
-        <h4>Sessões de usuário com window functions</h4>
-        <p>Agrupamento de logs de evento em sessões, com tratamento de intervalo ocioso e evento fora de ordem.</p>
-        <span class="tg">PySpark · Analytics</span>
-        <div class="card-links">
-          <a href="https://github.com/Renato425636/user_sessions" target="_blank" rel="noopener">Repositório ↗</a>
-          <a class="doc" href="https://renato425636.github.io/user_sessions/" target="_blank" rel="noopener">Docs ↗</a>
-        </div>
-      </div>
-      <div class="card">
-        <span class="badge-study">Estudo</span>
-        <h4>Normalização de JSON aninhado</h4>
-        <p>Ingestão de payloads semiestruturados de API e achatamento em tabelas consultáveis, com esquema explícito.</p>
-        <span class="tg">API · Data Wrangling</span>
-        <div class="card-links">
-          <a href="https://github.com/Renato425636/etl_pyspark_countries" target="_blank" rel="noopener">Repositório ↗</a>
-          <a class="doc" href="https://renato425636.github.io/etl_pyspark_countries/" target="_blank" rel="noopener">Docs ↗</a>
-        </div>
-      </div>
-      <a class="card" href="https://github.com/Renato425636" target="_blank" rel="noopener">
-        <h4>Todos os repositórios</h4>
-        <p>O restante do laboratório, incluindo experimentos em andamento.</p>
-        <span class="tg">GitHub ↗</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CREDENCIAIS ============ -->
-<section id="credenciais">
-  <div class="wrap">
-    <p class="eyebrow"><b>07</b> Credenciais</p>
-    <h2 class="sec">Formação e certificações.</h2>
     <div class="creds">
       <div>
-        <p class="note-h">Formação</p>
+        <h3><span lang="en">Certifications</span><span lang="pt-BR">Certificações</span></h3>
         <ul>
-          <li>Bacharelado em Ciência e Tecnologia — UFABC <span>2019 — 2026</span></li>
-          <li>Universidade Federal do ABC · ênfase em Engenharia <span>Santo André, SP</span></li>
-        </ul>
-        <p class="note-h" style="margin-top:26px">Idiomas</p>
-        <ul>
-          <li>Português <span>nativo</span></li>
-          <li>Inglês <span>técnico / profissional</span></li>
+          <li>Associate - Data Engineering</li>
+          <li>Associate - Analytics Engineering</li>
+          <li>Associate - Data Modelling</li>
+          <li>Fundamentals of Financial and Management Accounting</li>
+          <li>Batalha de Dados <span lang="en">(pt-BR)</span></li>
         </ul>
       </div>
       <div>
-        <p class="note-h">Certificações</p>
-        <ul>
-          <li>AWS Certified Cloud Practitioner <span>concluída</span></li>
-          <li>Associate — Data Engineering <span>concluída</span></li>
-          <li>Associate — Analytics Engineering <span>concluída</span></li>
-          <li>Associate — Data Modelling <span>concluída</span></li>
-        </ul>
+        <h3><span lang="en">Education</span><span lang="pt-BR">Formação</span></h3>
+        <p>Universidade Federal do ABC (UFABC)<br><span lang="en">Bachelor's in Science and Technology / Engineering</span><span lang="pt-BR">Bacharelado em Ciência e Tecnologia / Engenharia</span><br><span class="mono">2019 – 2026</span></p>
+      </div>
+      <div>
+        <h3><span lang="en">Languages</span><span lang="pt-BR">Idiomas</span></h3>
+        <p><span lang="en">Portuguese, native<br>English, advanced</span><span lang="pt-BR">Português, nativo<br>Inglês, avançado</span></p>
       </div>
     </div>
-  </div>
-</section>
-
+  </section>
 </main>
 
-<footer id="contato">
-  <div class="wrap">
-    <p class="eyebrow"><b>08</b> Contato</p>
-    <h2>Aberto a conversas sobre engenharia de dados e de plataforma.</h2>
-    <div class="contact">
-      <a href="mailto:renatoassisparente@gmail.com"><b>E-mail</b>renatoassisparente@gmail.com</a>
-      <a href="https://www.linkedin.com/in/renato-assis-schiavon-parente-a323011b3" target="_blank" rel="noopener"><b>LinkedIn</b>/in/renato-assis-schiavon-parente ↗</a>
-      <a href="https://github.com/Renato425636" target="_blank" rel="noopener"><b>GitHub</b>@Renato425636 ↗</a>
-      <a href="tel:+5511999945133"><b>Telefone</b>+55 11 99994-5133</a>
+<footer class="note note--close" id="contact" aria-labelledby="contact-h">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <div class="close">
+    <p class="serial serial--tl" aria-hidden="true">RP 425636 · SP</p>
+    <h2 id="contact-h"><span lang="en">Let's talk</span><span lang="pt-BR">Vamos conversar</span></h2>
+    <p class="close__lede"><span lang="en">Based in São Paulo (UTC−3), open to remote data engineering roles. Email is the fastest way to reach me.</span><span lang="pt-BR">Moro em São Paulo (UTC−3) e estou aberto a vagas remotas de engenharia de dados. E-mail é o jeito mais rápido de falar comigo.</span></p>
+    <a class="close__mail" href="mailto:renatoassisparente@gmail.com">renatoassisparente@gmail.com</a>
+    <div class="actions">
+      <a class="btn" href="cv-renato-parente-en.pdf" lang="en" download><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Download CV <small>PDF</small></a>
+      <a class="btn" href="cv-renato-parente-pt.pdf" lang="pt-BR" download><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Baixar CV <small>PDF</small></a>
+      <a class="btn btn--quiet" href="https://linkedin.com/in/renato-assis-schiavon-parente" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a>
+      <a class="btn btn--quiet" href="https://github.com/Renato425636" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
     </div>
     <div class="colophon">
-      <span>São Paulo, Brasil</span>
-      <span>Folhas 01—07 · rev. 2026.08</span>
+      <p>© 2026 Renato Assis Schiavon Parente</p>
+      <p><a href="https://github.com/Renato425636/data-system-design">Design docs</a> · <a href="https://github.com/Renato425636/Renato425636.github.io"><span lang="en">Site source</span><span lang="pt-BR">Código do site</span></a></p>
+      <p><span lang="en">Static site. No cookies, trackers or analytics.</span><span lang="pt-BR">Site estático. Sem cookies, rastreadores ou analytics.</span></p>
     </div>
+    <p class="serial serial--br" aria-hidden="true">RP 425636 · SP</p>
   </div>
+  <div class="microprint microprint--field" aria-hidden="true"></div>
 </footer>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-seal" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="16" cy="16" r="14.5"/><circle cx="16" cy="16" r="11"/><path d="M16 5.5c3 3.2 3 7.3 0 10.5-3-3.2-3-7.3 0-10.5zM16 26.5c3-3.2 3-7.3 0-10.5-3 3.2-3 7.3 0 10.5zM5.5 16c3.2-3 7.3-3 10.5 0-3.2 3-7.3 3-10.5 0zM26.5 16c-3.2-3-7.3-3-10.5 0 3.2 3 7.3 3 10.5 0z"/></g></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></g></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.8 1.2-1.8 2.5v4.8h-4z"/></symbol>
+</svg>
+
+<script src="main.js" defer></script>
 </body>
 </html>

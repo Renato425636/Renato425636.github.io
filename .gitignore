@@ -1,0 +1,5 @@
+.DS_Store
+# Impeccable working material (direction contract, rolls, mocks, review captures) stays local:
+# everything committed here is served by GitHub Pages.
+.impeccable/*
+!.impeccable/design.json

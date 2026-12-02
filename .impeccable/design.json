@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T01:15:10Z",
+  "title": "Design System: Renato Parente · Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "intaglio-field": {
+        "role": "primary",
+        "displayName": "Intaglio Field",
+        "tonalRamp": [
+          "#061416",
+          "#08191b",
+          "#0b2d32",
+          "#0f3a40",
+          "#2c5a5f",
+          "#5f8f8c",
+          "#a9c6bf",
+          "#e7f0ea"
+        ]
+      },
+      "petrol-ink": {
+        "role": "primary",
+        "displayName": "Petrol Ink"
+      },
+      "serial-vermilion": {
+        "role": "secondary",
+        "displayName": "Serial Vermilion",
+        "tonalRamp": [
+          "#3a0f08",
+          "#6a1d10",
+          "#ad2f1c",
+          "#d0482f",
+          "#f08c70",
+          "#f5b09b",
+          "#f3c9bd",
+          "#fbe9e3"
+        ]
+      },
+      "security-paper": {
+        "role": "neutral",
+        "displayName": "Security Paper"
+      },
+      "engrave-line": {
+        "role": "tertiary",
+        "displayName": "Engrave Line"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Name and closing headline only. Uppercase, width 125%."
+      },
+      "label": {
+        "displayName": "Ledger label",
+        "purpose": "dt labels in case and register ledgers."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Dates, repo names, stacks, serials."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All state transitions and the engrave reveal."
+      },
+      {
+        "name": "dur-fast",
+        "value": "140ms",
+        "purpose": "Hover and toggle state changes."
+      },
+      {
+        "name": "dur-engrave",
+        "value": "2200ms",
+        "purpose": "Hero rosette engraving, once on load, staggered 70ms per band."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "640px"
+      },
+      {
+        "name": "medium",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action per viewport (Email me).",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Email me</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;font:600 13px/1 Archivo,Arial,sans-serif;letter-spacing:.02em;text-decoration:none;border-radius:2px;outline:1px solid transparent;outline-offset:3px;transition:background-color 140ms cubic-bezier(.16,1,.3,1),outline-color 140ms}.ds-btn-primary{background:#f08c70;color:#0b2d32;border:1px solid #f08c70}.ds-btn-primary:hover{outline-color:#f08c70}.ds-btn:focus-visible{outline:2px solid #f08c70}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Download CV and other secondary actions on the field.",
+      "html": "<div style=\"background:#0f3a40;padding:24px\"><a class=\"ds-btn2\" href=\"#\">Download CV</a></div>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;font:600 13px/1 Archivo,Arial,sans-serif;color:#e7f0ea;text-decoration:none;border:1px solid rgba(231,240,234,.55);border-radius:2px;outline:1px solid transparent;outline-offset:3px;transition:background-color 140ms,outline-color 140ms}.ds-btn2:hover{background:rgba(231,240,234,.1);outline-color:rgba(231,240,234,.35)}.ds-btn2:focus-visible{outline:2px solid #f08c70}"
+    },
+    {
+      "name": "Language toggle",
+      "kind": "nav",
+      "description": "EN/PT segmented control in the top bar.",
+      "html": "<div style=\"background:#0f3a40;padding:16px\"><div class=\"ds-seg\"><button aria-pressed=\"true\">EN</button><button aria-pressed=\"false\">PT</button></div></div>",
+      "css": ".ds-seg{display:inline-flex;border:1px solid rgba(231,240,234,.35);border-radius:2px}.ds-seg button{border:0;background:transparent;color:#a9c6bf;font:600 11px/1 'Martian Mono',monospace;min-width:44px;min-height:44px;cursor:pointer}.ds-seg button[aria-pressed=true]{background:#e7f0ea;color:#0f3a40}.ds-seg button:hover{color:#e7f0ea}"
+    },
+    {
+      "name": "Ledger row",
+      "kind": "custom",
+      "description": "One Context/Decision/Rejected/Impact row.",
+      "html": "<dl class=\"ds-cdri\"><div><dt>Impact</dt><dd><strong>~99% less time</strong> to grant data access, per request.</dd></div></dl>",
+      "css": ".ds-cdri{margin:0;background:#e8eee9;padding:16px;color:#10353a;font:400 17px/1.6 Archivo,Arial,sans-serif}.ds-cdri div{display:grid;grid-template-columns:11rem 1fr;gap:24px;border-top:1px solid #b3c4bb;padding:16px 0}.ds-cdri dt{font:500 11px/1.9 'Martian Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#39575a}.ds-cdri dd{margin:0}.ds-cdri strong{font-weight:700}"
+    },
+    {
+      "name": "Register number",
+      "kind": "chip",
+      "description": "Nº label for a register entry.",
+      "html": "<p class=\"ds-no\">Nº 01</p>",
+      "css": ".ds-no{font:500 13px/1.6 'Martian Mono',monospace;letter-spacing:.06em;color:#ad2f1c;white-space:nowrap}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The verifiable document",
+    "overview": "Security printing for a data-governance engineer: petrol intaglio field for the opening and close, security paper for the evidence, vermilion serial ink for identifiers and the one primary action, and guilloche seals drawn deterministically from a hash of each name.",
+    "keyCharacteristics": [
+      "Two inks only",
+      "Ledger rows, no cards",
+      "Wide engraved capitals, mono for data",
+      "Generated linework as the only illustration"
+    ],
+    "rules": [
+      {
+        "name": "The Two Inks Rule",
+        "body": "Petrol and vermilion are the only inks.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serial Rule",
+        "body": "Vermilion marks serials, numbers, figures and the single primary action.",
+        "section": "colors"
+      },
+      {
+        "name": "Mono is for data",
+        "body": "Martian Mono only for dates, identifiers, stacks and serials.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Pair every claim with a CV line or a repository",
+      "Keep EN and PT-BR in paired elements"
+    ],
+    "donts": [
+      "No stats row under the hero",
+      "No shadows, gradients or glow",
+      "No phone number"
+    ]
+  }
+}
