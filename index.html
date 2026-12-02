@@ -257,43 +257,83 @@
         </div>
       </li>
 
-      <li class="reg is-early" data-repo="agentic-data-catalog">
+      <li class="reg" data-repo="agentic-data-catalog">
         <p class="reg__no">Nº 03</p>
         <div class="reg__seal"><svg class="seal" data-seal="agentic-data-catalog" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
         <div class="reg__body">
           <h3><a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
           <p class="reg__lede"><span lang="en">A metadata catalog AI agents search, understand and query over MCP: lineage, semantic descriptions and column-level masking enforced on the parsed SQL.</span><span lang="pt-BR">Um catálogo de metadados que agentes de IA buscam, entendem e consultam via MCP: lineage, descrições semânticas e mascaramento por coluna aplicado sobre o SQL parseado.</span></p>
-          <p class="status status--live"><span lang="en">Published; write-up in progress</span><span lang="pt-BR">Publicado; documentação em andamento</span></p>
+          <dl class="cdri cdri--tight">
+            <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+              <dd><span lang="en">An agent with warehouse access writes SQL nobody reviews. If permissions live only in a prompt, <code>SELECT *</code> or an alias is enough to read a CPF column.</span><span lang="pt-BR">Um agente com acesso ao warehouse escreve SQL que ninguém revisa. Se a permissão vive só no prompt, um <code>SELECT *</code> ou um alias basta para ler uma coluna de CPF.</span></dd></div>
+            <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+              <dd><span lang="en">Expose four MCP tools (search, describe, lineage, run_sql) and route every query through a gateway that parses it with sqlglot, expands <code>*</code>, replaces masked columns with a SHA-256 of the value and rejects filters on them. The caller's identity comes from the server, never from the agent.</span><span lang="pt-BR">Expor quatro ferramentas MCP (search, describe, lineage, run_sql) e passar toda consulta por um gateway que a parseia com sqlglot, expande <code>*</code>, troca colunas mascaradas por um SHA-256 do valor e recusa filtros sobre elas. A identidade de quem chama vem do servidor, nunca do agente.</span></dd></div>
+            <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+              <dd><span lang="en">Masking rules in the system prompt (one jailbreak away from a leak). Regex rewriting of SQL (aliases and subqueries slip through). Vector search for discovery (BM25 with layer boosts is explainable and needs no embedding service).</span><span lang="pt-BR">Regras de mascaramento no system prompt (a um jailbreak de vazar). Reescrever SQL com regex (aliases e subqueries escapam). Busca vetorial para descoberta (BM25 com peso por camada é explicável e dispensa serviço de embeddings).</span></dd></div>
+            <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+              <dd><span lang="en"><strong>0 masked values</strong> returned through <code>SELECT *</code>, aliases or joins in the test suite. Results capped at <strong>200 rows</strong> per call. Filtering on a masked column is <strong>rejected</strong>, so it can't be used to guess values. <strong>30 tests</strong> in CI.</span><span lang="pt-BR"><strong>0 valores mascarados</strong> retornados via <code>SELECT *</code>, aliases ou joins na suíte de testes. Resultados limitados a <strong>200 linhas</strong> por chamada. Filtro sobre coluna mascarada é <strong>recusado</strong>, então não serve para adivinhar valores. <strong>30 testes</strong> na CI.</span></dd></div>
+          </dl>
+          <p class="stack">Python · MCP · sqlglot · DuckDB · BM25</p>
         </div>
       </li>
 
-      <li class="reg is-pending" data-repo="data-access-api">
+      <li class="reg" data-repo="data-access-api">
         <p class="reg__no">Nº 04</p>
         <div class="reg__seal"><svg class="seal" data-seal="data-access-api" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
         <div class="reg__body">
-          <h3><span class="reg__name">data-access-api</span></h3>
-          <p class="reg__lede"><span lang="en">Spec-first API for access grants (OpenAPI 3.1): versioning, cursor pagination, RFC 9457 errors, idempotency keys and OAuth scopes, with a FastAPI implementation and contract tests.</span><span lang="pt-BR">API spec-first para concessão de acesso (OpenAPI 3.1): versionamento, paginação por cursor, erros RFC 9457, chaves de idempotência e escopos OAuth, com implementação em FastAPI e testes de contrato.</span></p>
-          <p class="status"><span lang="en">In preparation, not public yet</span><span lang="pt-BR">Em preparação, ainda não público</span></p>
+          <h3><a href="https://github.com/Renato425636/data-access-api">data-access-api<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p class="reg__lede"><span lang="en">Spec-first API for access grants (OpenAPI 3.1), with a FastAPI implementation tested against the contract.</span><span lang="pt-BR">API spec-first para concessão de acesso (OpenAPI 3.1), com implementação em FastAPI testada contra o contrato.</span></p>
+          <dl class="cdri cdri--tight">
+            <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+              <dd><span lang="en">Access requests by ticket are slow and hard to audit, and every internal tool that needs to grant access ends up reinventing the same call with its own error format and retry bugs.</span><span lang="pt-BR">Pedidos de acesso por chamado são lentos e difíceis de auditar, e cada ferramenta interna que precisa conceder acesso reinventa a mesma chamada com seu próprio formato de erro e bugs de retry.</span></dd></div>
+            <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+              <dd><span lang="en">Write the contract first and lint it with house rules in Spectral. Require an <code>Idempotency-Key</code> on create, page with opaque cursors, return RFC 9457 problem details for every error, protect revokes with <code>ETag</code>/<code>If-Match</code>, and split OAuth scopes into read and write. Grants expire by default and need a justification.</span><span lang="pt-BR">Escrever o contrato primeiro e lintar com regras da casa no Spectral. Exigir <code>Idempotency-Key</code> na criação, paginar com cursores opacos, devolver problem details RFC 9457 em todo erro, proteger a revogação com <code>ETag</code>/<code>If-Match</code> e separar escopos OAuth em leitura e escrita. Grants expiram por padrão e exigem justificativa.</span></dd></div>
+            <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+              <dd><span lang="en">A spec generated from code (documents what the code happens to do). Page numbers (skip or repeat items when grants are created mid-listing). Best-effort retries (a timeout becomes a duplicate grant). Permanent grants to individual users (access outlives people's roles).</span><span lang="pt-BR">Spec gerada a partir do código (documenta o que o código faz por acaso). Paginação por número de página (pula ou repete itens quando grants são criados durante a listagem). Retry sem garantia (um timeout vira grant duplicado). Grants permanentes para usuários individuais (o acesso sobrevive à troca de função).</span></dd></div>
+            <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+              <dd><span lang="en"><strong>0 duplicate grants</strong> on retried creates. <strong>Every operation</strong> in the spec implemented and <strong>every response</strong> validated against its schema in CI. <strong>One error shape</strong> across all endpoints. <strong>90-day</strong> default expiry. <strong>21 tests</strong>, 98% coverage.</span><span lang="pt-BR"><strong>0 grants duplicados</strong> em criações repetidas. <strong>Toda operação</strong> da spec implementada e <strong>toda resposta</strong> validada contra o schema na CI. <strong>Um formato de erro</strong> em todos os endpoints. Expiração padrão de <strong>90 dias</strong>. <strong>21 testes</strong>, 98% de cobertura.</span></dd></div>
+          </dl>
+          <p class="stack">OpenAPI 3.1 · FastAPI · Spectral · JSON Schema · pytest</p>
         </div>
       </li>
 
-      <li class="reg is-pending" data-repo="dbt-lakehouse-template">
+      <li class="reg" data-repo="dbt-lakehouse-template">
         <p class="reg__no">Nº 05</p>
         <div class="reg__seal"><svg class="seal" data-seal="dbt-lakehouse-template" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
         <div class="reg__body">
-          <h3><span class="reg__name">dbt-lakehouse-template</span></h3>
-          <p class="reg__lede"><span lang="en">dbt staging → intermediate → marts on DuckDB, with tests, docs and CI.</span><span lang="pt-BR">dbt staging → intermediate → marts sobre DuckDB, com testes, documentação e CI.</span></p>
-          <p class="status"><span lang="en">In preparation, not public yet</span><span lang="pt-BR">Em preparação, ainda não público</span></p>
+          <h3><a href="https://github.com/Renato425636/dbt-lakehouse-template">dbt-lakehouse-template<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p class="reg__lede"><span lang="en">dbt staging → intermediate → marts on DuckDB, with enforced contracts and an incremental model proven idempotent in CI.</span><span lang="pt-BR">dbt staging → intermediate → marts sobre DuckDB, com contratos aplicados e um modelo incremental com idempotência provada na CI.</span></p>
+          <dl class="cdri cdri--tight">
+            <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+              <dd><span lang="en">Source data arrives duplicated, mis-cased and late. Incremental models that only append lose late corrections, and a mart column renamed upstream breaks dashboards before anyone notices.</span><span lang="pt-BR">O dado de origem chega duplicado, com caixa inconsistente e atrasado. Modelos incrementais que só fazem append perdem correções tardias, e uma coluna de mart renomeada na origem quebra dashboards antes de alguém perceber.</span></dd></div>
+            <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+              <dd><span lang="en">Deduplicate once in staging. Rebuild the fact table incrementally with <code>delete+insert</code> on the order key over a late-arrival lookback window. Enforce dbt contracts on every mart, define GMV and cancellation rate in one place, and test reconciliation (order total = sum of its lines).</span><span lang="pt-BR">Deduplicar uma vez no staging. Reconstruir a fato incrementalmente com <code>delete+insert</code> pela chave do pedido numa janela de lookback para dados atrasados. Aplicar contratos dbt em toda mart, definir GMV e taxa de cancelamento num só lugar e testar reconciliação (total do pedido = soma das linhas).</span></dd></div>
+            <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+              <dd><span lang="en">Append-only incremental (late events lost). Deduplicating in each mart (several chances to get it wrong). Contracts as documentation only (a dropped column reaches consumers). A <code>dbt_utils</code> dependency (CI tied to the package hub).</span><span lang="pt-BR">Incremental só com append (eventos atrasados se perdem). Deduplicar em cada mart (várias chances de errar). Contratos só como documentação (uma coluna removida chega ao consumidor). Dependência de <code>dbt_utils</code> (CI presa ao package hub).</span></dd></div>
+            <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+              <dd><span lang="en">Incremental run <strong>equals a full refresh</strong>, checked on every push. <strong>100% of injected duplicate events</strong> removed before the marts. A retyped or dropped mart column <strong>fails the build</strong>. <strong>27 models and tests</strong>, <strong>$0</strong> warehouse cost in CI.</span><span lang="pt-BR">Execução incremental <strong>igual a um full refresh</strong>, verificada a cada push. <strong>100% dos eventos duplicados injetados</strong> removidos antes das marts. Coluna de mart removida ou com tipo alterado <strong>quebra o build</strong>. <strong>27 modelos e testes</strong>, custo de warehouse <strong>$0</strong> na CI.</span></dd></div>
+          </dl>
+          <p class="stack">dbt · DuckDB · SQL · GitHub Actions</p>
         </div>
       </li>
 
-      <li class="reg is-pending" data-repo="streaming-ingestion-reference">
+      <li class="reg" data-repo="streaming-ingestion-reference">
         <p class="reg__no">Nº 06</p>
         <div class="reg__seal"><svg class="seal" data-seal="streaming-ingestion-reference" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
         <div class="reg__body">
-          <h3><span class="reg__name">streaming-ingestion-reference</span></h3>
-          <p class="reg__lede"><span lang="en">Apache Beam from Pub/Sub to BigQuery with a dead-letter queue, Terraform and DirectRunner tests.</span><span lang="pt-BR">Apache Beam de Pub/Sub para BigQuery com dead-letter queue, Terraform e testes com DirectRunner.</span></p>
-          <p class="status"><span lang="en">In preparation, not public yet</span><span lang="pt-BR">Em preparação, ainda não público</span></p>
+          <h3><a href="https://github.com/Renato425636/streaming-ingestion-reference">streaming-ingestion-reference<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p class="reg__lede"><span lang="en">Pub/Sub to BigQuery with Apache Beam: contract validation, dead-letter routing and event-time windows that revise on late data.</span><span lang="pt-BR">Pub/Sub para BigQuery com Apache Beam: validação de contrato, roteamento para dead-letter e janelas por event time que se corrigem com dado atrasado.</span></p>
+          <dl class="cdri cdri--tight">
+            <div><dt><span lang="en">Context</span><span lang="pt-BR">Contexto</span></dt>
+              <dd><span lang="en">A producer deploy with a bad field either crashes a streaming job or silently corrupts tables. And aggregating by arrival time puts a delayed order in the wrong window.</span><span lang="pt-BR">Um deploy do produtor com um campo errado ou derruba o job de streaming ou corrompe tabelas em silêncio. E agregar por horário de chegada coloca um pedido atrasado na janela errada.</span></dd></div>
+            <div><dt><span lang="en">Decision</span><span lang="pt-BR">Decisão</span></dt>
+              <dd><span lang="en">Validate every message against the event contract and route violations to a dead-letter table with the reason. Aggregate in 5-minute event-time windows with 1 hour of allowed lateness and accumulating panes; keep later events in the raw table for batch reconciliation. Terraform owns the tables, so the job writes with <code>CREATE_NEVER</code>.</span><span lang="pt-BR">Validar toda mensagem contra o contrato do evento e mandar violações para uma tabela dead-letter com o motivo. Agregar em janelas de 5 minutos por event time, com 1 hora de atraso permitido e panes acumulativos; eventos mais atrasados ficam na tabela raw para reconciliação em batch. As tabelas são do Terraform, então o job escreve com <code>CREATE_NEVER</code>.</span></dd></div>
+            <div><dt><span lang="en">Rejected alternatives</span><span lang="pt-BR">Alternativas descartadas</span></dt>
+              <dd><span lang="en">Failing the job on bad input (one producer stops the pipeline). Processing-time windows (network delay moves orders between windows). Keeping windows open indefinitely (unbounded state). Tables created by the job (schema changes skip review).</span><span lang="pt-BR">Falhar o job com entrada ruim (um produtor para o pipeline). Janelas por processing time (atraso de rede move pedidos de janela). Manter janelas abertas indefinidamente (estado sem limite). Tabelas criadas pelo job (mudança de schema sem revisão).</span></dd></div>
+            <div><dt><span lang="en">Impact</span><span lang="pt-BR">Impacto</span></dt>
+              <dd><span lang="en"><strong>0 crashes</strong> from malformed input: every reject lands in the dead-letter table <strong>with a reason</strong>. A late event <strong>corrects its window</strong> within 1 hour and is <strong>never lost</strong> from raw. Backlog alert at <strong>5 minutes</strong>. Watermark behaviour tested deterministically with <code>TestStream</code>.</span><span lang="pt-BR"><strong>0 quedas</strong> por entrada malformada: todo rejeito vai para a dead-letter <strong>com motivo</strong>. Um evento atrasado <strong>corrige sua janela</strong> em até 1 hora e <strong>nunca se perde</strong> do raw. Alerta de backlog em <strong>5 minutos</strong>. Comportamento do watermark testado de forma determinística com <code>TestStream</code>.</span></dd></div>
+          </dl>
+          <p class="stack">Apache Beam · Pub/Sub · BigQuery · Terraform · Dataflow</p>
         </div>
       </li>
 
