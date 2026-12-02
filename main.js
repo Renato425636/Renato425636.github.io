@@ -11,14 +11,16 @@
   function store(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
 
   /* ---------- Language ---------- */
+  // Each page can set its own title and description per language with
+  // data-title-en / data-title-pt / data-desc-en / data-desc-pt on <html>.
   var TEXT = {
     en: {
-      title: 'Renato Parente · Senior Data Engineer',
-      desc: 'Senior Data Engineer in São Paulo. Governed data platforms on GCP and AWS: PII masking and tokenization, access APIs, streaming ingestion, dbt, and metadata catalogs for AI agents.'
+      title: root.getAttribute('data-title-en') || 'Renato Parente · Data Engineer',
+      desc: root.getAttribute('data-desc-en') || 'Data Engineer in São Paulo. Governed data platforms on GCP and AWS: PII masking and tokenization, backend APIs, streaming ingestion, dbt, and metadata catalogs for AI agents.'
     },
     pt: {
-      title: 'Renato Parente · Data Engineer Sênior',
-      desc: 'Data Engineer Sênior em São Paulo. Plataformas de dados governadas em GCP e AWS: PII masking e tokenização, APIs de acesso, ingestão em streaming, dbt e catálogos de metadados para agentes de IA.'
+      title: root.getAttribute('data-title-pt') || 'Renato Parente · Data Engineer',
+      desc: root.getAttribute('data-desc-pt') || 'Data Engineer em São Paulo. Plataformas de dados governadas em GCP e AWS: PII masking e tokenização, APIs de backend, ingestão em streaming, dbt e catálogos de metadados para agentes de IA.'
     }
   };
 
@@ -185,7 +187,7 @@
   });
 
   /* ---------- Microprint rules ---------- */
-  var micro = 'RENATO ASSIS SCHIAVON PARENTE · SENIOR DATA ENGINEER · GOVERNED BY DEFAULT · SAO PAULO · ';
+  var micro = 'RENATO ASSIS SCHIAVON PARENTE · DATA ENGINEER · GOVERNED BY DEFAULT · SAO PAULO · ';
   var line = new Array(24).join(micro);
   document.querySelectorAll('.microprint').forEach(function (n) { n.textContent = line; });
 })();

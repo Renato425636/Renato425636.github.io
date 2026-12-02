@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-title-en="Engineering notes · Renato Parente" data-title-pt="Notas de engenharia · Renato Parente" data-desc-en="Articles on data platform decisions: APIs, architecture, governance and platform engineering." data-desc-pt="Artigos sobre decisões de plataforma de dados: APIs, arquitetura, governança e engenharia de plataforma.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notas de engenharia · Renato Parente</title>
+<meta name="description" content="Artigos sobre decisões de plataforma de dados: APIs, arquitetura, governança e engenharia de plataforma.">
+<meta name="author" content="Renato Assis Schiavon Parente">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f3a40">
+<meta property="og:title" content="Notas de engenharia · Renato Parente">
+<meta property="og:description" content="Artigos sobre decisões de plataforma de dados: APIs, arquitetura, governança e engenharia de plataforma.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://renato425636.github.io/blog/">
+<link rel="canonical" href="https://renato425636.github.io/blog/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-wdth-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('lang') === 'pt') document.documentElement.setAttribute('lang', 'pt-BR');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="pt-BR">Pular para o conteúdo</span></a>
+
+<header class="note post-hero" id="top">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <nav class="bar" aria-label="Primary">
+    <a class="bar__mark" href="/" aria-label="Renato Parente, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-seal"/></svg>
+      <span>RP</span>
+    </a>
+    <ul class="bar__links">
+      <li><a href="/#work"><span lang="en">Work</span><span lang="pt-BR">Trabalho</span></a></li>
+      <li><a href="/#code"><span lang="en">Code</span><span lang="pt-BR">Código</span></a></li>
+      <li><a href="/#design-docs">Design docs</a></li>
+      <li><a href="/#career"><span lang="en">Career</span><span lang="pt-BR">Carreira</span></a></li>
+      <li><a href="/blog/" aria-current="page">Blog</a></li>
+    </ul>
+    <div class="bar__tools">
+      <div class="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-set-lang="pt" aria-pressed="false">PT</button>
+      </div>
+      <button type="button" class="theme" data-toggle-theme>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__sun"><use href="#i-sun"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__moon"><use href="#i-moon"/></svg>
+        <span class="sr"><span lang="en">Switch colour theme</span><span lang="pt-BR">Trocar o tema de cores</span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="note__body">
+    <div class="note__rosette" aria-hidden="true"><svg class="rosette" data-rosette="blog-renato-parente" viewBox="-500 -500 1000 1000"></svg></div>
+    <div class="note__text">
+      <h1 class="post-hero__title blog-hero__title"><span lang="en">Engineering notes</span><span lang="pt-BR">Notas de engenharia</span></h1>
+      <p class="post-hero__lede"><span lang="en">Decisions from real data platforms, written up with the context, the design concepts behind them and the result. Anonymized, with no employer internals.</span><span lang="pt-BR">Decisões de plataformas de dados reais, escritas com o contexto, os conceitos de design por trás e o resultado. Anonimizadas, sem detalhes internos de empregador.</span></p>
+      <p class="post-meta"><span><span lang="en">Written in Portuguese</span><span lang="pt-BR">Em português</span></span><span>APIs · Arquitetura · Governança · Plataforma</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="sec" aria-labelledby="posts-h">
+    <div class="sec__head">
+      <h2 id="posts-h"><span lang="en">Articles</span><span lang="pt-BR">Artigos</span></h2>
+      <p class="sec__lede"><span lang="en">Each article follows the same structure as the case studies on the home page: context, decision, the concepts that hold it up, and the impact, with figures taken from my CV.</span><span lang="pt-BR">Cada artigo segue a mesma estrutura dos cases da página inicial: contexto, decisão, os conceitos que a sustentam e o impacto, com números tirados do meu CV.</span></p>
+    </div>
+    <ol class="register posts">
+      <li class="reg">
+        <p class="reg__no">Nº 01</p>
+        <div class="reg__seal"><svg class="seal" data-seal="acesso-por-api" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3 class="post-title"><a href="/blog/acesso-por-api/">De 20 minutos para 10 segundos: acesso a dados por API</a></h3>
+          <p class="reg__lede keep-lang" lang="pt-BR">Como uma camada de APIs stateless e multi-tenant tirou o provisionamento de acesso do caminho crítico, e quais conceitos de design sustentam essa decisão.</p>
+          <p class="post-row-meta"><time datetime="2026-12-02">2 dez 2026</time><span>5 min</span><span>APIs · GraphQL · Governança · Arquitetura</span></p>
+        </div>
+      </li>
+      <li class="reg is-pending">
+        <p class="reg__no">Nº 02</p>
+        <div class="reg__seal"><svg class="seal" data-seal="queue-2" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><span class="reg__name keep-lang" lang="pt-BR">Como tirar o PII das consultas analíticas sem travar o time</span></h3>
+          <p class="reg__lede keep-lang" lang="pt-BR">Mascaramento, tokenização e um ID de cliente pseudonimizado em 45 projetos GCP.</p>
+          <p class="status"><span lang="en">In preparation</span><span lang="pt-BR">Em preparação</span></p>
+        </div>
+      </li>
+      <li class="reg is-pending">
+        <p class="reg__no">Nº 03</p>
+        <div class="reg__seal"><svg class="seal" data-seal="queue-3" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><span class="reg__name keep-lang" lang="pt-BR">Compartilhar dados entre 15 times sem copiar tabelas</span></h3>
+          <p class="reg__lede keep-lang" lang="pt-BR">Analytics Hub entre sandboxes e os guardrails que tornam isso seguro.</p>
+          <p class="status"><span lang="en">In preparation</span><span lang="pt-BR">Em preparação</span></p>
+        </div>
+      </li>
+      <li class="reg is-pending">
+        <p class="reg__no">Nº 04</p>
+        <div class="reg__seal"><svg class="seal" data-seal="queue-4" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><span class="reg__name keep-lang" lang="pt-BR">Migrar pipelines legados para serverless</span></h3>
+          <p class="reg__lede keep-lang" lang="pt-BR">O que fez o processamento ficar ~92% mais rápido, e o que eu faria de novo.</p>
+          <p class="status"><span lang="en">In preparation</span><span lang="pt-BR">Em preparação</span></p>
+        </div>
+      </li>
+      <li class="reg is-pending">
+        <p class="reg__no">Nº 05</p>
+        <div class="reg__seal"><svg class="seal" data-seal="queue-5" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+        <div class="reg__body">
+          <h3><span class="reg__name keep-lang" lang="pt-BR">Um catálogo de dados como contexto para agentes de IA</span></h3>
+          <p class="reg__lede keep-lang" lang="pt-BR">Metadados, lineage e permissões como base para agentes que consultam dados.</p>
+          <p class="status"><span lang="en">In preparation</span><span lang="pt-BR">Em preparação</span></p>
+        </div>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<footer class="note note--close" id="contact" aria-labelledby="contact-h">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <div class="close">
+    <p class="serial serial--tl" aria-hidden="true">RP 425636 · SP</p>
+    <h2 id="contact-h"><span lang="en">Let's talk</span><span lang="pt-BR">Vamos conversar</span></h2>
+    <p class="close__lede"><span lang="en">Questions about an article, or a role you think fits? Email is the fastest way to reach me.</span><span lang="pt-BR">Dúvida sobre um artigo, ou uma vaga que combina comigo? E-mail é o jeito mais rápido de falar comigo.</span></p>
+    <a class="close__mail" href="mailto:renatoassisparente@gmail.com">renatoassisparente@gmail.com</a>
+    <div class="colophon">
+      <p>© 2026 Renato Assis Schiavon Parente</p>
+      <p><a href="/">Portfolio</a> · <a href="/blog/">Blog</a> · <a href="https://github.com/Renato425636">GitHub</a> · <a href="https://linkedin.com/in/renato-assis-schiavon-parente" rel="me">LinkedIn</a></p>
+    </div>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-seal" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="16" cy="16" r="14.5"/><circle cx="16" cy="16" r="11"/><path d="M16 5.5c3 3.2 3 7.3 0 10.5-3-3.2-3-7.3 0-10.5zM16 26.5c3-3.2 3-7.3 0-10.5-3 3.2-3 7.3 0 10.5zM5.5 16c3.2-3 7.3-3 10.5 0-3.2 3-7.3 3-10.5 0zM26.5 16c-3.2-3-7.3-3-10.5 0 3.2 3 7.3 3 10.5 0z"/></g></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></g></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.8 1.2-1.8 2.5v4.8h-4z"/></symbol>
+</svg>
+<script src="/main.js" defer></script>
+</body>
+</html>
