@@ -1,0 +1,96 @@
+      <p class="lead">Um agente de IA que consulta dados tem os mesmos problemas de um analista novo: não sabe qual tabela usar, não sabe o que cada coluna significa e não sabe o que pode ver. A diferença é que ele pergunta muito mais rápido e não desconfia da resposta. Construí um catálogo de dados que funciona como camada de contexto para uma arquitetura multiagentes. Este artigo é sobre por que o catálogo, e não o modelo, é a peça que decide se isso funciona.</p>
+
+      <p class="aside-note">Texto anonimizado: sem nomes de sistemas internos nem dados de clientes. Os números vêm do meu CV. Os exemplos são ilustrativos.</p>
+
+      <h2 id="problema">O problema: agentes sem contexto</h2>
+      <p>Numa plataforma com milhares de tabelas, os nomes raramente bastam. Existem <code>vendas</code>, <code>vendas_v2</code> e <code>vendas_final</code>; uma coluna <code>status</code> que significa coisas diferentes em cada domínio; tabelas que ninguém mais atualiza. Um agente sem contexto escolhe a tabela pelo nome e responde com confiança, mesmo quando escolheu errado.</p>
+      <p>E existe o segundo problema: permissões. Um agente não pode ser uma porta dos fundos para dados que a pessoa que pergunta não poderia ver.</p>
+
+      <h2 id="decisao">A decisão: o catálogo como camada de contexto</h2>
+      <p>O catálogo reúne num lugar só o que um agente precisa saber antes de consultar: <strong>metadados</strong>, <strong>data lineage</strong>, <strong>descrições semânticas</strong> e <strong>políticas de acesso</strong> de mais de 5.000 tabelas BigQuery. Os agentes usam esse contexto para encontrar e consultar as tabelas certas, respeitando as permissões de quem pergunta.</p>
+
+      <figure class="diagram" aria-labelledby="ct1-cap">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 300" role="img" aria-labelledby="ct1-title">
+            <title id="ct1-title">Documentação, testes e lineage do dbt e os metadados da plataforma alimentam o catálogo; os agentes consultam o catálogo para escolher a tabela e entender as colunas, e a consulta passa pelas permissões de quem pergunta antes de chegar ao BigQuery.</title>
+            <defs>
+              <marker id="ca1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ca1k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">FONTES DE CONTEXTO</text>
+            <rect class="dg-box--soft" x="0" y="30" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="54">dbt</text><text class="dg-s" x="14" y="72">docs · testes · lineage</text>
+            <rect class="dg-box--soft" x="0" y="100" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="124">Metadados</text><text class="dg-s" x="14" y="142">schemas · donos</text>
+            <rect class="dg-box--soft" x="0" y="170" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="194">Políticas</text><text class="dg-s" x="14" y="212">quem pode ver o quê</text>
+            <path class="dg-line" d="M170 58 L246 100" marker-end="url(#ca1)"/>
+            <path class="dg-line" d="M170 128 H246" marker-end="url(#ca1)"/>
+            <path class="dg-line" d="M170 198 L246 156" marker-end="url(#ca1)"/>
+            <text class="dg-m" x="176" y="44">AUTOMÁTICO</text>
+
+            <rect class="dg-box--key" x="250" y="60" width="220" height="136" rx="2"/>
+            <text class="dg-t" x="266" y="86">Catálogo de dados</text>
+            <text class="dg-m dg-m--key" x="266" y="106">5.000+ TABELAS</text>
+            <text class="dg-s" x="266" y="132">descrições semânticas</text>
+            <text class="dg-s" x="266" y="154">lineage e donos</text>
+            <text class="dg-s" x="266" y="176">políticas de acesso</text>
+
+            <rect class="dg-box" x="560" y="30" width="200" height="56" rx="2"/><text class="dg-t" x="574" y="54">Agentes</text><text class="dg-s" x="574" y="72">pergunta do usuário</text>
+            <path class="dg-line dg-line--key" d="M560 70 L474 104" marker-end="url(#ca1k)"/>
+            <text class="dg-m" x="552" y="48" text-anchor="end">qual tabela?</text>
+            <rect class="dg-box--key" x="560" y="118" width="200" height="56" rx="2"/><text class="dg-t" x="574" y="142">Permissões</text><text class="dg-s" x="574" y="160">de quem pergunta</text>
+            <path class="dg-line dg-line--key" d="M660 86 V114" marker-end="url(#ca1k)"/>
+            <rect class="dg-box" x="560" y="206" width="200" height="50" rx="2"/><text class="dg-t" x="574" y="236">BigQuery</text>
+            <path class="dg-line dg-line--key" d="M660 174 V202" marker-end="url(#ca1k)"/>
+            <path class="dg-engrave" d="M0 270 C 190 262, 380 278, 520 270"/>
+            <text class="dg-m" x="0" y="292">O CONTEXTO ACOMPANHA A PLATAFORMA SOZINHO</text>
+          </svg>
+        </div>
+        <figcaption id="ct1-cap"><b>Fig. 1</b><span>Visão simplificada. O agente decide com base no catálogo, e toda consulta passa pelas permissões de quem pergunta.</span></figcaption>
+      </figure>
+
+      <h2 id="conceitos">Os conceitos que sustentam o desenho</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>Descrição semântica</dt>
+          <dd>O que a tabela representa em linguagem de negócio, não só o schema. É o que permite ao agente distinguir <code>vendas</code> de <code>vendas_v2</code> pelo significado, não pelo nome.</dd></div>
+        <div><dt>Lineage</dt>
+          <dd>De onde o dado vem e para onde vai. Ajuda o agente a preferir a tabela curada à tabela bruta e a explicar a origem de uma resposta.</dd></div>
+        <div><dt>Permissão de quem pergunta</dt>
+          <dd>O agente consulta com a identidade e as permissões de quem fez a pergunta. Ele nunca vê mais do que essa pessoa veria.</dd></div>
+        <div><dt>Contexto sincronizado</dt>
+          <dd>A documentação, os testes e o lineage do dbt alimentam o catálogo automaticamente. Contexto que depende de alguém lembrar de atualizar fica errado em semanas.</dd></div>
+      </dl>
+
+      <figure class="listing">
+        <pre><code><span class="tok-c"># exemplo ilustrativo de uma entrada de catálogo</span>
+<span class="tok-k">table</span>: vendas_diarias
+<span class="tok-k">layer</span>: mart
+<span class="tok-k">description</span>: Receita e pedidos por dia e estado. Fonte oficial
+  para relatórios de vendas; substitui vendas_v2.
+<span class="tok-k">owner</span>: dominio-comercial
+<span class="tok-k">upstream</span>: [stg_pedidos, stg_clientes]
+<span class="tok-k">columns</span>:
+  - { <span class="tok-k">name</span>: receita_liquida, <span class="tok-k">description</span>: Receita sem pedidos cancelados }
+  - { <span class="tok-k">name</span>: cpf_cliente, <span class="tok-k">sensitivity</span>: pii, <span class="tok-k">access</span>: masked }</code></pre>
+        <figcaption>Tudo o que o agente precisa para escolher bem: o que a tabela é, qual substitui, de onde vem e o que é sensível.</figcaption>
+      </figure>
+
+      <h2 id="impacto">Impacto</h2>
+      <div class="figure-line"><strong>5.000+</strong><span>tabelas BigQuery com metadados, lineage, descrições semânticas e políticas de acesso num só catálogo.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Escolha</dt><dd>Os agentes <strong>encontram e consultam as tabelas certas</strong> a partir do contexto, não do nome.</dd></div>
+        <div><dt>Segurança</dt><dd>Toda consulta <strong>respeita as permissões</strong> de quem pergunta.</dd></div>
+        <div><dt>Manutenção</dt><dd>O dbt <strong>alimenta o catálogo automaticamente</strong>, mantendo o contexto sincronizado com a plataforma.</dd></div>
+      </dl>
+
+      <h2 id="licoes">O que eu levaria para qualquer plataforma</h2>
+      <ol>
+        <li><strong>Invista no catálogo antes do agente.</strong> Um agente bom com contexto ruim responde errado com confiança.</li>
+        <li><strong>Escreva descrições para pessoas.</strong> Se um analista novo entende a descrição, o agente também entende.</li>
+        <li><strong>Permissão é do usuário, não do agente.</strong> O agente nunca deve ter acesso próprio maior do que o de quem pergunta.</li>
+        <li><strong>Automatize a atualização.</strong> Gere o contexto a partir do que já existe (dbt, schemas, políticas), em vez de mantê-lo à mão.</li>
+      </ol>
+      <p>Escrevi uma implementação de referência pública com esses padrões, do zero e com dados sintéticos: <a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog</a>, em que o mascaramento é aplicado sobre o SQL antes de a consulta chegar ao banco.</p>
+
+      <div class="post-end">
+        <p>Está levando agentes para perto dos seus dados? Gostaria de saber como você tratou permissões. Meu e-mail está logo abaixo.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog</a><a href="/blog/">← Todos os artigos</a></p>
+      </div>

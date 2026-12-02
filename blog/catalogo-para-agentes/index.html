@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en" data-title-en="A data catalog as context for AI agents · Renato Parente" data-title-pt="Um catálogo de dados como contexto para agentes de IA · Renato Parente" data-desc-en="Metadata, lineage, semantic descriptions and access policies for 5,000+ tables, so agents pick the right table without crossing permissions." data-desc-pt="Metadados, lineage, descrições semânticas e políticas de acesso de 5.000+ tabelas, para que agentes escolham a tabela certa sem atravessar permissões.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um catálogo de dados como contexto para agentes de IA · Renato Parente</title>
+<meta name="description" content="Metadados, lineage, descrições semânticas e políticas de acesso de 5.000+ tabelas, para que agentes escolham a tabela certa sem atravessar permissões.">
+<meta name="author" content="Renato Assis Schiavon Parente">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f3a40">
+<meta property="og:title" content="Um catálogo de dados como contexto para agentes de IA · Renato Parente">
+<meta property="og:description" content="Metadados, lineage, descrições semânticas e políticas de acesso de 5.000+ tabelas, para que agentes escolham a tabela certa sem atravessar permissões.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://renato425636.github.io/blog/catalogo-para-agentes/">
+<link rel="canonical" href="https://renato425636.github.io/blog/catalogo-para-agentes/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-wdth-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('lang') === 'pt') document.documentElement.setAttribute('lang', 'pt-BR');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="pt-BR">Pular para o conteúdo</span></a>
+
+<header class="note post-hero" id="top">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <nav class="bar" aria-label="Primary">
+    <a class="bar__mark" href="/" aria-label="Renato Parente, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-seal"/></svg>
+      <span>RP</span>
+    </a>
+    <ul class="bar__links">
+      <li><a href="/#work"><span lang="en">Work</span><span lang="pt-BR">Trabalho</span></a></li>
+      <li><a href="/#code"><span lang="en">Code</span><span lang="pt-BR">Código</span></a></li>
+      <li><a href="/#design-docs">Design docs</a></li>
+      <li><a href="/#career"><span lang="en">Career</span><span lang="pt-BR">Carreira</span></a></li>
+      <li><a href="/blog/" aria-current="page">Blog</a></li>
+    </ul>
+    <div class="bar__tools">
+      <div class="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-set-lang="pt" aria-pressed="false">PT</button>
+      </div>
+      <button type="button" class="theme" data-toggle-theme>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__sun"><use href="#i-sun"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__moon"><use href="#i-moon"/></svg>
+        <span class="sr"><span lang="en">Switch colour theme</span><span lang="pt-BR">Trocar o tema de cores</span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="note__body">
+    <div class="note__rosette" aria-hidden="true"><svg class="rosette" data-rosette="catalogo-para-agentes" viewBox="-500 -500 1000 1000"></svg></div>
+    <div class="note__text">
+      <p class="post-crumb"><a href="/blog/">Blog</a> / <span lang="en">Article</span><span lang="pt-BR">Artigo</span></p>
+      <h1 class="post-hero__title"><span lang="en">A data catalog as context for AI agents</span><span lang="pt-BR">Um catálogo de dados como contexto para agentes de IA</span></h1>
+      <p class="post-hero__lede"><span lang="en">Metadata, lineage, semantic descriptions and access policies for 5,000+ tables, so agents pick the right table without crossing permissions.</span><span lang="pt-BR">Metadados, lineage, descrições semânticas e políticas de acesso de 5.000+ tabelas, para que agentes escolham a tabela certa sem atravessar permissões.</span></p>
+      <p class="post-meta" lang="en"><span><time datetime="2026-12-02">2 Dec 2026</time></span><span><b>3 min</b> read</span><span>Data for AI · Data Catalog · Governance · dbt</span></p>
+      <p class="post-meta" lang="pt-BR"><span><time datetime="2026-12-02">2 dez 2026</time></span><span><b>4 min</b> de leitura</span><span>Dados para IA · Data Catalog · Governança · dbt</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="post" lang="pt-BR">
+    <nav class="toc" aria-label="Neste artigo"><p>Neste artigo</p><ol><li><a href="#problema">O problema: agentes sem contexto</a></li><li><a href="#decisao">A decisão: o catálogo como camada de contexto</a></li><li><a href="#conceitos">Os conceitos que sustentam o desenho</a></li><li><a href="#impacto">Impacto</a></li><li><a href="#licoes">O que eu levaria para qualquer plataforma</a></li></ol></nav>
+    <article class="prose">
+      <p class="lead">Um agente de IA que consulta dados tem os mesmos problemas de um analista novo: não sabe qual tabela usar, não sabe o que cada coluna significa e não sabe o que pode ver. A diferença é que ele pergunta muito mais rápido e não desconfia da resposta. Construí um catálogo de dados que funciona como camada de contexto para uma arquitetura multiagentes. Este artigo é sobre por que o catálogo, e não o modelo, é a peça que decide se isso funciona.</p>
+
+      <p class="aside-note">Texto anonimizado: sem nomes de sistemas internos nem dados de clientes. Os números vêm do meu CV. Os exemplos são ilustrativos.</p>
+
+      <h2 id="problema">O problema: agentes sem contexto</h2>
+      <p>Numa plataforma com milhares de tabelas, os nomes raramente bastam. Existem <code>vendas</code>, <code>vendas_v2</code> e <code>vendas_final</code>; uma coluna <code>status</code> que significa coisas diferentes em cada domínio; tabelas que ninguém mais atualiza. Um agente sem contexto escolhe a tabela pelo nome e responde com confiança, mesmo quando escolheu errado.</p>
+      <p>E existe o segundo problema: permissões. Um agente não pode ser uma porta dos fundos para dados que a pessoa que pergunta não poderia ver.</p>
+
+      <h2 id="decisao">A decisão: o catálogo como camada de contexto</h2>
+      <p>O catálogo reúne num lugar só o que um agente precisa saber antes de consultar: <strong>metadados</strong>, <strong>data lineage</strong>, <strong>descrições semânticas</strong> e <strong>políticas de acesso</strong> de mais de 5.000 tabelas BigQuery. Os agentes usam esse contexto para encontrar e consultar as tabelas certas, respeitando as permissões de quem pergunta.</p>
+
+      <figure class="diagram" aria-labelledby="ct1-cap">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 300" role="img" aria-labelledby="ct1-title">
+            <title id="ct1-title">Documentação, testes e lineage do dbt e os metadados da plataforma alimentam o catálogo; os agentes consultam o catálogo para escolher a tabela e entender as colunas, e a consulta passa pelas permissões de quem pergunta antes de chegar ao BigQuery.</title>
+            <defs>
+              <marker id="ca1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ca1k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">FONTES DE CONTEXTO</text>
+            <rect class="dg-box--soft" x="0" y="30" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="54">dbt</text><text class="dg-s" x="14" y="72">docs · testes · lineage</text>
+            <rect class="dg-box--soft" x="0" y="100" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="124">Metadados</text><text class="dg-s" x="14" y="142">schemas · donos</text>
+            <rect class="dg-box--soft" x="0" y="170" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="194">Políticas</text><text class="dg-s" x="14" y="212">quem pode ver o quê</text>
+            <path class="dg-line" d="M170 58 L246 100" marker-end="url(#ca1)"/>
+            <path class="dg-line" d="M170 128 H246" marker-end="url(#ca1)"/>
+            <path class="dg-line" d="M170 198 L246 156" marker-end="url(#ca1)"/>
+            <text class="dg-m" x="176" y="44">AUTOMÁTICO</text>
+
+            <rect class="dg-box--key" x="250" y="60" width="220" height="136" rx="2"/>
+            <text class="dg-t" x="266" y="86">Catálogo de dados</text>
+            <text class="dg-m dg-m--key" x="266" y="106">5.000+ TABELAS</text>
+            <text class="dg-s" x="266" y="132">descrições semânticas</text>
+            <text class="dg-s" x="266" y="154">lineage e donos</text>
+            <text class="dg-s" x="266" y="176">políticas de acesso</text>
+
+            <rect class="dg-box" x="560" y="30" width="200" height="56" rx="2"/><text class="dg-t" x="574" y="54">Agentes</text><text class="dg-s" x="574" y="72">pergunta do usuário</text>
+            <path class="dg-line dg-line--key" d="M560 70 L474 104" marker-end="url(#ca1k)"/>
+            <text class="dg-m" x="552" y="48" text-anchor="end">qual tabela?</text>
+            <rect class="dg-box--key" x="560" y="118" width="200" height="56" rx="2"/><text class="dg-t" x="574" y="142">Permissões</text><text class="dg-s" x="574" y="160">de quem pergunta</text>
+            <path class="dg-line dg-line--key" d="M660 86 V114" marker-end="url(#ca1k)"/>
+            <rect class="dg-box" x="560" y="206" width="200" height="50" rx="2"/><text class="dg-t" x="574" y="236">BigQuery</text>
+            <path class="dg-line dg-line--key" d="M660 174 V202" marker-end="url(#ca1k)"/>
+            <path class="dg-engrave" d="M0 270 C 190 262, 380 278, 520 270"/>
+            <text class="dg-m" x="0" y="292">O CONTEXTO ACOMPANHA A PLATAFORMA SOZINHO</text>
+          </svg>
+        </div>
+        <figcaption id="ct1-cap"><b>Fig. 1</b><span>Visão simplificada. O agente decide com base no catálogo, e toda consulta passa pelas permissões de quem pergunta.</span></figcaption>
+      </figure>
+
+      <h2 id="conceitos">Os conceitos que sustentam o desenho</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>Descrição semântica</dt>
+          <dd>O que a tabela representa em linguagem de negócio, não só o schema. É o que permite ao agente distinguir <code>vendas</code> de <code>vendas_v2</code> pelo significado, não pelo nome.</dd></div>
+        <div><dt>Lineage</dt>
+          <dd>De onde o dado vem e para onde vai. Ajuda o agente a preferir a tabela curada à tabela bruta e a explicar a origem de uma resposta.</dd></div>
+        <div><dt>Permissão de quem pergunta</dt>
+          <dd>O agente consulta com a identidade e as permissões de quem fez a pergunta. Ele nunca vê mais do que essa pessoa veria.</dd></div>
+        <div><dt>Contexto sincronizado</dt>
+          <dd>A documentação, os testes e o lineage do dbt alimentam o catálogo automaticamente. Contexto que depende de alguém lembrar de atualizar fica errado em semanas.</dd></div>
+      </dl>
+
+      <figure class="listing">
+        <pre><code><span class="tok-c"># exemplo ilustrativo de uma entrada de catálogo</span>
+<span class="tok-k">table</span>: vendas_diarias
+<span class="tok-k">layer</span>: mart
+<span class="tok-k">description</span>: Receita e pedidos por dia e estado. Fonte oficial
+  para relatórios de vendas; substitui vendas_v2.
+<span class="tok-k">owner</span>: dominio-comercial
+<span class="tok-k">upstream</span>: [stg_pedidos, stg_clientes]
+<span class="tok-k">columns</span>:
+  - { <span class="tok-k">name</span>: receita_liquida, <span class="tok-k">description</span>: Receita sem pedidos cancelados }
+  - { <span class="tok-k">name</span>: cpf_cliente, <span class="tok-k">sensitivity</span>: pii, <span class="tok-k">access</span>: masked }</code></pre>
+        <figcaption>Tudo o que o agente precisa para escolher bem: o que a tabela é, qual substitui, de onde vem e o que é sensível.</figcaption>
+      </figure>
+
+      <h2 id="impacto">Impacto</h2>
+      <div class="figure-line"><strong>5.000+</strong><span>tabelas BigQuery com metadados, lineage, descrições semânticas e políticas de acesso num só catálogo.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Escolha</dt><dd>Os agentes <strong>encontram e consultam as tabelas certas</strong> a partir do contexto, não do nome.</dd></div>
+        <div><dt>Segurança</dt><dd>Toda consulta <strong>respeita as permissões</strong> de quem pergunta.</dd></div>
+        <div><dt>Manutenção</dt><dd>O dbt <strong>alimenta o catálogo automaticamente</strong>, mantendo o contexto sincronizado com a plataforma.</dd></div>
+      </dl>
+
+      <h2 id="licoes">O que eu levaria para qualquer plataforma</h2>
+      <ol>
+        <li><strong>Invista no catálogo antes do agente.</strong> Um agente bom com contexto ruim responde errado com confiança.</li>
+        <li><strong>Escreva descrições para pessoas.</strong> Se um analista novo entende a descrição, o agente também entende.</li>
+        <li><strong>Permissão é do usuário, não do agente.</strong> O agente nunca deve ter acesso próprio maior do que o de quem pergunta.</li>
+        <li><strong>Automatize a atualização.</strong> Gere o contexto a partir do que já existe (dbt, schemas, políticas), em vez de mantê-lo à mão.</li>
+      </ol>
+      <p>Escrevi uma implementação de referência pública com esses padrões, do zero e com dados sintéticos: <a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog</a>, em que o mascaramento é aplicado sobre o SQL antes de a consulta chegar ao banco.</p>
+
+      <div class="post-end">
+        <p>Está levando agentes para perto dos seus dados? Gostaria de saber como você tratou permissões. Meu e-mail está logo abaixo.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog</a><a href="/blog/">← Todos os artigos</a></p>
+      </div>
+
+    </article>
+  </div>
+  <div class="post" lang="en">
+    <nav class="toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#problem">The problem: agents without context</a></li><li><a href="#decision">The decision: the catalog as the context layer</a></li><li><a href="#concepts">The concepts behind the design</a></li><li><a href="#impact">Impact</a></li><li><a href="#lessons">What I would take to any platform</a></li></ol></nav>
+    <article class="prose">
+      <p class="lead">An AI agent that queries data has the same problems as a new analyst: it doesn't know which table to use, what each column means, or what it is allowed to see. The difference is that it asks much faster and never doubts the answer. I built a data catalog that works as the context layer for a multi-agent architecture. This article is about why the catalog, not the model, is the piece that decides whether this works.</p>
+
+      <p class="aside-note">Anonymized text: no internal system names or customer data. The figures come from my CV. The examples are illustrative.</p>
+
+      <h2 id="problem">The problem: agents without context</h2>
+      <p>On a platform with thousands of tables, names are rarely enough. There is <code>sales</code>, <code>sales_v2</code> and <code>sales_final</code>; a <code>status</code> column that means different things in each domain; tables nobody updates anymore. An agent without context picks the table by its name and answers confidently, even when it picked wrong.</p>
+      <p>And there is a second problem: permissions. An agent must not be a back door to data the person asking could not see.</p>
+
+      <h2 id="decision">The decision: the catalog as the context layer</h2>
+      <p>The catalog brings together in one place what an agent needs to know before querying: <strong>metadata</strong>, <strong>data lineage</strong>, <strong>semantic descriptions</strong> and <strong>access policies</strong> for more than 5,000 BigQuery tables. Agents use that context to find and query the right tables, within the permissions of whoever asks.</p>
+
+      <figure class="diagram" aria-labelledby="ct1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 300" role="img" aria-labelledby="ct1-title-en">
+            <title id="ct1-title-en">dbt docs, tests and lineage and the platform's metadata feed the catalog; agents ask the catalog to choose a table and understand its columns, and the query goes through the asker's permissions before reaching BigQuery.</title>
+            <defs>
+              <marker id="ca1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ca1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">CONTEXT SOURCES</text>
+            <rect class="dg-box--soft" x="0" y="30" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="54">dbt</text><text class="dg-s" x="14" y="72">docs · tests · lineage</text>
+            <rect class="dg-box--soft" x="0" y="100" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="124">Metadata</text><text class="dg-s" x="14" y="142">schemas · owners</text>
+            <rect class="dg-box--soft" x="0" y="170" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="194">Policies</text><text class="dg-s" x="14" y="212">who can see what</text>
+            <path class="dg-line" d="M170 58 L246 100" marker-end="url(#ca1e)"/>
+            <path class="dg-line" d="M170 128 H246" marker-end="url(#ca1e)"/>
+            <path class="dg-line" d="M170 198 L246 156" marker-end="url(#ca1e)"/>
+            <text class="dg-m" x="176" y="44">AUTOMATIC</text>
+
+            <rect class="dg-box--key" x="250" y="60" width="220" height="136" rx="2"/>
+            <text class="dg-t" x="266" y="86">Data catalog</text>
+            <text class="dg-m dg-m--key" x="266" y="106">5,000+ TABLES</text>
+            <text class="dg-s" x="266" y="132">semantic descriptions</text>
+            <text class="dg-s" x="266" y="154">lineage and owners</text>
+            <text class="dg-s" x="266" y="176">access policies</text>
+
+            <rect class="dg-box" x="560" y="30" width="200" height="56" rx="2"/><text class="dg-t" x="574" y="54">Agents</text><text class="dg-s" x="574" y="72">a user's question</text>
+            <path class="dg-line dg-line--key" d="M560 70 L474 104" marker-end="url(#ca1ek)"/>
+            <text class="dg-m" x="552" y="48" text-anchor="end">which table?</text>
+            <rect class="dg-box--key" x="560" y="118" width="200" height="56" rx="2"/><text class="dg-t" x="574" y="142">Permissions</text><text class="dg-s" x="574" y="160">of whoever asks</text>
+            <path class="dg-line dg-line--key" d="M660 86 V114" marker-end="url(#ca1ek)"/>
+            <rect class="dg-box" x="560" y="206" width="200" height="50" rx="2"/><text class="dg-t" x="574" y="236">BigQuery</text>
+            <path class="dg-line dg-line--key" d="M660 174 V202" marker-end="url(#ca1ek)"/>
+            <path class="dg-engrave" d="M0 270 C 190 262, 380 278, 520 270"/>
+            <text class="dg-m" x="0" y="292">CONTEXT KEEPS UP WITH THE PLATFORM ON ITS OWN</text>
+          </svg>
+        </div>
+        <figcaption id="ct1-cap-en"><b>Fig. 1</b><span>Simplified view. The agent decides based on the catalog, and every query goes through the asker's permissions.</span></figcaption>
+      </figure>
+
+      <h2 id="concepts">The concepts behind the design</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>Semantic description</dt>
+          <dd>What the table represents in business language, not just its schema. It is what lets the agent tell <code>sales</code> from <code>sales_v2</code> by meaning, not by name.</dd></div>
+        <div><dt>Lineage</dt>
+          <dd>Where data comes from and where it goes. It helps the agent prefer the curated table over the raw one, and explain where an answer came from.</dd></div>
+        <div><dt>The asker's permission</dt>
+          <dd>The agent queries with the identity and permissions of whoever asked. It never sees more than that person would.</dd></div>
+        <div><dt>Context in sync</dt>
+          <dd>dbt docs, tests and lineage feed the catalog automatically. Context that depends on someone remembering to update it goes wrong within weeks.</dd></div>
+      </dl>
+
+      <figure class="listing">
+        <pre><code><span class="tok-c"># illustrative catalog entry</span>
+<span class="tok-k">table</span>: daily_sales
+<span class="tok-k">layer</span>: mart
+<span class="tok-k">description</span>: Revenue and orders per day and state. Official source
+  for sales reports; replaces sales_v2.
+<span class="tok-k">owner</span>: commercial-domain
+<span class="tok-k">upstream</span>: [stg_orders, stg_customers]
+<span class="tok-k">columns</span>:
+  - { <span class="tok-k">name</span>: net_revenue, <span class="tok-k">description</span>: Revenue excluding cancelled orders }
+  - { <span class="tok-k">name</span>: customer_cpf, <span class="tok-k">sensitivity</span>: pii, <span class="tok-k">access</span>: masked }</code></pre>
+        <figcaption>Everything the agent needs to choose well: what the table is, what it replaces, where it comes from and what is sensitive.</figcaption>
+      </figure>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>5,000+</strong><span>BigQuery tables with metadata, lineage, semantic descriptions and access policies in a single catalog.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Choice</dt><dd>Agents <strong>find and query the right tables</strong> from context, not from names.</dd></div>
+        <div><dt>Security</dt><dd>Every query <strong>respects the permissions</strong> of whoever asks.</dd></div>
+        <div><dt>Upkeep</dt><dd>dbt <strong>feeds the catalog automatically</strong>, keeping context in sync with the platform.</dd></div>
+      </dl>
+
+      <h2 id="lessons">What I would take to any platform</h2>
+      <ol>
+        <li><strong>Invest in the catalog before the agent.</strong> A good agent with bad context answers wrong with confidence.</li>
+        <li><strong>Write descriptions for people.</strong> If a new analyst understands the description, so does the agent.</li>
+        <li><strong>Permission belongs to the user, not the agent.</strong> The agent should never have more access of its own than the person asking.</li>
+        <li><strong>Automate the updates.</strong> Generate context from what already exists (dbt, schemas, policies) instead of maintaining it by hand.</li>
+      </ol>
+      <p>I wrote a public reference implementation of these patterns, from scratch and with synthetic data: <a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog</a>, where masking is applied to the SQL before the query reaches the database.</p>
+
+      <div class="post-end">
+        <p>Bringing agents close to your data? I would like to hear how you handled permissions. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog</a><a href="/blog/">← All articles</a></p>
+      </div>
+
+    </article>
+  </div>
+</main>
+
+<footer class="note note--close" id="contact" aria-labelledby="contact-h">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <div class="close">
+    <p class="serial serial--tl" aria-hidden="true">RP 425636 · SP</p>
+    <h2 id="contact-h"><span lang="en">Let's talk</span><span lang="pt-BR">Vamos conversar</span></h2>
+    <p class="close__lede"><span lang="en">Questions about an article, or a role you think fits? Email is the fastest way to reach me.</span><span lang="pt-BR">Dúvida sobre um artigo, ou uma vaga que combina comigo? E-mail é o jeito mais rápido de falar comigo.</span></p>
+    <a class="close__mail" href="mailto:renatoassisparente@gmail.com">renatoassisparente@gmail.com</a>
+    <div class="colophon">
+      <p>© 2026 Renato Assis Schiavon Parente</p>
+      <p><a href="/">Portfolio</a> · <a href="/blog/">Blog</a> · <a href="https://github.com/Renato425636">GitHub</a> · <a href="https://linkedin.com/in/renato-assis-schiavon-parente" rel="me">LinkedIn</a></p>
+    </div>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-seal" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="16" cy="16" r="14.5"/><circle cx="16" cy="16" r="11"/><path d="M16 5.5c3 3.2 3 7.3 0 10.5-3-3.2-3-7.3 0-10.5zM16 26.5c3-3.2 3-7.3 0-10.5-3 3.2-3 7.3 0 10.5zM5.5 16c3.2-3 7.3-3 10.5 0-3.2 3-7.3 3-10.5 0zM26.5 16c-3.2-3-7.3-3-10.5 0 3.2 3 7.3 3 10.5 0z"/></g></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></g></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.8 1.2-1.8 2.5v4.8h-4z"/></symbol>
+</svg>
+<script src="/main.js" defer></script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.toc a');
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  var map = {};
+  links.forEach(function (l) { map[l.getAttribute('href').slice(1)] = l; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        var l = map[e.target.id]; if (l) l.classList.add('is-active');
+      }
+    });
+  }, { rootMargin: '0px 0px -70% 0px' });
+  Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+})();
+</script>
+</body>
+</html>

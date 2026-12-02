@@ -1,0 +1,99 @@
+      <p class="lead">On a platform with 45 GCP projects and more than 5,000 tables, personal data shows up everywhere: a CPF (Brazil's taxpayer ID) in an orders table, an email in a log, a phone number in a marketing base. Before the framework I describe here, there was no central PII control over those tables. This article covers how a security framework, offered as a service, changed that without slowing down the people who need to analyse data.</p>
+
+      <p class="aside-note">Anonymized text: no internal system names or customer data. The figures come from my CV. The code examples are illustrative.</p>
+
+      <h2 id="problem">The problem: protection that depends on each team</h2>
+      <p>When each team decides on its own how to protect personal data, the outcome is predictable: some tables mask, others don't; one uses a hash, another copies the column in the clear into a test environment. Nobody can answer with confidence "where is the CPF, and who can read it?".</p>
+      <p>The challenge was not only technical. It was making protection the easiest path, so nobody had to choose between following the rule and delivering the analysis.</p>
+
+      <h2 id="decision">The decision: PII security as a service</h2>
+      <p>I designed and built from scratch a data security and governance framework with four parts: <strong>PII masking and tokenization</strong>, <strong>fine-grained IAM/RBAC</strong> and <strong>Cloud KMS encryption</strong>, exposed through internal <strong>REST/GraphQL APIs</strong> with responses around ~200 ms. Instead of each team implementing protection, they all consume the same service.</p>
+
+      <figure class="diagram" aria-labelledby="pii1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 300" role="img" aria-labelledby="pii1-title-en">
+            <title id="pii1-title-en">Tables with PII go through the framework, which applies masking, tokenization, encryption and access control; each consumer sees the data according to their role.</title>
+            <defs>
+              <marker id="pa1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="pa1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">SOURCE TABLES</text>
+            <rect class="dg-box--soft" x="0" y="30" width="170" height="60" rx="2"/><text class="dg-t" x="14" y="54">orders</text><text class="dg-s" x="14" y="74">cpf · email · amount</text>
+            <rect class="dg-box--soft" x="0" y="104" width="170" height="60" rx="2"/><text class="dg-t" x="14" y="128">customers</text><text class="dg-s" x="14" y="148">name · phone · city</text>
+            <rect class="dg-box--soft" x="0" y="178" width="170" height="60" rx="2"/><text class="dg-t" x="14" y="202">events</text><text class="dg-s" x="14" y="222">customer_id · action</text>
+            <path class="dg-line" d="M170 60 L246 110" marker-end="url(#pa1e)"/>
+            <path class="dg-line" d="M170 134 H246" marker-end="url(#pa1e)"/>
+            <path class="dg-line" d="M170 208 L246 158" marker-end="url(#pa1e)"/>
+
+            <rect class="dg-box--key" x="250" y="40" width="250" height="190" rx="2"/>
+            <text class="dg-t" x="266" y="66">Security framework</text>
+            <text class="dg-m dg-m--key" x="266" y="86">APIS · ~200 MS</text>
+            <text class="dg-s" x="266" y="116">masking</text><text class="dg-s" x="390" y="116">tokenization</text>
+            <text class="dg-s" x="266" y="146">encryption (KMS)</text><text class="dg-s" x="390" y="146">IAM/RBAC</text>
+            <text class="dg-s" x="266" y="176">pseudonymized ID</text>
+            <path class="dg-engrave" d="M266 196 C 320 190, 380 202, 484 196"/>
+            <text class="dg-m" x="266" y="218">POLICY PER COLUMN</text>
+
+            <path class="dg-line dg-line--key" d="M500 90 L576 60" marker-end="url(#pa1ek)"/>
+            <path class="dg-line dg-line--key" d="M500 135 H576" marker-end="url(#pa1ek)"/>
+            <path class="dg-line dg-line--key" d="M500 180 L576 210" marker-end="url(#pa1ek)"/>
+            <text class="dg-m" x="580" y="16">WHAT EACH READER SEES</text>
+            <rect class="dg-box" x="580" y="30" width="200" height="56" rx="2"/><text class="dg-t" x="594" y="54">Analyst</text><text class="dg-s" x="594" y="72">masked cpf · pseudonym id</text>
+            <rect class="dg-box" x="580" y="108" width="200" height="56" rx="2"/><text class="dg-t" x="594" y="132">Authorized service</text><text class="dg-s" x="594" y="150">token it can reverse</text>
+            <rect class="dg-box" x="580" y="186" width="200" height="56" rx="2"/><text class="dg-t" x="594" y="210">No permission</text><text class="dg-s" x="594" y="228">access denied</text>
+            <text class="dg-m" x="0" y="282">45 GCP PROJECTS · 5,000+ TABLES</text>
+          </svg>
+        </div>
+        <figcaption id="pii1-cap-en"><b>Fig. 1</b><span>Simplified view. The same table gives different views depending on the reader's role.</span></figcaption>
+      </figure>
+
+      <h2 id="concepts">Masking, tokenizing, encrypting: not the same thing</h2>
+      <p>Many PII problems come from treating these techniques as synonyms. Each one answers a different question.</p>
+      <dl class="cdri cdri--tight">
+        <div><dt>Masking</dt>
+          <dd>Hides the value at read time, depending on who reads. The original stays in place; the analyst sees <code>***.***.***-12</code>. It serves analysis that does not need the real value.</dd></div>
+        <div><dt>Tokenization</dt>
+          <dd>Replaces the value with a token. If the token is deterministic (same input, same token), tables stay joinable without exposing the value. Only authorized callers can get back to the original.</dd></div>
+        <div><dt>Encryption</dt>
+          <dd>Protects data at rest with keys managed in Cloud KMS. It answers "what if someone takes the disk or the backup?", not "who can see this column?".</dd></div>
+        <div><dt>IAM/RBAC</dt>
+          <dd>Decides who reaches the data. It is the first line: the other three techniques work inside what access control allows.</dd></div>
+      </dl>
+
+      <h2 id="pseudonym">The pseudonymized customer ID</h2>
+      <p>Even with masking, many analytical queries used CPF or email as the key to join tables. I created a protocol to generate a <strong>pseudonymized customer ID</strong>: a stable identifier, derived without exposing personal data, that becomes the key for analysis. With it, direct use of PII in analytical queries went away: analysts join customers on the pseudonym and never need the CPF.</p>
+
+      <figure class="listing">
+        <pre><code><span class="tok-c">-- illustrative: before, the join key was the personal data</span>
+<span class="tok-k">SELECT</span> o.cpf, <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> orders
+<span class="tok-k">FROM</span> orders o <span class="tok-k">JOIN</span> customers c <span class="tok-k">ON</span> c.cpf = o.cpf
+<span class="tok-k">GROUP BY</span> o.cpf;
+
+<span class="tok-c">-- after: the same analysis, without PII</span>
+<span class="tok-k">SELECT</span> o.customer_pseudo_id, <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> orders
+<span class="tok-k">FROM</span> orders o <span class="tok-k">JOIN</span> customers c <span class="tok-k">USING</span> (customer_pseudo_id)
+<span class="tok-k">GROUP BY</span> o.customer_pseudo_id;</code></pre>
+        <figcaption>The analytical result is the same. What changes is that the CPF never has to leave the protected layer.</figcaption>
+      </figure>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>5,000+</strong><span>tables in 45 GCP projects under the same framework, which previously had no central PII control.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Queries</dt><dd>The pseudonymized ID <strong>removed direct use of PII</strong> from analytical queries.</dd></div>
+        <div><dt>Service</dt><dd>Protection offered through <strong>REST/GraphQL APIs</strong>, with responses around <strong>~200 ms</strong>.</dd></div>
+        <div><dt>Governance</dt><dd>One answer to "where is the PII and who can read it", instead of one per team.</dd></div>
+      </dl>
+
+      <h2 id="lessons">What I would take to any platform</h2>
+      <ol>
+        <li><strong>Classify in the schema.</strong> A column's sensitivity should be declared next to the column, in the same change that creates it. Finding it later by scanning is a safety net, not the source of truth.</li>
+        <li><strong>Prefer a pseudonym to a mask for keys.</strong> A mask fixes reading; a pseudonym fixes the join, which is where PII usually leaks.</li>
+        <li><strong>Fail closed.</strong> If a column marked sensitive disappears or is renamed, the process should stop, not carry on unprotected.</li>
+        <li><strong>Offer it as a service.</strong> Protection that every team has to implement ends up implemented five different ways.</li>
+      </ol>
+      <p>The same patterns are in my public reference implementations, written from scratch with synthetic data: <a href="https://github.com/Renato425636/pii-guard">pii-guard</a> (detection with CPF/CNPJ check digits and keyed tokenization) and <a href="https://github.com/Renato425636/gcp-data-governance-terraform">gcp-data-governance-terraform</a> (policy tags and masking rules as code).</p>
+
+      <div class="post-end">
+        <p>How does your platform handle PII in join keys? I would like to know. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/pii-guard">pii-guard</a><a href="https://github.com/Renato425636/gcp-data-governance-terraform">gcp-data-governance-terraform</a><a href="/blog/">← All articles</a></p>
+      </div>

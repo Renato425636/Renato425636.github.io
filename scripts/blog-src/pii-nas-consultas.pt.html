@@ -1,0 +1,99 @@
+      <p class="lead">Numa plataforma com 45 projetos GCP e mais de 5.000 tabelas, dado pessoal aparece em todo lugar: CPF numa tabela de pedidos, e-mail num log, telefone numa base de marketing. Antes do framework que vou descrever, não havia um controle centralizado de PII sobre essas tabelas. Este artigo conta como um framework de segurança, oferecido como serviço, mudou isso sem travar quem precisa analisar dados.</p>
+
+      <p class="aside-note">Texto anonimizado: sem nomes de sistemas internos nem dados de clientes. Os números vêm do meu CV. Os exemplos de código são ilustrativos.</p>
+
+      <h2 id="problema">O problema: proteção que depende de cada time</h2>
+      <p>Quando cada time decide sozinho como proteger dado pessoal, o resultado é previsível: algumas tabelas mascaram, outras não; uma usa hash, outra copia a coluna aberta para um ambiente de teste. Ninguém consegue responder com segurança à pergunta "onde está o CPF e quem consegue lê-lo?".</p>
+      <p>O desafio não era só técnico. Era fazer a proteção ser o caminho mais fácil, para que ninguém precisasse escolher entre cumprir a regra e entregar a análise.</p>
+
+      <h2 id="decisao">A decisão: segurança de PII como serviço</h2>
+      <p>Projetei e construí do zero um framework de segurança e governança de dados com quatro peças: <strong>mascaramento e tokenização de PII</strong>, <strong>IAM/RBAC granular</strong> e <strong>criptografia com Cloud KMS</strong>, expostos por <strong>APIs REST/GraphQL</strong> próprias, com respostas na casa de ~200 ms. Em vez de cada time implementar proteção, todos consomem o mesmo serviço.</p>
+
+      <figure class="diagram" aria-labelledby="pii1-cap">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 300" role="img" aria-labelledby="pii1-title">
+            <title id="pii1-title">Tabelas com PII passam pelo framework, que aplica mascaramento, tokenização, criptografia e controle de acesso; cada consumidor vê o dado de acordo com o seu papel.</title>
+            <defs>
+              <marker id="pa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="pa1k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">TABELAS DE ORIGEM</text>
+            <rect class="dg-box--soft" x="0" y="30" width="170" height="60" rx="2"/><text class="dg-t" x="14" y="54">pedidos</text><text class="dg-s" x="14" y="74">cpf · email · valor</text>
+            <rect class="dg-box--soft" x="0" y="104" width="170" height="60" rx="2"/><text class="dg-t" x="14" y="128">clientes</text><text class="dg-s" x="14" y="148">nome · telefone · cidade</text>
+            <rect class="dg-box--soft" x="0" y="178" width="170" height="60" rx="2"/><text class="dg-t" x="14" y="202">eventos</text><text class="dg-s" x="14" y="222">id_cliente · ação</text>
+            <path class="dg-line" d="M170 60 L246 110" marker-end="url(#pa1)"/>
+            <path class="dg-line" d="M170 134 H246" marker-end="url(#pa1)"/>
+            <path class="dg-line" d="M170 208 L246 158" marker-end="url(#pa1)"/>
+
+            <rect class="dg-box--key" x="250" y="40" width="250" height="190" rx="2"/>
+            <text class="dg-t" x="266" y="66">Framework de segurança</text>
+            <text class="dg-m dg-m--key" x="266" y="86">APIS · ~200 MS</text>
+            <text class="dg-s" x="266" y="116">mascaramento</text><text class="dg-s" x="390" y="116">tokenização</text>
+            <text class="dg-s" x="266" y="146">criptografia (KMS)</text><text class="dg-s" x="390" y="146">IAM/RBAC</text>
+            <text class="dg-s" x="266" y="176">ID pseudonimizado</text>
+            <path class="dg-engrave" d="M266 196 C 320 190, 380 202, 484 196"/>
+            <text class="dg-m" x="266" y="218">POLÍTICA POR COLUNA</text>
+
+            <path class="dg-line dg-line--key" d="M500 90 L576 60" marker-end="url(#pa1k)"/>
+            <path class="dg-line dg-line--key" d="M500 135 H576" marker-end="url(#pa1k)"/>
+            <path class="dg-line dg-line--key" d="M500 180 L576 210" marker-end="url(#pa1k)"/>
+            <text class="dg-m" x="580" y="16">QUEM CONSULTA VÊ</text>
+            <rect class="dg-box" x="580" y="30" width="200" height="56" rx="2"/><text class="dg-t" x="594" y="54">Analista</text><text class="dg-s" x="594" y="72">cpf mascarado · id pseudônimo</text>
+            <rect class="dg-box" x="580" y="108" width="200" height="56" rx="2"/><text class="dg-t" x="594" y="132">Serviço autorizado</text><text class="dg-s" x="594" y="150">token reversível pelo serviço</text>
+            <rect class="dg-box" x="580" y="186" width="200" height="56" rx="2"/><text class="dg-t" x="594" y="210">Sem permissão</text><text class="dg-s" x="594" y="228">acesso negado</text>
+            <text class="dg-m" x="0" y="282">45 PROJETOS GCP · 5.000+ TABELAS</text>
+          </svg>
+        </div>
+        <figcaption id="pii1-cap"><b>Fig. 1</b><span>Visão simplificada. A mesma tabela entrega visões diferentes conforme o papel de quem consulta.</span></figcaption>
+      </figure>
+
+      <h2 id="conceitos">Mascarar, tokenizar, criptografar: não é a mesma coisa</h2>
+      <p>Boa parte dos problemas de PII vem de tratar essas técnicas como sinônimos. Cada uma responde a uma pergunta diferente.</p>
+      <dl class="cdri cdri--tight">
+        <div><dt>Mascaramento</dt>
+          <dd>Esconde o valor na hora da leitura, de acordo com quem lê. O dado original continua lá; o analista vê <code>***.***.***-12</code>. Serve para análise que não precisa do valor real.</dd></div>
+        <div><dt>Tokenização</dt>
+          <dd>Troca o valor por um token. Se o token é determinístico (mesma entrada, mesmo token), as tabelas continuam joináveis sem expor o valor. Só quem tem autorização consegue voltar ao original.</dd></div>
+        <div><dt>Criptografia</dt>
+          <dd>Protege o dado em repouso com chaves gerenciadas no Cloud KMS. Responde a "e se alguém levar o disco ou o backup?", não a "quem pode ver esta coluna?".</dd></div>
+        <div><dt>IAM/RBAC</dt>
+          <dd>Decide quem chega no dado. É a primeira linha: as outras três técnicas trabalham dentro do que o controle de acesso permite.</dd></div>
+      </dl>
+
+      <h2 id="pseudonimo">O ID de cliente pseudonimizado</h2>
+      <p>Mesmo com mascaramento, muita consulta analítica usava CPF ou e-mail como chave para cruzar tabelas. Criei um protocolo de geração de <strong>ID de cliente pseudonimizado</strong>: um identificador estável, derivado sem expor o dado pessoal, que passa a ser a chave das análises. Com ele, o uso direto de PII nas consultas analíticas deixou de existir: quem analisa cruza clientes pelo pseudônimo e nunca precisa do CPF.</p>
+
+      <figure class="listing">
+        <pre><code><span class="tok-c">-- exemplo ilustrativo: antes, a chave do join era o dado pessoal</span>
+<span class="tok-k">SELECT</span> p.cpf, <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> pedidos
+<span class="tok-k">FROM</span> pedidos p <span class="tok-k">JOIN</span> clientes c <span class="tok-k">ON</span> c.cpf = p.cpf
+<span class="tok-k">GROUP BY</span> p.cpf;
+
+<span class="tok-c">-- depois: a mesma análise, sem PII</span>
+<span class="tok-k">SELECT</span> p.id_cliente_pseudo, <span class="tok-k">COUNT</span>(*) <span class="tok-k">AS</span> pedidos
+<span class="tok-k">FROM</span> pedidos p <span class="tok-k">JOIN</span> clientes c <span class="tok-k">USING</span> (id_cliente_pseudo)
+<span class="tok-k">GROUP BY</span> p.id_cliente_pseudo;</code></pre>
+        <figcaption>O resultado analítico é o mesmo. O que muda é que o CPF não precisa sair da camada protegida.</figcaption>
+      </figure>
+
+      <h2 id="impacto">Impacto</h2>
+      <div class="figure-line"><strong>5.000+</strong><span>tabelas em 45 projetos GCP sob o mesmo framework, que antes não tinham controle centralizado de PII.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Consultas</dt><dd>O ID pseudonimizado <strong>eliminou o uso direto de PII</strong> nas consultas analíticas.</dd></div>
+        <div><dt>Serviço</dt><dd>Proteção oferecida por <strong>APIs REST/GraphQL</strong>, com respostas na casa de <strong>~200 ms</strong>.</dd></div>
+        <div><dt>Governança</dt><dd>Uma resposta só para "onde está o PII e quem pode lê-lo", em vez de uma por time.</dd></div>
+      </dl>
+
+      <h2 id="licoes">O que eu levaria para qualquer plataforma</h2>
+      <ol>
+        <li><strong>Classifique no schema.</strong> A sensibilidade de uma coluna deve ser declarada junto da coluna, na mesma mudança que a cria. Descobrir depois, por varredura, é rede de segurança, não fonte da verdade.</li>
+        <li><strong>Prefira o pseudônimo à máscara para chaves.</strong> Máscara resolve a leitura; pseudônimo resolve o join, que é onde o PII costuma vazar.</li>
+        <li><strong>Falhe fechado.</strong> Se uma coluna marcada como sensível desaparece ou muda de nome, o processo deve parar, não seguir sem proteção.</li>
+        <li><strong>Ofereça como serviço.</strong> Proteção que exige que cada time implemente acaba implementada de cinco jeitos diferentes.</li>
+      </ol>
+      <p>Os mesmos padrões estão nas minhas implementações de referência públicas, escritas do zero com dados sintéticos: <a href="https://github.com/Renato425636/pii-guard">pii-guard</a> (detecção com dígitos verificadores de CPF/CNPJ e tokenização com chave) e <a href="https://github.com/Renato425636/gcp-data-governance-terraform">gcp-data-governance-terraform</a> (policy tags e regras de mascaramento como código).</p>
+
+      <div class="post-end">
+        <p>Como a sua plataforma resolve PII em chaves de join? Gostaria de saber. Meu e-mail está logo abaixo.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/pii-guard">pii-guard</a><a href="https://github.com/Renato425636/gcp-data-governance-terraform">gcp-data-governance-terraform</a><a href="/blog/">← Todos os artigos</a></p>
+      </div>

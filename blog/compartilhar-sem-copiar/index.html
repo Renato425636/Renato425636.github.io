@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" data-title-en="Sharing data across 15 teams without copying tables · Renato Parente" data-title-pt="Compartilhar dados entre 15 times sem copiar tabelas · Renato Parente" data-desc-en="Sharing by reference with BigQuery Analytics Hub, exposed through an API with access policies, auditing and rate limiting." data-desc-pt="Data sharing por referência com BigQuery Analytics Hub, exposto numa API com políticas de acesso, auditoria e rate limiting.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compartilhar dados entre 15 times sem copiar tabelas · Renato Parente</title>
+<meta name="description" content="Data sharing por referência com BigQuery Analytics Hub, exposto numa API com políticas de acesso, auditoria e rate limiting.">
+<meta name="author" content="Renato Assis Schiavon Parente">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f3a40">
+<meta property="og:title" content="Compartilhar dados entre 15 times sem copiar tabelas · Renato Parente">
+<meta property="og:description" content="Data sharing por referência com BigQuery Analytics Hub, exposto numa API com políticas de acesso, auditoria e rate limiting.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://renato425636.github.io/blog/compartilhar-sem-copiar/">
+<link rel="canonical" href="https://renato425636.github.io/blog/compartilhar-sem-copiar/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-wdth-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('lang') === 'pt') document.documentElement.setAttribute('lang', 'pt-BR');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="pt-BR">Pular para o conteúdo</span></a>
+
+<header class="note post-hero" id="top">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <nav class="bar" aria-label="Primary">
+    <a class="bar__mark" href="/" aria-label="Renato Parente, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-seal"/></svg>
+      <span>RP</span>
+    </a>
+    <ul class="bar__links">
+      <li><a href="/#work"><span lang="en">Work</span><span lang="pt-BR">Trabalho</span></a></li>
+      <li><a href="/#code"><span lang="en">Code</span><span lang="pt-BR">Código</span></a></li>
+      <li><a href="/#design-docs">Design docs</a></li>
+      <li><a href="/#career"><span lang="en">Career</span><span lang="pt-BR">Carreira</span></a></li>
+      <li><a href="/blog/" aria-current="page">Blog</a></li>
+    </ul>
+    <div class="bar__tools">
+      <div class="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-set-lang="pt" aria-pressed="false">PT</button>
+      </div>
+      <button type="button" class="theme" data-toggle-theme>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__sun"><use href="#i-sun"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="theme__moon"><use href="#i-moon"/></svg>
+        <span class="sr"><span lang="en">Switch colour theme</span><span lang="pt-BR">Trocar o tema de cores</span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="note__body">
+    <div class="note__rosette" aria-hidden="true"><svg class="rosette" data-rosette="compartilhar-sem-copiar" viewBox="-500 -500 1000 1000"></svg></div>
+    <div class="note__text">
+      <p class="post-crumb"><a href="/blog/">Blog</a> / <span lang="en">Article</span><span lang="pt-BR">Artigo</span></p>
+      <h1 class="post-hero__title"><span lang="en">Sharing data across 15 teams without copying tables</span><span lang="pt-BR">Compartilhar dados entre 15 times sem copiar tabelas</span></h1>
+      <p class="post-hero__lede"><span lang="en">Sharing by reference with BigQuery Analytics Hub, exposed through an API with access policies, auditing and rate limiting.</span><span lang="pt-BR">Data sharing por referência com BigQuery Analytics Hub, exposto numa API com políticas de acesso, auditoria e rate limiting.</span></p>
+      <p class="post-meta" lang="en"><span><time datetime="2026-12-02">2 Dec 2026</time></span><span><b>3 min</b> read</span><span>Data Mesh · Platform · APIs · Governance</span></p>
+      <p class="post-meta" lang="pt-BR"><span><time datetime="2026-12-02">2 dez 2026</time></span><span><b>3 min</b> de leitura</span><span>Data Mesh · Plataforma · APIs · Governança</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="post" lang="pt-BR">
+    <nav class="toc" aria-label="Neste artigo"><p>Neste artigo</p><ol><li><a href="#problema">O problema: cópia é dívida</a></li><li><a href="#decisao">A decisão: compartilhar por referência, com guardrails</a></li><li><a href="#conceitos">Os conceitos que sustentam o desenho</a></li><li><a href="#impacto">Impacto</a></li><li><a href="#licoes">O que eu levaria para qualquer plataforma</a></li></ol></nav>
+    <article class="prose">
+      <p class="lead">Quando um time precisa dos dados de outro, o atalho mais comum é copiar a tabela. Funciona no primeiro dia e vira problema no segundo: duas versões divergindo, permissões que não acompanham a cópia e ninguém sabendo quem tem o quê. Construí um serviço self-service de compartilhamento entre sandboxes que hoje atende mais de 15 times sem copiar tabelas. Este artigo explica como.</p>
+
+      <p class="aside-note">Texto anonimizado: sem nomes de sistemas internos nem dados de clientes. Os números vêm do meu CV.</p>
+
+      <h2 id="problema">O problema: cópia é dívida</h2>
+      <p>Cada cópia de tabela é uma pequena dívida. Ela precisa ser atualizada, pode ficar desatualizada sem ninguém perceber, carrega dado sensível para um lugar onde as regras originais não valem e custa armazenamento e processamento em dobro. Multiplique por dezenas de times e o mapa de "quem tem acesso a quê" deixa de existir.</p>
+      <p>Num modelo de Data Mesh, em que cada domínio é dono dos seus dados, o compartilhamento precisa ser fácil e governado ao mesmo tempo. Se for difícil, as pessoas copiam. Se não for governado, vira vazamento.</p>
+
+      <h2 id="decisao">A decisão: compartilhar por referência, com guardrails</h2>
+      <p>O serviço usa o <strong>BigQuery Analytics Hub</strong> para compartilhar dados entre sandboxes por referência, e é exposto como uma <strong>API REST com guardrails de governança</strong>: políticas de acesso, auditoria e rate limiting. Quem publica decide o que oferece; quem consome assina e recebe um dataset vinculado, somente leitura, que aponta para o dado original.</p>
+
+      <figure class="diagram" aria-labelledby="sh1-cap">
+        <div class="diagram__frame">
+          <svg viewBox="0 -30 780 330" role="img" aria-labelledby="sh1-title">
+            <title id="sh1-title">O sandbox produtor publica uma listagem no Analytics Hub pela API do serviço, que aplica política de acesso, auditoria e rate limiting; o sandbox consumidor assina e recebe um dataset vinculado, somente leitura, sem cópia.</title>
+            <defs>
+              <marker id="sa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="sa1k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="dg-zone" x="0" y="20" width="200" height="200" rx="2"/>
+            <text class="dg-m" x="12" y="212">SANDBOX PRODUTOR</text>
+            <rect class="dg-box" x="16" y="56" width="168" height="60" rx="2"/><text class="dg-t" x="30" y="80">Dataset original</text><text class="dg-s" x="30" y="100">dono: domínio A</text>
+            <rect class="dg-box--soft" x="16" y="136" width="168" height="60" rx="2"/><text class="dg-t" x="30" y="160">Listagem</text><text class="dg-s" x="30" y="180">o que é oferecido</text>
+
+            <rect class="dg-box--key" x="270" y="56" width="230" height="140" rx="2"/>
+            <text class="dg-t" x="286" y="82">API de data sharing</text>
+            <text class="dg-m dg-m--key" x="286" y="102">GUARDRAILS</text>
+            <text class="dg-s" x="286" y="128">políticas de acesso</text>
+            <text class="dg-s" x="286" y="150">auditoria de cada assinatura</text>
+            <text class="dg-s" x="286" y="172">rate limiting</text>
+            <path class="dg-line dg-line--key" d="M184 166 H266" marker-end="url(#sa1k)"/>
+            <text class="dg-m" x="200" y="158">publica</text>
+
+            <rect class="dg-zone" x="580" y="20" width="200" height="200" rx="2"/>
+            <text class="dg-m" x="592" y="212">SANDBOX CONSUMIDOR</text>
+            <rect class="dg-box" x="596" y="96" width="168" height="72" rx="2"/><text class="dg-t" x="610" y="120">Dataset vinculado</text><text class="dg-s" x="610" y="140">somente leitura</text><text class="dg-s" x="610" y="156">aponta para o original</text>
+            <path class="dg-line dg-line--key" d="M500 132 H592" marker-end="url(#sa1k)"/>
+            <text class="dg-m" x="512" y="124">assina</text>
+            <path class="dg-line dg-line--dash" d="M680 96 C 680 -24, 100 -24, 100 52" marker-end="url(#sa1)"/>
+            <text class="dg-m" x="390" y="-14" text-anchor="middle">CONSULTA LÊ O ORIGINAL · NENHUMA CÓPIA</text>
+
+            <path class="dg-engrave" d="M0 248 C 190 240, 380 256, 570 248 S 700 242, 780 246"/>
+            <text class="dg-m" x="0" y="282">15+ TIMES · SELF-SERVICE · DATA MESH</text>
+          </svg>
+        </div>
+        <figcaption id="sh1-cap"><b>Fig. 1</b><span>Visão simplificada. O consumidor consulta o dado do produtor por referência; a API decide quem pode assinar e registra cada assinatura.</span></figcaption>
+      </figure>
+
+      <h2 id="conceitos">Os conceitos que sustentam o desenho</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>Por referência</dt>
+          <dd>O dataset vinculado não é uma cópia: é uma janela somente leitura para o dado original. Existe uma versão só da verdade, e ela fica com o dono.</dd></div>
+        <div><dt>Dono publica</dt>
+          <dd>Quem conhece o dado decide o que oferecer, num catálogo de listagens. Isso é o centro do Data Mesh: o domínio é responsável pelo produto de dados que publica.</dd></div>
+        <div><dt>Self-service</dt>
+          <dd>Assinar uma listagem é uma chamada de API, não um projeto. Se compartilhar for mais fácil que copiar, as pessoas param de copiar.</dd></div>
+        <div><dt>Guardrails na API</dt>
+          <dd>As regras ficam no caminho, não num documento: a política de acesso decide quem pode assinar, a auditoria registra cada assinatura e o rate limiting protege o serviço de uso abusivo ou de automações com defeito.</dd></div>
+      </dl>
+
+      <h2 id="impacto">Impacto</h2>
+      <div class="figure-line"><strong>15+</strong><span>times compartilhando dados entre sandboxes, de forma self-service e segura, sem copiar tabelas.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Uma verdade</dt><dd>Consumidores leem <strong>o dado do dono</strong>, não uma cópia que pode ter ficado para trás.</dd></div>
+        <div><dt>Rastreável</dt><dd>Cada assinatura passa pela API e fica <strong>auditada</strong>.</dd></div>
+        <div><dt>Protegido</dt><dd><strong>Políticas de acesso e rate limiting</strong> aplicados a todos os consumidores, do mesmo jeito.</dd></div>
+      </dl>
+
+      <h2 id="licoes">O que eu levaria para qualquer plataforma</h2>
+      <ol>
+        <li><strong>Torne o caminho certo o mais curto.</strong> Ninguém copia tabela por gosto; copia porque é mais rápido. Remova esse motivo.</li>
+        <li><strong>Coloque a governança na chamada.</strong> Uma regra que só existe num documento não protege nada. Na API, ela vale para todo pedido.</li>
+        <li><strong>Audite a assinatura, não só a consulta.</strong> Saber quem assinou o quê, e quando, responde à maior parte das perguntas de governança.</li>
+        <li><strong>Pense em limites desde o começo.</strong> Rate limiting parece exagero até a primeira automação entrar em loop.</li>
+      </ol>
+
+      <div class="post-end">
+        <p>Sua empresa compartilha dados por referência ou por cópia? Gostaria de saber o que funcionou. Meu e-mail está logo abaixo.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/data-system-design">data-system-design</a><a href="/blog/">← Todos os artigos</a></p>
+      </div>
+
+    </article>
+  </div>
+  <div class="post" lang="en">
+    <nav class="toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#problem">The problem: a copy is debt</a></li><li><a href="#decision">The decision: share by reference, with guardrails</a></li><li><a href="#concepts">The concepts behind the design</a></li><li><a href="#impact">Impact</a></li><li><a href="#lessons">What I would take to any platform</a></li></ol></nav>
+    <article class="prose">
+      <p class="lead">When one team needs another team's data, the most common shortcut is to copy the table. It works on day one and becomes a problem on day two: two versions drifting apart, permissions that don't follow the copy, and nobody knowing who has what. I built a self-service sharing service across sandboxes that now serves more than 15 teams without copying tables. This article explains how.</p>
+
+      <p class="aside-note">Anonymized text: no internal system names or customer data. The figures come from my CV.</p>
+
+      <h2 id="problem">The problem: a copy is debt</h2>
+      <p>Every table copy is a small debt. It has to be refreshed, it can go stale without anyone noticing, it carries sensitive data to a place where the original rules no longer apply, and it costs storage and processing twice. Multiply that by dozens of teams and the map of "who has access to what" stops existing.</p>
+      <p>In a Data Mesh model, where each domain owns its data, sharing has to be easy and governed at the same time. If it is hard, people copy. If it is not governed, it becomes a leak.</p>
+
+      <h2 id="decision">The decision: share by reference, with guardrails</h2>
+      <p>The service uses <strong>BigQuery Analytics Hub</strong> to share data across sandboxes by reference, and is exposed as a <strong>REST API with governance guardrails</strong>: access policies, auditing and rate limiting. Publishers decide what they offer; consumers subscribe and get a linked, read-only dataset that points to the original data.</p>
+
+      <figure class="diagram" aria-labelledby="sh1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 -30 780 330" role="img" aria-labelledby="sh1-title-en">
+            <title id="sh1-title-en">The producer sandbox publishes a listing on Analytics Hub through the service API, which applies access policy, auditing and rate limiting; the consumer sandbox subscribes and gets a linked, read-only dataset, with no copy.</title>
+            <defs>
+              <marker id="sa1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="sa1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="dg-zone" x="0" y="20" width="200" height="200" rx="2"/>
+            <text class="dg-m" x="12" y="212">PRODUCER SANDBOX</text>
+            <rect class="dg-box" x="16" y="56" width="168" height="60" rx="2"/><text class="dg-t" x="30" y="80">Original dataset</text><text class="dg-s" x="30" y="100">owner: domain A</text>
+            <rect class="dg-box--soft" x="16" y="136" width="168" height="60" rx="2"/><text class="dg-t" x="30" y="160">Listing</text><text class="dg-s" x="30" y="180">what is offered</text>
+
+            <rect class="dg-box--key" x="270" y="56" width="230" height="140" rx="2"/>
+            <text class="dg-t" x="286" y="82">Data sharing API</text>
+            <text class="dg-m dg-m--key" x="286" y="102">GUARDRAILS</text>
+            <text class="dg-s" x="286" y="128">access policies</text>
+            <text class="dg-s" x="286" y="150">every subscription audited</text>
+            <text class="dg-s" x="286" y="172">rate limiting</text>
+            <path class="dg-line dg-line--key" d="M184 166 H266" marker-end="url(#sa1ek)"/>
+            <text class="dg-m" x="196" y="158">publish</text>
+
+            <rect class="dg-zone" x="580" y="20" width="200" height="200" rx="2"/>
+            <text class="dg-m" x="592" y="212">CONSUMER SANDBOX</text>
+            <rect class="dg-box" x="596" y="96" width="168" height="72" rx="2"/><text class="dg-t" x="610" y="120">Linked dataset</text><text class="dg-s" x="610" y="140">read-only</text><text class="dg-s" x="610" y="156">points to the original</text>
+            <path class="dg-line dg-line--key" d="M500 132 H592" marker-end="url(#sa1ek)"/>
+            <text class="dg-m" x="508" y="124">subscribe</text>
+            <path class="dg-line dg-line--dash" d="M680 96 C 680 -24, 100 -24, 100 52" marker-end="url(#sa1e)"/>
+            <text class="dg-m" x="390" y="-14" text-anchor="middle">QUERIES READ THE ORIGINAL · NO COPY</text>
+
+            <path class="dg-engrave" d="M0 248 C 190 240, 380 256, 570 248 S 700 242, 780 246"/>
+            <text class="dg-m" x="0" y="282">15+ TEAMS · SELF-SERVICE · DATA MESH</text>
+          </svg>
+        </div>
+        <figcaption id="sh1-cap-en"><b>Fig. 1</b><span>Simplified view. The consumer queries the producer's data by reference; the API decides who can subscribe and records every subscription.</span></figcaption>
+      </figure>
+
+      <h2 id="concepts">The concepts behind the design</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>By reference</dt>
+          <dd>The linked dataset is not a copy: it is a read-only window onto the original data. There is one version of the truth, and the owner keeps it.</dd></div>
+        <div><dt>Owner publishes</dt>
+          <dd>Whoever knows the data decides what to offer, in a catalog of listings. That is the core of Data Mesh: the domain is accountable for the data product it publishes.</dd></div>
+        <div><dt>Self-service</dt>
+          <dd>Subscribing to a listing is an API call, not a project. If sharing is easier than copying, people stop copying.</dd></div>
+        <div><dt>Guardrails in the API</dt>
+          <dd>The rules sit in the path, not in a document: the access policy decides who may subscribe, auditing records every subscription, and rate limiting protects the service from abuse or from broken automations.</dd></div>
+      </dl>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>15+</strong><span>teams sharing data across sandboxes, self-service and securely, without copying tables.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>One truth</dt><dd>Consumers read <strong>the owner's data</strong>, not a copy that may have fallen behind.</dd></div>
+        <div><dt>Traceable</dt><dd>Every subscription goes through the API and is <strong>audited</strong>.</dd></div>
+        <div><dt>Protected</dt><dd><strong>Access policies and rate limiting</strong> applied to every consumer, the same way.</dd></div>
+      </dl>
+
+      <h2 id="lessons">What I would take to any platform</h2>
+      <ol>
+        <li><strong>Make the right path the shortest.</strong> Nobody copies a table for fun; they copy because it is faster. Remove that reason.</li>
+        <li><strong>Put governance in the call.</strong> A rule that only exists in a document protects nothing. In the API, it applies to every request.</li>
+        <li><strong>Audit the subscription, not only the query.</strong> Knowing who subscribed to what, and when, answers most governance questions.</li>
+        <li><strong>Think about limits from the start.</strong> Rate limiting looks like overkill until the first automation gets stuck in a loop.</li>
+      </ol>
+
+      <div class="post-end">
+        <p>Does your company share data by reference or by copy? I would like to hear what worked. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/data-system-design">data-system-design</a><a href="/blog/">← All articles</a></p>
+      </div>
+
+    </article>
+  </div>
+</main>
+
+<footer class="note note--close" id="contact" aria-labelledby="contact-h">
+  <svg class="note__waves" aria-hidden="true" focusable="false"></svg>
+  <div class="close">
+    <p class="serial serial--tl" aria-hidden="true">RP 425636 · SP</p>
+    <h2 id="contact-h"><span lang="en">Let's talk</span><span lang="pt-BR">Vamos conversar</span></h2>
+    <p class="close__lede"><span lang="en">Questions about an article, or a role you think fits? Email is the fastest way to reach me.</span><span lang="pt-BR">Dúvida sobre um artigo, ou uma vaga que combina comigo? E-mail é o jeito mais rápido de falar comigo.</span></p>
+    <a class="close__mail" href="mailto:renatoassisparente@gmail.com">renatoassisparente@gmail.com</a>
+    <div class="colophon">
+      <p>© 2026 Renato Assis Schiavon Parente</p>
+      <p><a href="/">Portfolio</a> · <a href="/blog/">Blog</a> · <a href="https://github.com/Renato425636">GitHub</a> · <a href="https://linkedin.com/in/renato-assis-schiavon-parente" rel="me">LinkedIn</a></p>
+    </div>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-seal" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="16" cy="16" r="14.5"/><circle cx="16" cy="16" r="11"/><path d="M16 5.5c3 3.2 3 7.3 0 10.5-3-3.2-3-7.3 0-10.5zM16 26.5c3-3.2 3-7.3 0-10.5-3 3.2-3 7.3 0 10.5zM5.5 16c3.2-3 7.3-3 10.5 0-3.2 3-7.3 3-10.5 0zM26.5 16c-3.2-3-7.3-3-10.5 0 3.2 3 7.3 3 10.5 0z"/></g></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></g></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.8 1.2-1.8 2.5v4.8h-4z"/></symbol>
+</svg>
+<script src="/main.js" defer></script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.toc a');
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  var map = {};
+  links.forEach(function (l) { map[l.getAttribute('href').slice(1)] = l; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (l) { l.classList.remove('is-active'); });
+        var l = map[e.target.id]; if (l) l.classList.add('is-active');
+      }
+    });
+  }, { rootMargin: '0px 0px -70% 0px' });
+  Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+      <p class="lead">An AI agent that queries data has the same problems as a new analyst: it doesn't know which table to use, what each column means, or what it is allowed to see. The difference is that it asks much faster and never doubts the answer. I built a data catalog that works as the context layer for a multi-agent architecture. This article is about why the catalog, not the model, is the piece that decides whether this works.</p>
+
+      <p class="aside-note">Anonymized text: no internal system names or customer data. The figures come from my CV. The examples are illustrative.</p>
+
+      <h2 id="problem">The problem: agents without context</h2>
+      <p>On a platform with thousands of tables, names are rarely enough. There is <code>sales</code>, <code>sales_v2</code> and <code>sales_final</code>; a <code>status</code> column that means different things in each domain; tables nobody updates anymore. An agent without context picks the table by its name and answers confidently, even when it picked wrong.</p>
+      <p>And there is a second problem: permissions. An agent must not be a back door to data the person asking could not see.</p>
+
+      <h2 id="decision">The decision: the catalog as the context layer</h2>
+      <p>The catalog brings together in one place what an agent needs to know before querying: <strong>metadata</strong>, <strong>data lineage</strong>, <strong>semantic descriptions</strong> and <strong>access policies</strong> for more than 5,000 BigQuery tables. Agents use that context to find and query the right tables, within the permissions of whoever asks.</p>
+
+      <figure class="diagram" aria-labelledby="ct1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 300" role="img" aria-labelledby="ct1-title-en">
+            <title id="ct1-title-en">dbt docs, tests and lineage and the platform's metadata feed the catalog; agents ask the catalog to choose a table and understand its columns, and the query goes through the asker's permissions before reaching BigQuery.</title>
+            <defs>
+              <marker id="ca1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ca1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <text class="dg-m" x="0" y="16">CONTEXT SOURCES</text>
+            <rect class="dg-box--soft" x="0" y="30" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="54">dbt</text><text class="dg-s" x="14" y="72">docs · tests · lineage</text>
+            <rect class="dg-box--soft" x="0" y="100" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="124">Metadata</text><text class="dg-s" x="14" y="142">schemas · owners</text>
+            <rect class="dg-box--soft" x="0" y="170" width="170" height="56" rx="2"/><text class="dg-t" x="14" y="194">Policies</text><text class="dg-s" x="14" y="212">who can see what</text>
+            <path class="dg-line" d="M170 58 L246 100" marker-end="url(#ca1e)"/>
+            <path class="dg-line" d="M170 128 H246" marker-end="url(#ca1e)"/>
+            <path class="dg-line" d="M170 198 L246 156" marker-end="url(#ca1e)"/>
+            <text class="dg-m" x="176" y="44">AUTOMATIC</text>
+
+            <rect class="dg-box--key" x="250" y="60" width="220" height="136" rx="2"/>
+            <text class="dg-t" x="266" y="86">Data catalog</text>
+            <text class="dg-m dg-m--key" x="266" y="106">5,000+ TABLES</text>
+            <text class="dg-s" x="266" y="132">semantic descriptions</text>
+            <text class="dg-s" x="266" y="154">lineage and owners</text>
+            <text class="dg-s" x="266" y="176">access policies</text>
+
+            <rect class="dg-box" x="560" y="30" width="200" height="56" rx="2"/><text class="dg-t" x="574" y="54">Agents</text><text class="dg-s" x="574" y="72">a user's question</text>
+            <path class="dg-line dg-line--key" d="M560 70 L474 104" marker-end="url(#ca1ek)"/>
+            <text class="dg-m" x="552" y="48" text-anchor="end">which table?</text>
+            <rect class="dg-box--key" x="560" y="118" width="200" height="56" rx="2"/><text class="dg-t" x="574" y="142">Permissions</text><text class="dg-s" x="574" y="160">of whoever asks</text>
+            <path class="dg-line dg-line--key" d="M660 86 V114" marker-end="url(#ca1ek)"/>
+            <rect class="dg-box" x="560" y="206" width="200" height="50" rx="2"/><text class="dg-t" x="574" y="236">BigQuery</text>
+            <path class="dg-line dg-line--key" d="M660 174 V202" marker-end="url(#ca1ek)"/>
+            <path class="dg-engrave" d="M0 270 C 190 262, 380 278, 520 270"/>
+            <text class="dg-m" x="0" y="292">CONTEXT KEEPS UP WITH THE PLATFORM ON ITS OWN</text>
+          </svg>
+        </div>
+        <figcaption id="ct1-cap-en"><b>Fig. 1</b><span>Simplified view. The agent decides based on the catalog, and every query goes through the asker's permissions.</span></figcaption>
+      </figure>
+
+      <h2 id="concepts">The concepts behind the design</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>Semantic description</dt>
+          <dd>What the table represents in business language, not just its schema. It is what lets the agent tell <code>sales</code> from <code>sales_v2</code> by meaning, not by name.</dd></div>
+        <div><dt>Lineage</dt>
+          <dd>Where data comes from and where it goes. It helps the agent prefer the curated table over the raw one, and explain where an answer came from.</dd></div>
+        <div><dt>The asker's permission</dt>
+          <dd>The agent queries with the identity and permissions of whoever asked. It never sees more than that person would.</dd></div>
+        <div><dt>Context in sync</dt>
+          <dd>dbt docs, tests and lineage feed the catalog automatically. Context that depends on someone remembering to update it goes wrong within weeks.</dd></div>
+      </dl>
+
+      <figure class="listing">
+        <pre><code><span class="tok-c"># illustrative catalog entry</span>
+<span class="tok-k">table</span>: daily_sales
+<span class="tok-k">layer</span>: mart
+<span class="tok-k">description</span>: Revenue and orders per day and state. Official source
+  for sales reports; replaces sales_v2.
+<span class="tok-k">owner</span>: commercial-domain
+<span class="tok-k">upstream</span>: [stg_orders, stg_customers]
+<span class="tok-k">columns</span>:
+  - { <span class="tok-k">name</span>: net_revenue, <span class="tok-k">description</span>: Revenue excluding cancelled orders }
+  - { <span class="tok-k">name</span>: customer_cpf, <span class="tok-k">sensitivity</span>: pii, <span class="tok-k">access</span>: masked }</code></pre>
+        <figcaption>Everything the agent needs to choose well: what the table is, what it replaces, where it comes from and what is sensitive.</figcaption>
+      </figure>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>5,000+</strong><span>BigQuery tables with metadata, lineage, semantic descriptions and access policies in a single catalog.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Choice</dt><dd>Agents <strong>find and query the right tables</strong> from context, not from names.</dd></div>
+        <div><dt>Security</dt><dd>Every query <strong>respects the permissions</strong> of whoever asks.</dd></div>
+        <div><dt>Upkeep</dt><dd>dbt <strong>feeds the catalog automatically</strong>, keeping context in sync with the platform.</dd></div>
+      </dl>
+
+      <h2 id="lessons">What I would take to any platform</h2>
+      <ol>
+        <li><strong>Invest in the catalog before the agent.</strong> A good agent with bad context answers wrong with confidence.</li>
+        <li><strong>Write descriptions for people.</strong> If a new analyst understands the description, so does the agent.</li>
+        <li><strong>Permission belongs to the user, not the agent.</strong> The agent should never have more access of its own than the person asking.</li>
+        <li><strong>Automate the updates.</strong> Generate context from what already exists (dbt, schemas, policies) instead of maintaining it by hand.</li>
+      </ol>
+      <p>I wrote a public reference implementation of these patterns, from scratch and with synthetic data: <a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog</a>, where masking is applied to the SQL before the query reaches the database.</p>
+
+      <div class="post-end">
+        <p>Bringing agents close to your data? I would like to hear how you handled permissions. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/agentic-data-catalog">agentic-data-catalog</a><a href="/blog/">← All articles</a></p>
+      </div>

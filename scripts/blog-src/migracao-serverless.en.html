@@ -1,0 +1,79 @@
+      <p class="lead">In a regulated insurance environment, I migrated and built, on my own, about 43% of the legacy data pipelines on a serverless AWS architecture. Average processing time fell ~92% per pipeline. This article is not about the tool: it is about what a migration needs so that the speed gain does not come with a loss of trust in the data.</p>
+
+      <p class="aside-note">Anonymized text: no internal details about the company or the legacy systems. The figures come from my CV.</p>
+
+      <h2 id="context">Context: speed without giving up compliance</h2>
+      <p>Legacy pipelines usually carry two things at once: business rules nobody wants to break, and a way of running that no longer keeps up with the volume. With sensitive, regulated data, migration has one more constraint: the result must stay auditable and compliant at every step, not only at the end.</p>
+
+      <h2 id="architecture">The target architecture</h2>
+      <p>The target was a serverless architecture with <strong>Amazon S3</strong> for storage, <strong>AWS Glue</strong> for processing in <strong>Python</strong>, and <strong>Amazon Athena</strong> for querying. Each migrated pipeline gained, on top of processing, four layers that are not optional: schema validation, data quality tests, monitoring and cost control.</p>
+
+      <figure class="diagram" aria-labelledby="mg1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 290" role="img" aria-labelledby="mg1-title-en">
+            <title id="mg1-title-en">Serverless pipeline: data lands in S3, goes through schema validation, is processed in Glue, goes through quality tests and becomes available in Athena; monitoring and cost control cover every step.</title>
+            <defs>
+              <marker id="ma1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ma1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="dg-box" x="0" y="40" width="120" height="64" rx="2"/><text class="dg-t" x="14" y="66">S3 raw</text><text class="dg-s" x="14" y="86">incoming data</text>
+            <path class="dg-line" d="M120 72 H156" marker-end="url(#ma1e)"/>
+            <rect class="dg-box--key" x="160" y="40" width="130" height="64" rx="2"/><text class="dg-t" x="174" y="66">Schema</text><text class="dg-s" x="174" y="86">validation</text>
+            <path class="dg-line dg-line--key" d="M290 72 H326" marker-end="url(#ma1ek)"/>
+            <rect class="dg-box" x="330" y="40" width="130" height="64" rx="2"/><text class="dg-t" x="344" y="66">AWS Glue</text><text class="dg-s" x="344" y="86">Python processing</text>
+            <path class="dg-line" d="M460 72 H496" marker-end="url(#ma1e)"/>
+            <rect class="dg-box--key" x="500" y="40" width="130" height="64" rx="2"/><text class="dg-t" x="514" y="66">Quality</text><text class="dg-s" x="514" y="86">tests</text>
+            <path class="dg-line dg-line--key" d="M630 72 H656" marker-end="url(#ma1ek)"/>
+            <rect class="dg-box" x="660" y="40" width="120" height="64" rx="2"/><text class="dg-t" x="674" y="66">S3 + Athena</text><text class="dg-s" x="674" y="86">consumption</text>
+
+            <path class="dg-line dg-line--dash" d="M225 104 V140"/>
+            <path class="dg-line dg-line--dash" d="M565 104 V140"/>
+            <text class="dg-m dg-m--key" x="160" y="132">FAILS? STOPS HERE</text>
+            <text class="dg-m dg-m--key" x="500" y="132">FAILS? NOT PUBLISHED</text>
+
+            <rect class="dg-zone" x="0" y="160" width="780" height="70" rx="2"/>
+            <text class="dg-m" x="14" y="182">ACROSS EVERY STEP</text>
+            <text class="dg-t" x="14" y="210">Monitoring</text><text class="dg-s" x="130" y="210">runs, duration, failures</text>
+            <text class="dg-t" x="420" y="210">Cost</text><text class="dg-s" x="466" y="210">AWS Cost Explorer per pipeline</text>
+            <path class="dg-engrave" d="M0 254 C 190 246, 380 262, 570 254 S 700 248, 780 252"/>
+            <text class="dg-m" x="0" y="282">~43% OF LEGACY PIPELINES · ~92% FASTER</text>
+          </svg>
+        </div>
+        <figcaption id="mg1-cap-en"><b>Fig. 1</b><span>Simplified view. The two red steps are gates: if they fail, the data goes no further.</span></figcaption>
+      </figure>
+
+      <h2 id="concepts">The concepts behind the design</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>Serverless</dt>
+          <dd>No server to size or keep idle: processing exists while the job runs. The gain is not only cost; it is being able to run each pipeline with the capacity it needs for that run.</dd></div>
+        <div><dt>Storage apart from compute</dt>
+          <dd>Data stays in S3, and processing (Glue) and querying (Athena) are different services. Either can change without touching the other, and queries don't compete with processing.</dd></div>
+        <div><dt>Quality gates</dt>
+          <dd>Schema validation on the way in and quality tests before publishing. Bad data that stops at a gate is an alert; bad data that reaches a report is an incident.</dd></div>
+        <div><dt>Cost as a metric</dt>
+          <dd>With pay-per-use, an inefficient pipeline shows up on the bill. Tracking cost per pipeline with AWS Cost Explorer turns efficiency into something measured, not an opinion.</dd></div>
+      </dl>
+
+      <h2 id="standards">Standards before volume</h2>
+      <p>A large migration fails when every pipeline is migrated a different way. So I defined with the team the <strong>modernisation standards</strong> that integrated the legacy pipelines into the new architecture: how a pipeline is structured, where the quality gates go, what is monitored. With the standard in place, migrating the next pipeline becomes repetition, not reinvention.</p>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>~92%</strong><span>less average processing time per migrated pipeline.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Scope</dt><dd>About <strong>43% of the legacy pipelines</strong> migrated and built by me.</dd></div>
+        <div><dt>Trust</dt><dd><strong>Schema validation, quality tests and monitoring</strong> on every migrated pipeline.</dd></div>
+        <div><dt>Compliance</dt><dd>Kept in an environment with <strong>sensitive, regulated data</strong>, with cost tracked per pipeline.</dd></div>
+      </dl>
+
+      <h2 id="lessons">What I would take to any migration</h2>
+      <ol>
+        <li><strong>Define the standard before migrating the second pipeline.</strong> The first one teaches; from the second on, every variation is debt.</li>
+        <li><strong>Migrate quality along with it.</strong> A faster pipeline that delivers wrong data faster is not an improvement.</li>
+        <li><strong>Compare outputs, not just run times.</strong> Running legacy and new side by side and comparing results is what makes it safe to switch the old one off.</li>
+        <li><strong>Measure cost from day one.</strong> In serverless, cost is a signal of efficiency, and it is easier to fix early.</li>
+      </ol>
+
+      <div class="post-end">
+        <p>Have you been through a serverless migration? I would like to know what you measured before switching off the legacy. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/dbt-lakehouse-template">dbt-lakehouse-template</a><a href="/blog/">← All articles</a></p>
+      </div>

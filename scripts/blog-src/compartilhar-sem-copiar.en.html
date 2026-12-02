@@ -1,0 +1,80 @@
+      <p class="lead">When one team needs another team's data, the most common shortcut is to copy the table. It works on day one and becomes a problem on day two: two versions drifting apart, permissions that don't follow the copy, and nobody knowing who has what. I built a self-service sharing service across sandboxes that now serves more than 15 teams without copying tables. This article explains how.</p>
+
+      <p class="aside-note">Anonymized text: no internal system names or customer data. The figures come from my CV.</p>
+
+      <h2 id="problem">The problem: a copy is debt</h2>
+      <p>Every table copy is a small debt. It has to be refreshed, it can go stale without anyone noticing, it carries sensitive data to a place where the original rules no longer apply, and it costs storage and processing twice. Multiply that by dozens of teams and the map of "who has access to what" stops existing.</p>
+      <p>In a Data Mesh model, where each domain owns its data, sharing has to be easy and governed at the same time. If it is hard, people copy. If it is not governed, it becomes a leak.</p>
+
+      <h2 id="decision">The decision: share by reference, with guardrails</h2>
+      <p>The service uses <strong>BigQuery Analytics Hub</strong> to share data across sandboxes by reference, and is exposed as a <strong>REST API with governance guardrails</strong>: access policies, auditing and rate limiting. Publishers decide what they offer; consumers subscribe and get a linked, read-only dataset that points to the original data.</p>
+
+      <figure class="diagram" aria-labelledby="sh1-cap-en">
+        <div class="diagram__frame">
+          <svg viewBox="0 -30 780 330" role="img" aria-labelledby="sh1-title-en">
+            <title id="sh1-title-en">The producer sandbox publishes a listing on Analytics Hub through the service API, which applies access policy, auditing and rate limiting; the consumer sandbox subscribes and gets a linked, read-only dataset, with no copy.</title>
+            <defs>
+              <marker id="sa1e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="sa1ek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="dg-zone" x="0" y="20" width="200" height="200" rx="2"/>
+            <text class="dg-m" x="12" y="212">PRODUCER SANDBOX</text>
+            <rect class="dg-box" x="16" y="56" width="168" height="60" rx="2"/><text class="dg-t" x="30" y="80">Original dataset</text><text class="dg-s" x="30" y="100">owner: domain A</text>
+            <rect class="dg-box--soft" x="16" y="136" width="168" height="60" rx="2"/><text class="dg-t" x="30" y="160">Listing</text><text class="dg-s" x="30" y="180">what is offered</text>
+
+            <rect class="dg-box--key" x="270" y="56" width="230" height="140" rx="2"/>
+            <text class="dg-t" x="286" y="82">Data sharing API</text>
+            <text class="dg-m dg-m--key" x="286" y="102">GUARDRAILS</text>
+            <text class="dg-s" x="286" y="128">access policies</text>
+            <text class="dg-s" x="286" y="150">every subscription audited</text>
+            <text class="dg-s" x="286" y="172">rate limiting</text>
+            <path class="dg-line dg-line--key" d="M184 166 H266" marker-end="url(#sa1ek)"/>
+            <text class="dg-m" x="196" y="158">publish</text>
+
+            <rect class="dg-zone" x="580" y="20" width="200" height="200" rx="2"/>
+            <text class="dg-m" x="592" y="212">CONSUMER SANDBOX</text>
+            <rect class="dg-box" x="596" y="96" width="168" height="72" rx="2"/><text class="dg-t" x="610" y="120">Linked dataset</text><text class="dg-s" x="610" y="140">read-only</text><text class="dg-s" x="610" y="156">points to the original</text>
+            <path class="dg-line dg-line--key" d="M500 132 H592" marker-end="url(#sa1ek)"/>
+            <text class="dg-m" x="508" y="124">subscribe</text>
+            <path class="dg-line dg-line--dash" d="M680 96 C 680 -24, 100 -24, 100 52" marker-end="url(#sa1e)"/>
+            <text class="dg-m" x="390" y="-14" text-anchor="middle">QUERIES READ THE ORIGINAL · NO COPY</text>
+
+            <path class="dg-engrave" d="M0 248 C 190 240, 380 256, 570 248 S 700 242, 780 246"/>
+            <text class="dg-m" x="0" y="282">15+ TEAMS · SELF-SERVICE · DATA MESH</text>
+          </svg>
+        </div>
+        <figcaption id="sh1-cap-en"><b>Fig. 1</b><span>Simplified view. The consumer queries the producer's data by reference; the API decides who can subscribe and records every subscription.</span></figcaption>
+      </figure>
+
+      <h2 id="concepts">The concepts behind the design</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>By reference</dt>
+          <dd>The linked dataset is not a copy: it is a read-only window onto the original data. There is one version of the truth, and the owner keeps it.</dd></div>
+        <div><dt>Owner publishes</dt>
+          <dd>Whoever knows the data decides what to offer, in a catalog of listings. That is the core of Data Mesh: the domain is accountable for the data product it publishes.</dd></div>
+        <div><dt>Self-service</dt>
+          <dd>Subscribing to a listing is an API call, not a project. If sharing is easier than copying, people stop copying.</dd></div>
+        <div><dt>Guardrails in the API</dt>
+          <dd>The rules sit in the path, not in a document: the access policy decides who may subscribe, auditing records every subscription, and rate limiting protects the service from abuse or from broken automations.</dd></div>
+      </dl>
+
+      <h2 id="impact">Impact</h2>
+      <div class="figure-line"><strong>15+</strong><span>teams sharing data across sandboxes, self-service and securely, without copying tables.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>One truth</dt><dd>Consumers read <strong>the owner's data</strong>, not a copy that may have fallen behind.</dd></div>
+        <div><dt>Traceable</dt><dd>Every subscription goes through the API and is <strong>audited</strong>.</dd></div>
+        <div><dt>Protected</dt><dd><strong>Access policies and rate limiting</strong> applied to every consumer, the same way.</dd></div>
+      </dl>
+
+      <h2 id="lessons">What I would take to any platform</h2>
+      <ol>
+        <li><strong>Make the right path the shortest.</strong> Nobody copies a table for fun; they copy because it is faster. Remove that reason.</li>
+        <li><strong>Put governance in the call.</strong> A rule that only exists in a document protects nothing. In the API, it applies to every request.</li>
+        <li><strong>Audit the subscription, not only the query.</strong> Knowing who subscribed to what, and when, answers most governance questions.</li>
+        <li><strong>Think about limits from the start.</strong> Rate limiting looks like overkill until the first automation gets stuck in a loop.</li>
+      </ol>
+
+      <div class="post-end">
+        <p>Does your company share data by reference or by copy? I would like to hear what worked. My email is just below.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/data-system-design">data-system-design</a><a href="/blog/">← All articles</a></p>
+      </div>

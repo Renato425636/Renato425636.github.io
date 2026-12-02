@@ -1,0 +1,79 @@
+      <p class="lead">Num ambiente regulado do setor de seguros, migrei e desenvolvi sozinho cerca de 43% dos pipelines de dados legados para uma arquitetura serverless na AWS. O tempo médio de processamento caiu ~92% por pipeline. Este artigo não é sobre a ferramenta: é sobre o que uma migração precisa ter para que o ganho de velocidade não venha junto com perda de confiança no dado.</p>
+
+      <p class="aside-note">Texto anonimizado: sem detalhes internos da empresa nem dos sistemas legados. Os números vêm do meu CV.</p>
+
+      <h2 id="contexto">Contexto: velocidade sem abrir mão de conformidade</h2>
+      <p>Pipelines legados costumam carregar duas coisas ao mesmo tempo: regras de negócio que ninguém quer quebrar e uma forma de executar que já não acompanha o volume. Em dado sensível e regulado, a migração tem uma restrição a mais: o resultado precisa continuar auditável e em conformidade em cada passo, não só no fim.</p>
+
+      <h2 id="arquitetura">A arquitetura de destino</h2>
+      <p>O destino foi uma arquitetura serverless com <strong>Amazon S3</strong> como armazenamento, <strong>AWS Glue</strong> para processamento em <strong>Python</strong> e <strong>Amazon Athena</strong> para consulta. Cada pipeline migrado ganhou, além do processamento, quatro camadas que não são opcionais: validação de schema, testes de qualidade, monitoramento e controle de custo.</p>
+
+      <figure class="diagram" aria-labelledby="mg1-cap">
+        <div class="diagram__frame">
+          <svg viewBox="0 0 780 290" role="img" aria-labelledby="mg1-title">
+            <title id="mg1-title">Pipeline serverless: dados chegam no S3, passam por validação de schema, são processados no Glue, passam por testes de qualidade e ficam disponíveis no Athena; monitoramento e controle de custo acompanham todas as etapas.</title>
+            <defs>
+              <marker id="ma1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="ma1k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="dg-box" x="0" y="40" width="120" height="64" rx="2"/><text class="dg-t" x="14" y="66">S3 raw</text><text class="dg-s" x="14" y="86">dado de entrada</text>
+            <path class="dg-line" d="M120 72 H156" marker-end="url(#ma1)"/>
+            <rect class="dg-box--key" x="160" y="40" width="130" height="64" rx="2"/><text class="dg-t" x="174" y="66">Validação</text><text class="dg-s" x="174" y="86">de schema</text>
+            <path class="dg-line dg-line--key" d="M290 72 H326" marker-end="url(#ma1k)"/>
+            <rect class="dg-box" x="330" y="40" width="130" height="64" rx="2"/><text class="dg-t" x="344" y="66">AWS Glue</text><text class="dg-s" x="344" y="86">processamento Python</text>
+            <path class="dg-line" d="M460 72 H496" marker-end="url(#ma1)"/>
+            <rect class="dg-box--key" x="500" y="40" width="130" height="64" rx="2"/><text class="dg-t" x="514" y="66">Testes de</text><text class="dg-s" x="514" y="86">qualidade</text>
+            <path class="dg-line dg-line--key" d="M630 72 H656" marker-end="url(#ma1k)"/>
+            <rect class="dg-box" x="660" y="40" width="120" height="64" rx="2"/><text class="dg-t" x="674" y="66">S3 + Athena</text><text class="dg-s" x="674" y="86">consumo</text>
+
+            <path class="dg-line dg-line--dash" d="M225 104 V140 H224"/>
+            <path class="dg-line dg-line--dash" d="M565 104 V140"/>
+            <text class="dg-m dg-m--key" x="160" y="132">FALHOU? PARA AQUI</text>
+            <text class="dg-m dg-m--key" x="500" y="132">FALHOU? NÃO PUBLICA</text>
+
+            <rect class="dg-zone" x="0" y="160" width="780" height="70" rx="2"/>
+            <text class="dg-m" x="14" y="182">EM TODAS AS ETAPAS</text>
+            <text class="dg-t" x="14" y="210">Monitoramento</text><text class="dg-s" x="150" y="210">execução, duração, falhas</text>
+            <text class="dg-t" x="420" y="210">Custo</text><text class="dg-s" x="470" y="210">AWS Cost Explorer por pipeline</text>
+            <path class="dg-engrave" d="M0 254 C 190 246, 380 262, 570 254 S 700 248, 780 252"/>
+            <text class="dg-m" x="0" y="282">~43% DOS PIPELINES LEGADOS · ~92% MAIS RÁPIDO</text>
+          </svg>
+        </div>
+        <figcaption id="mg1-cap"><b>Fig. 1</b><span>Visão simplificada. As duas etapas em vermelho são portões: se falham, o dado não segue adiante.</span></figcaption>
+      </figure>
+
+      <h2 id="conceitos">Os conceitos que sustentam o desenho</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>Serverless</dt>
+          <dd>Sem servidor para dimensionar ou manter ocioso: o processamento existe enquanto o job roda. O ganho não é só custo; é poder rodar cada pipeline com a capacidade de que ele precisa naquela execução.</dd></div>
+        <div><dt>Armazenamento e computação separados</dt>
+          <dd>O dado fica no S3 e quem processa (Glue) e quem consulta (Athena) são serviços diferentes. Dá para mudar um sem mexer no outro, e consultar não compete com processar.</dd></div>
+        <div><dt>Portões de qualidade</dt>
+          <dd>Validação de schema na entrada e testes de qualidade antes de publicar. Um dado errado que para no portão é um alerta; um dado errado que chega no relatório é um incidente.</dd></div>
+        <div><dt>Custo como métrica</dt>
+          <dd>Em pay-per-use, um pipeline ineficiente aparece na fatura. Acompanhar o custo por pipeline com o AWS Cost Explorer transforma eficiência em algo que se mede, não em opinião.</dd></div>
+      </dl>
+
+      <h2 id="padroes">Padrões antes de volume</h2>
+      <p>Uma migração grande falha quando cada pipeline é migrado de um jeito. Por isso, defini com o time os <strong>padrões de modernização</strong> que integraram os pipelines legados à nova arquitetura: como um pipeline é estruturado, onde ficam os portões de qualidade, o que é monitorado. Com o padrão definido, migrar o próximo pipeline vira repetição, não reinvenção.</p>
+
+      <h2 id="impacto">Impacto</h2>
+      <div class="figure-line"><strong>~92%</strong><span>menos tempo médio de processamento por pipeline migrado.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Escopo</dt><dd>Cerca de <strong>43% dos pipelines legados</strong> migrados e desenvolvidos por mim.</dd></div>
+        <div><dt>Confiança</dt><dd><strong>Validação de schema, testes de qualidade e monitoramento</strong> em cada pipeline migrado.</dd></div>
+        <div><dt>Conformidade</dt><dd>Mantida num ambiente de <strong>dados sensíveis e regulados</strong>, com custo acompanhado por pipeline.</dd></div>
+      </dl>
+
+      <h2 id="licoes">O que eu levaria para qualquer migração</h2>
+      <ol>
+        <li><strong>Defina o padrão antes de migrar o segundo pipeline.</strong> O primeiro ensina; a partir do segundo, cada variação é dívida.</li>
+        <li><strong>Migre a qualidade junto.</strong> Um pipeline mais rápido que entrega dado errado mais rápido não é melhoria.</li>
+        <li><strong>Compare saídas, não só tempos.</strong> Rodar o legado e o novo lado a lado e comparar os resultados é o que dá segurança para desligar o antigo.</li>
+        <li><strong>Meça o custo desde o primeiro dia.</strong> Em serverless, custo é um sinal de eficiência, e é mais fácil corrigir cedo.</li>
+      </ol>
+
+      <div class="post-end">
+        <p>Já passou por uma migração para serverless? Gostaria de saber o que você mediu para decidir desligar o legado. Meu e-mail está logo abaixo.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/dbt-lakehouse-template">dbt-lakehouse-template</a><a href="/blog/">← Todos os artigos</a></p>
+      </div>

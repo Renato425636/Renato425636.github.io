@@ -113,18 +113,50 @@ ARTICLES = [
         "date_label": {"pt": "2 dez 2026", "en": "2 Dec 2026"},
         "tags": {"pt": ["APIs", "GraphQL", "Governança", "Arquitetura"], "en": ["APIs", "GraphQL", "Governance", "Architecture"]},
     },
+    {
+        "slug": "pii-nas-consultas",
+        "title": {"pt": "Como tirar o PII das consultas analíticas sem travar o time",
+                  "en": "Removing PII from analytical queries without slowing teams down"},
+        "lede": {"pt": "Mascaramento, tokenização, criptografia e um ID de cliente pseudonimizado, oferecidos como serviço para 5.000+ tabelas em 45 projetos GCP.",
+                 "en": "Masking, tokenization, encryption and a pseudonymized customer ID, offered as a service to 5,000+ tables in 45 GCP projects."},
+        "date": "2026-12-02",
+        "date_label": {"pt": "2 dez 2026", "en": "2 Dec 2026"},
+        "tags": {"pt": ["Segurança", "PII", "Governança", "APIs"], "en": ["Security", "PII", "Governance", "APIs"]},
+    },
+    {
+        "slug": "compartilhar-sem-copiar",
+        "title": {"pt": "Compartilhar dados entre 15 times sem copiar tabelas",
+                  "en": "Sharing data across 15 teams without copying tables"},
+        "lede": {"pt": "Data sharing por referência com BigQuery Analytics Hub, exposto numa API com políticas de acesso, auditoria e rate limiting.",
+                 "en": "Sharing by reference with BigQuery Analytics Hub, exposed through an API with access policies, auditing and rate limiting."},
+        "date": "2026-12-02",
+        "date_label": {"pt": "2 dez 2026", "en": "2 Dec 2026"},
+        "tags": {"pt": ["Data Mesh", "Plataforma", "APIs", "Governança"], "en": ["Data Mesh", "Platform", "APIs", "Governance"]},
+    },
+    {
+        "slug": "migracao-serverless",
+        "title": {"pt": "Migrar pipelines legados para serverless sem perder a confiança no dado",
+                  "en": "Migrating legacy pipelines to serverless without losing trust in the data"},
+        "lede": {"pt": "~43% dos pipelines legados migrados para AWS Glue, Athena e S3, com processamento ~92% mais rápido e portões de qualidade em cada etapa.",
+                 "en": "~43% of legacy pipelines moved to AWS Glue, Athena and S3, with ~92% faster processing and quality gates at every step."},
+        "date": "2026-12-02",
+        "date_label": {"pt": "2 dez 2026", "en": "2 Dec 2026"},
+        "tags": {"pt": ["AWS", "Serverless", "Qualidade de dados", "Arquitetura"], "en": ["AWS", "Serverless", "Data quality", "Architecture"]},
+    },
+    {
+        "slug": "catalogo-para-agentes",
+        "title": {"pt": "Um catálogo de dados como contexto para agentes de IA",
+                  "en": "A data catalog as context for AI agents"},
+        "lede": {"pt": "Metadados, lineage, descrições semânticas e políticas de acesso de 5.000+ tabelas, para que agentes escolham a tabela certa sem atravessar permissões.",
+                 "en": "Metadata, lineage, semantic descriptions and access policies for 5,000+ tables, so agents pick the right table without crossing permissions."},
+        "date": "2026-12-02",
+        "date_label": {"pt": "2 dez 2026", "en": "2 Dec 2026"},
+        "tags": {"pt": ["Dados para IA", "Data Catalog", "Governança", "dbt"], "en": ["Data for AI", "Data Catalog", "Governance", "dbt"]},
+    },
 ]
 
-QUEUE = [
-    ({"pt": "Como tirar o PII das consultas analíticas sem travar o time", "en": "Removing PII from analytical queries without slowing teams down"},
-     {"pt": "Mascaramento, tokenização e um ID de cliente pseudonimizado em 45 projetos GCP.", "en": "Masking, tokenization and a pseudonymized customer ID across 45 GCP projects."}),
-    ({"pt": "Compartilhar dados entre 15 times sem copiar tabelas", "en": "Sharing data across 15 teams without copying tables"},
-     {"pt": "Analytics Hub entre sandboxes e os guardrails que tornam isso seguro.", "en": "Analytics Hub across sandboxes and the guardrails that make it safe."}),
-    ({"pt": "Migrar pipelines legados para serverless", "en": "Migrating legacy pipelines to serverless"},
-     {"pt": "O que fez o processamento ficar ~92% mais rápido, e o que eu faria de novo.", "en": "What made processing ~92% faster, and what I would do again."}),
-    ({"pt": "Um catálogo de dados como contexto para agentes de IA", "en": "A data catalog as context for AI agents"},
-     {"pt": "Metadados, lineage e permissões como base para agentes que consultam dados.", "en": "Metadata, lineage and permissions as the ground for agents that query data."}),
-]
+QUEUE: list = []
+
 
 LANGS = (("pt", "pt-BR"), ("en", "en"))
 

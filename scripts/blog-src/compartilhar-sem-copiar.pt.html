@@ -1,0 +1,80 @@
+      <p class="lead">Quando um time precisa dos dados de outro, o atalho mais comum é copiar a tabela. Funciona no primeiro dia e vira problema no segundo: duas versões divergindo, permissões que não acompanham a cópia e ninguém sabendo quem tem o quê. Construí um serviço self-service de compartilhamento entre sandboxes que hoje atende mais de 15 times sem copiar tabelas. Este artigo explica como.</p>
+
+      <p class="aside-note">Texto anonimizado: sem nomes de sistemas internos nem dados de clientes. Os números vêm do meu CV.</p>
+
+      <h2 id="problema">O problema: cópia é dívida</h2>
+      <p>Cada cópia de tabela é uma pequena dívida. Ela precisa ser atualizada, pode ficar desatualizada sem ninguém perceber, carrega dado sensível para um lugar onde as regras originais não valem e custa armazenamento e processamento em dobro. Multiplique por dezenas de times e o mapa de "quem tem acesso a quê" deixa de existir.</p>
+      <p>Num modelo de Data Mesh, em que cada domínio é dono dos seus dados, o compartilhamento precisa ser fácil e governado ao mesmo tempo. Se for difícil, as pessoas copiam. Se não for governado, vira vazamento.</p>
+
+      <h2 id="decisao">A decisão: compartilhar por referência, com guardrails</h2>
+      <p>O serviço usa o <strong>BigQuery Analytics Hub</strong> para compartilhar dados entre sandboxes por referência, e é exposto como uma <strong>API REST com guardrails de governança</strong>: políticas de acesso, auditoria e rate limiting. Quem publica decide o que oferece; quem consome assina e recebe um dataset vinculado, somente leitura, que aponta para o dado original.</p>
+
+      <figure class="diagram" aria-labelledby="sh1-cap">
+        <div class="diagram__frame">
+          <svg viewBox="0 -30 780 330" role="img" aria-labelledby="sh1-title">
+            <title id="sh1-title">O sandbox produtor publica uma listagem no Analytics Hub pela API do serviço, que aplica política de acesso, auditoria e rate limiting; o sandbox consumidor assina e recebe um dataset vinculado, somente leitura, sem cópia.</title>
+            <defs>
+              <marker id="sa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="sa1k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-head--key" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="dg-zone" x="0" y="20" width="200" height="200" rx="2"/>
+            <text class="dg-m" x="12" y="212">SANDBOX PRODUTOR</text>
+            <rect class="dg-box" x="16" y="56" width="168" height="60" rx="2"/><text class="dg-t" x="30" y="80">Dataset original</text><text class="dg-s" x="30" y="100">dono: domínio A</text>
+            <rect class="dg-box--soft" x="16" y="136" width="168" height="60" rx="2"/><text class="dg-t" x="30" y="160">Listagem</text><text class="dg-s" x="30" y="180">o que é oferecido</text>
+
+            <rect class="dg-box--key" x="270" y="56" width="230" height="140" rx="2"/>
+            <text class="dg-t" x="286" y="82">API de data sharing</text>
+            <text class="dg-m dg-m--key" x="286" y="102">GUARDRAILS</text>
+            <text class="dg-s" x="286" y="128">políticas de acesso</text>
+            <text class="dg-s" x="286" y="150">auditoria de cada assinatura</text>
+            <text class="dg-s" x="286" y="172">rate limiting</text>
+            <path class="dg-line dg-line--key" d="M184 166 H266" marker-end="url(#sa1k)"/>
+            <text class="dg-m" x="200" y="158">publica</text>
+
+            <rect class="dg-zone" x="580" y="20" width="200" height="200" rx="2"/>
+            <text class="dg-m" x="592" y="212">SANDBOX CONSUMIDOR</text>
+            <rect class="dg-box" x="596" y="96" width="168" height="72" rx="2"/><text class="dg-t" x="610" y="120">Dataset vinculado</text><text class="dg-s" x="610" y="140">somente leitura</text><text class="dg-s" x="610" y="156">aponta para o original</text>
+            <path class="dg-line dg-line--key" d="M500 132 H592" marker-end="url(#sa1k)"/>
+            <text class="dg-m" x="512" y="124">assina</text>
+            <path class="dg-line dg-line--dash" d="M680 96 C 680 -24, 100 -24, 100 52" marker-end="url(#sa1)"/>
+            <text class="dg-m" x="390" y="-14" text-anchor="middle">CONSULTA LÊ O ORIGINAL · NENHUMA CÓPIA</text>
+
+            <path class="dg-engrave" d="M0 248 C 190 240, 380 256, 570 248 S 700 242, 780 246"/>
+            <text class="dg-m" x="0" y="282">15+ TIMES · SELF-SERVICE · DATA MESH</text>
+          </svg>
+        </div>
+        <figcaption id="sh1-cap"><b>Fig. 1</b><span>Visão simplificada. O consumidor consulta o dado do produtor por referência; a API decide quem pode assinar e registra cada assinatura.</span></figcaption>
+      </figure>
+
+      <h2 id="conceitos">Os conceitos que sustentam o desenho</h2>
+      <dl class="cdri cdri--tight">
+        <div><dt>Por referência</dt>
+          <dd>O dataset vinculado não é uma cópia: é uma janela somente leitura para o dado original. Existe uma versão só da verdade, e ela fica com o dono.</dd></div>
+        <div><dt>Dono publica</dt>
+          <dd>Quem conhece o dado decide o que oferecer, num catálogo de listagens. Isso é o centro do Data Mesh: o domínio é responsável pelo produto de dados que publica.</dd></div>
+        <div><dt>Self-service</dt>
+          <dd>Assinar uma listagem é uma chamada de API, não um projeto. Se compartilhar for mais fácil que copiar, as pessoas param de copiar.</dd></div>
+        <div><dt>Guardrails na API</dt>
+          <dd>As regras ficam no caminho, não num documento: a política de acesso decide quem pode assinar, a auditoria registra cada assinatura e o rate limiting protege o serviço de uso abusivo ou de automações com defeito.</dd></div>
+      </dl>
+
+      <h2 id="impacto">Impacto</h2>
+      <div class="figure-line"><strong>15+</strong><span>times compartilhando dados entre sandboxes, de forma self-service e segura, sem copiar tabelas.</span></div>
+      <dl class="cdri cdri--tight">
+        <div><dt>Uma verdade</dt><dd>Consumidores leem <strong>o dado do dono</strong>, não uma cópia que pode ter ficado para trás.</dd></div>
+        <div><dt>Rastreável</dt><dd>Cada assinatura passa pela API e fica <strong>auditada</strong>.</dd></div>
+        <div><dt>Protegido</dt><dd><strong>Políticas de acesso e rate limiting</strong> aplicados a todos os consumidores, do mesmo jeito.</dd></div>
+      </dl>
+
+      <h2 id="licoes">O que eu levaria para qualquer plataforma</h2>
+      <ol>
+        <li><strong>Torne o caminho certo o mais curto.</strong> Ninguém copia tabela por gosto; copia porque é mais rápido. Remova esse motivo.</li>
+        <li><strong>Coloque a governança na chamada.</strong> Uma regra que só existe num documento não protege nada. Na API, ela vale para todo pedido.</li>
+        <li><strong>Audite a assinatura, não só a consulta.</strong> Saber quem assinou o quê, e quando, responde à maior parte das perguntas de governança.</li>
+        <li><strong>Pense em limites desde o começo.</strong> Rate limiting parece exagero até a primeira automação entrar em loop.</li>
+      </ol>
+
+      <div class="post-end">
+        <p>Sua empresa compartilha dados por referência ou por cópia? Gostaria de saber o que funcionou. Meu e-mail está logo abaixo.</p>
+        <p class="post-end__links"><a href="https://github.com/Renato425636/data-system-design">data-system-design</a><a href="/blog/">← Todos os artigos</a></p>
+      </div>
